@@ -86,23 +86,24 @@ version=$(git describe --tags --always --dirty)
 work="local/release-build"
 
 # The release files are public, so this machine's paths stay out of them: Rust's panic messages
-# and C's asserts carry source paths, and the vendored OpenSSL keeps its build folder as its
-# default configuration folders. So cargo builds in a neutral folder outside the home folder, and
-# every path prefix is mapped to a neutral name (cargo takes one source of flags per target).
-tdir=${CARDROID_RELEASE_TARGET:-/var/tmp/car-droid-release/target}
+# carry source paths, and the vendored OpenSSL keeps its build folder (its default configuration
+# folders) and its compiler's command line. So the release build has folders of its own outside
+# the home folder: cargo's output, cargo's home (the crates' sources) and the caches (cargo-zigbuild's
+# compiler wrappers, zig's); and Rust maps what is left, the repository and the toolchain, to neutral
+# names (cargo takes one source of flags per target).
+neutral=${CARDROID_RELEASE_HOME:-/var/tmp/car-droid-release}
+tdir="$neutral/target"
 CARGO_TARGET_DIR=$tdir
-export CARGO_TARGET_DIR
-cargo_home=${CARGO_HOME:-$HOME/.cargo}
+CARGO_HOME="$neutral/cargo"
+XDG_CACHE_HOME="$neutral/cache"
+ZIG_GLOBAL_CACHE_DIR="$neutral/cache/zig"
+export CARGO_TARGET_DIR CARGO_HOME XDG_CACHE_HOME ZIG_GLOBAL_CACHE_DIR
 rustup_home=${RUSTUP_HOME:-$HOME/.rustup}
-remap="--remap-path-prefix=$root=/car-droid --remap-path-prefix=$cargo_home=/cargo --remap-path-prefix=$rustup_home=/rustup --remap-path-prefix=$tdir=/target"
+remap="--remap-path-prefix=$root=/car-droid --remap-path-prefix=$rustup_home=/rustup --remap-path-prefix=$neutral=/build"
 for t in X86_64_UNKNOWN_LINUX_GNU X86_64_PC_WINDOWS_GNU AARCH64_APPLE_DARWIN X86_64_APPLE_DARWIN ARMV7_UNKNOWN_LINUX_MUSLEABIHF; do
     eval "CARGO_TARGET_${t}_RUSTFLAGS=\"\${CARGO_TARGET_${t}_RUSTFLAGS:-} \$remap\""
     export "CARGO_TARGET_${t}_RUSTFLAGS"
 done
-prefix_map="-ffile-prefix-map=$root=/car-droid -ffile-prefix-map=$cargo_home=/cargo -ffile-prefix-map=$tdir=/target"
-CFLAGS="${CFLAGS:-} $prefix_map"
-CXXFLAGS="${CXXFLAGS:-} $prefix_map"
-export CFLAGS CXXFLAGS
 mkdir -p dist "$work/src"
 
 # zig and cargo-zigbuild downloaded into local/tools/ (no system install needed) count as found.

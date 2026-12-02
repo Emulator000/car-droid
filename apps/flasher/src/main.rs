@@ -180,8 +180,22 @@ struct Paths {
     keys: PathBuf,
 }
 
+/// The repository a development build came from, to find its profiles and payloads there. Only in
+/// debug builds: a release finds them beside itself, and carries no path of the machine it was
+/// built on.
+#[cfg(debug_assertions)]
+fn repo_dir() -> Option<PathBuf> {
+    Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+}
+
+#[cfg(not(debug_assertions))]
+fn repo_dir() -> Option<PathBuf> {
+    None
+}
+
 /// Where things live: beside the flasher in a release (in a macOS app, in its `Resources`), the
-/// repository's folders in a build tree; the user's backups and images in ~/CarDroid.
+/// repository's folders in a development build (else relative to the working folder); the user's
+/// backups and images in ~/CarDroid.
 fn paths() -> Paths {
     let exe_dir = std::env::current_exe()
         .ok()
@@ -193,7 +207,7 @@ fn paths() -> Paths {
                 .find(|p| std::fs::read_dir(p).is_ok())
         })
     };
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let repo = repo_dir().unwrap_or_default();
     // ~/CarDroid: the home folder is $HOME, or %USERPROFILE% on Windows.
     let home = cardroid_usb::known::home_dir().unwrap_or_else(|| PathBuf::from("."));
     let env = |k: &str| std::env::var_os(k).map(PathBuf::from);
