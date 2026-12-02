@@ -56,8 +56,16 @@ jobs:
             exit 0
           fi
           api() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/$1"; }
-          if [ "$(api user/tokens/verify | jq -r '.result.status // empty')" != active ]; then
-            echo "::error::CLOUDFLARE_API_TOKEN is not an active API token (create a custom token, site/README.md)."
+          errors() { jq -r '[.errors[]? | "\(.code) \(.message)"] | join("; ")'; }
+          # A user's token or an account's own token: each has its own verify address.
+          user=$(api user/tokens/verify)
+          account=$(api "accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify")
+          if [ "$(echo "$user" | jq -r '.result.status // empty')" = active ]; then
+            echo "A user API token, active."
+          elif [ "$(echo "$account" | jq -r '.result.status // empty')" = active ]; then
+            echo "An account API token, active."
+          else
+            echo "::error::CLOUDFLARE_API_TOKEN is not an active API token. As a user token: $(echo "$user" | errors). As an account token: $(echo "$account" | errors). Use an API token (not the Global API Key), copied whole (site/README.md)."
             exit 1
           fi
           if ! api "accounts?per_page=50" | jq -e --arg id "$CLOUDFLARE_ACCOUNT_ID" '[.result[]?.id] | index($id)' >/dev/null; then
