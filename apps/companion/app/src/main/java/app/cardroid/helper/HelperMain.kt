@@ -169,7 +169,7 @@ object HelperMain {
      * runs in the helper, an `app_process` program with the shell user's rights, which Android's
      * non-SDK interface restriction does not cover (scrcpy's server does the same).
      */
-    @SuppressLint("BlockedPrivateApi")
+    @SuppressLint("BlockedPrivateApi", "SoonBlockedPrivateApi")
     private fun systemContext(): Context {
         val at = Class.forName("android.app.ActivityThread")
         val thread = at.getDeclaredConstructor().apply { isAccessible = true }.newInstance()

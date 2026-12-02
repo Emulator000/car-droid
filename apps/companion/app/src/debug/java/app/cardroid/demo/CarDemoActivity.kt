@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.cardroid.demo
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.activity.addCallback
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -40,7 +41,7 @@ import app.cardroid.shell.CarShell
  * again with `-f 0x20000000 --ez chooser true` it shows the choice a key's welcome brings, with
  * `--ez paused true|false` the card shown while the car moves without passenger use.
  */
-class CarDemoActivity : Activity() {
+class CarDemoActivity : ComponentActivity() {
     private val thread = HandlerThread("cardroid-demo").apply { start() }
     private val handler = Handler(thread.looper)
     private var carW = 1280
@@ -61,6 +62,8 @@ class CarDemoActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Back, by key or gesture on every Android version, is the car's Back.
+        onBackPressedDispatcher.addCallback(this) { carBack() }
         carW = intent.getIntExtra("width", carW)
         carH = intent.getIntExtra("height", carH)
         dpi = intent.getIntExtra("dpi", dpi)
@@ -159,12 +162,13 @@ class CarDemoActivity : Activity() {
     }
 
     /** Back is the car's Back (to the app in front); the demo itself is left with Home. */
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.keyCode != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
-        val down = event.action == KeyEvent.ACTION_DOWN
-        handler.post { shell?.key(KeyEvent.KEYCODE_BACK, down) }
-        return true
+    private fun carBack() {
+        handler.post {
+            shell?.key(KeyEvent.KEYCODE_BACK, true)
+            shell?.key(KeyEvent.KEYCODE_BACK, false)
+        }
     }
+
 
     private companion object {
         const val TAG = "cardroid-demo"

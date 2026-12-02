@@ -21,6 +21,8 @@ source.
   the protected playback they need. Video pauses while the car moves.
 - **Video calls while parked**, the whole web in Chrome, and your phone's desktop (such as Samsung
   DeX) on the car's screen.
+- **No Android box to buy.** Everything runs on your phone, with its processor, its apps and
+  accounts and its mobile data, instead of a second Android on a budget chip in a box.
 
 ## Two ways to use it
 

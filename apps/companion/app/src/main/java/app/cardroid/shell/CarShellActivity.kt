@@ -969,7 +969,8 @@ private fun greeting(): String = when (java.util.Calendar.getInstance().get(java
 @Composable
 private fun Header(query: String, onQuery: (String) -> Unit, desktop: Boolean, onDesktop: () -> Unit) {
     val brand = LocalBrand.current
-    val today = remember { java.text.SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date()) }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    val today = remember(locale) { java.text.SimpleDateFormat("EEEE d MMMM", locale).format(Date()) }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(brand.field)) {
         CornerShapes(scale = 0.55f)
         Column(Modifier.padding(start = 28.dp, end = 28.dp, top = 26.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
@@ -977,7 +978,7 @@ private fun Header(query: String, onQuery: (String) -> Unit, desktop: Boolean, o
                 app.cardroid.ui.Monogram(48.dp)
                 Column {
                     Text(greeting(), style = MaterialTheme.typography.headlineLarge, color = brand.onField)
-                    Text(today.replaceFirstChar { it.titlecase(Locale.getDefault()) }, style = MaterialTheme.typography.bodyLarge, color = brand.onFieldVariant)
+                    Text(today.replaceFirstChar { it.titlecase(locale) }, style = MaterialTheme.typography.bodyLarge, color = brand.onFieldVariant)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

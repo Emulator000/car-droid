@@ -157,6 +157,11 @@ p { margin: 0; }
 .demo__tabs button:hover { color: var(--cd-on-field); }
 .demo__tabs button[aria-selected="true"] { background: var(--cd-palette-paper); color: var(--cd-palette-ink); }
 .demo__tabs button[aria-disabled="true"] { cursor: not-allowed; opacity: 0.45; }
+/* A phone: the four tabs as a 2 by 2 grid of equal buttons, not a pill wrapping unevenly. */
+@media (max-width: 600px) {
+  .demo__tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 22px; }
+  .demo__tabs button { padding: 11px 8px; text-align: center; border-radius: 18px; }
+}
 .demo__drive { display: inline-flex; align-items: center; gap: 12px; border: 0; background: none; cursor: pointer; color: var(--cd-on-field); font: 600 15px/1 var(--cd-font-text); padding: 6px 4px; }
 .demo__track { width: 52px; height: 30px; border-radius: 999px; background: color-mix(in srgb, var(--cd-palette-paper) 20%, transparent); position: relative; transition: background-color var(--cd-duration-medium); }
 .demo__track i { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--cd-palette-paper); transition: transform var(--cd-duration-medium) var(--cd-easing-emphasized); }
@@ -245,6 +250,11 @@ p { margin: 0; }
 @media (max-width: 860px) { .safety__grid { grid-template-columns: minmax(0, 1fr); } }
 .safety__grid > div { padding-top: var(--cd-space-4); border-top: 2px solid var(--cd-palette-accent2); display: grid; gap: var(--cd-space-2); align-content: start; }
 .safety__grid h3 { color: var(--cd-on-field); }
+/* Three points side by side on a light band (the box section). */
+.points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cd-space-8); margin-top: var(--cd-space-8); }
+@media (max-width: 860px) { .points { grid-template-columns: minmax(0, 1fr); } }
+.points > div { padding-top: var(--cd-space-4); border-top: 2px solid var(--cd-palette-accent1); display: grid; gap: var(--cd-space-2); align-content: start; }
+.points p { color: var(--cd-on-surface-variant); }
 .safety .btn { justify-self: start; }
 
 /* Phones: captures of the app in a phone's outline. */

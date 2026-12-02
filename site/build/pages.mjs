@@ -109,6 +109,18 @@ function home() {
   </div>
 </section>
 
+<section class="band band--tight" aria-labelledby="box-title">
+  <div class="wrap">
+    <h2 id="box-title">${t('No Android box to buy')}</h2>
+    <p class="band__lead">${t('Android boxes for the car put a second, separate Android between you and the car. Car Droid uses the one you already carry.')}</p>
+    <div class="points">
+      <div><h3>${t('Your phone’s power')}</h3><p>${t('Apps run on your phone’s processor and graphics, which in a recent phone are usually far stronger than the budget chips most car boxes use.')}</p></div>
+      <div><h3>${t('Your apps and accounts')}</h3><p>${t('Everything you installed and signed in to, as it is: nothing to install or sign in to a second time.')}</p></div>
+      <div><h3>${t('One device to keep up to date')}</h3><p>${t('No second device with its own updates, and no second data plan or hotspot: apps use your phone’s connection.')}</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="band band--tight" aria-labelledby="launcher-title">
   <div class="wrap">
     <h2 id="launcher-title">${t('A launcher made for the car')}</h2>
@@ -334,6 +346,7 @@ function howItWorks() {
         <tr><th scope="row">${t('Your phone’s own apps and accounts')}</th><td class="yes">${t('Yes')}</td><td class="yes">${t('Yes')}</td><td>${t('No, a second Android with its own apps')}</td></tr>
         <tr><th scope="row">${t('Laid out for the car')}</th><td class="yes">${t('Launcher, split screen, floating window')}</td><td>${t('Usually the phone’s screen, scaled')}</td><td class="yes">${t('Their own launcher')}</td></tr>
         <tr><th scope="row">${t('Phone screen stays off')}</th><td class="yes">${t('Yes, apps run on a display of their own')}</td><td>${t('Usually not')}</td><td class="yes">${t('Yes')}</td></tr>
+        <tr><th scope="row">${t('Runs on')}</th><td class="yes">${t('Your phone’s processor')}</td><td>${t('Your phone’s processor')}</td><td>${t('The box’s own, usually a budget chip')}</td></tr>
         <tr><th scope="row">${t('Without extra hardware')}</th><td class="yes">${t('Yes, inside Android Auto')}</td><td class="yes">${t('Yes')}</td><td>${t('No')}</td></tr>
         <tr><th scope="row">${t('Follows the car’s driving status')}</th><td class="yes">${t('Yes, passenger mode off by default')}</td><td>${t('Varies')}</td><td>${t('Varies')}</td></tr>
         <tr><th scope="row">${t('Root')}</th><td class="yes">${t('Not needed')}</td><td>${t('Some need it')}</td><td>${t('Not applicable')}</td></tr>
@@ -504,6 +517,7 @@ function download() {
 
 export const FAQ = [
   ['Does Car Droid need root?', 'No. Car Droid uses Android’s own wireless debugging to start a small helper with the rights of the debugging shell, the rights a computer has over adb. The phone’s system is not modified, and turning developer options off stops the helper.'],
+  ['Do I need an Android box for the car?', 'No. Car Droid runs your phone’s own apps on the phone, with its processor, graphics and mobile data, and shows them on the car’s screen. Android boxes for the car add a second Android with its own apps and accounts, usually on a budget processor. Inside Android Auto the app is all you need; a Car Droid key, for full screen, only passes the picture on.'],
   ['Do I need special hardware?', 'No. Inside Android Auto, the app is all you need, on any car with Android Auto and a touchscreen, by cable or wireless. A Car Droid key, a supported wireless adapter flashed once, is only for full screen.'],
   ['Can I watch videos while driving?', 'No. The driver must never watch the screen while driving. Car Droid pauses video while the car moves. Passenger mode keeps it playing for passengers only; it is off by default and you turn it on yourself, where the law allows it.'],
   ['Is Car Droid on Google Play?', 'No. Google Play accepts Android Auto apps only in set categories, such as navigation, media and messaging, and a launcher that opens any app on the car’s screen is not one of them. Car Droid is distributed outside Google Play, as an APK from the project’s GitHub releases, with a checksum for every file.'],

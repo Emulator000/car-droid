@@ -56,6 +56,8 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
             .newInstance(shell, icm)
     }
 
+    // The flags include hidden ones (touch, trusted, own group, ...): on purpose, with the shell's rights.
+    @SuppressLint("WrongConstant")
     override fun createDisplay(surface: Surface, width: Int, height: Int, densityDpi: Int, systemDecorations: Boolean): Int {
         var flags = DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC or
             DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION or
@@ -70,9 +72,9 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
         // On a virtual device of its own (as Android Auto's display is), the car display has its
         // own power group: the phone may lock and sleep while the car keeps it. Otherwise, a
         // display in the phone's group, which the app has to keep awake.
-        val vd = runCatching { onVirtualDevice(surface, width, height, densityDpi, flags and FLAG_OWN_DISPLAY_GROUP.inv()) }
-            .onFailure { Log.w(TAG, "no virtual device, using a plain display", it) }
-            .getOrNull()
+        val vd = (if (android.os.Build.VERSION.SDK_INT >= 34) runCatching { onVirtualDevice(surface, width, height, densityDpi, flags and FLAG_OWN_DISPLAY_GROUP.inv()) } else null)
+            ?.onFailure { Log.w(TAG, "no virtual device, using a plain display", it) }
+            ?.getOrNull()
             ?: displayManager.createVirtualDisplay("Car Droid", width, height, densityDpi, surface, flags)
         val id = vd.display.displayId
         keepLandscape(id)
@@ -138,6 +140,7 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
     /** The shell's virtual device, created once (needs a companion association of the shell's). */
     private var virtualDevice: Any? = null
 
+    @androidx.annotation.RequiresApi(34)
     private fun onVirtualDevice(surface: Surface, width: Int, height: Int, dpi: Int, flags: Int): VirtualDisplay {
         val device = virtualDevice ?: createVirtualDevice().also { virtualDevice = it }
         val config = android.hardware.display.VirtualDisplayConfig.Builder("Car Droid", width, height, dpi)
