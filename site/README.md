@@ -11,8 +11,8 @@ python3 -m http.server -d site/dist 8765  # preview at http://127.0.0.1:8765/
 node --test site/build/check.mjs          # translations, copy rules, links, cards, structured data
 ```
 
-Node 22 or newer. `_headers` and `_redirects` in `dist/` are Cloudflare Pages' formats (a strict
-content security policy: no third-party requests; the one inline script is allowed by its hash).
+Node 22 or newer. `_headers` and `_redirects` in `dist/` are the formats Cloudflare's static assets
+read (a strict content security policy: no third-party requests; the one inline script is allowed by its hash).
 
 ## Layout
 
@@ -68,8 +68,7 @@ The build reads the latest release of `Emulator000/car-droid` from GitHub's API
 (`build/release.mjs`): every file with its size, download address and SHA-256. When the release
 carries `release.json` (the manifest `contrib/release/build.sh` writes), its kinds and systems are
 used and each checksum is checked against GitHub's own; otherwise files are classified by their
-names. Publishing a release rebuilds the site (`.github/workflows/site.yml` calls the Cloudflare
-Pages deploy hook kept in the `CLOUDFLARE_PAGES_DEPLOY_HOOK` secret). Offline
+names. Publishing a release builds and deploys the site again (`.github/workflows/site.yml`). Offline
 (`CARDROID_RELEASE_OFFLINE=1`) or when GitHub cannot be reached, the build falls back to
 `data/release.json` (`node site/build/release-sync.mjs --github` refreshes it);
 `CARDROID_RELEASE_JSON=<file>` previews another manifest. `GITHUB_TOKEN` raises the API's rate
@@ -78,6 +77,16 @@ hand, and visitors' browsers never contact GitHub for this.
 
 ## Deploying
 
-Cloudflare Pages (or any static host): build command `node site/build/build.mjs`, output
-`site/dist`. With Wrangler: `npx wrangler pages deploy site/dist --project-name cardroid`. Point
-`cardroid.cc` at the project in the Pages dashboard (Custom domains); `www` can redirect to the apex.
+`.github/workflows/site.yml` checks, builds and deploys the site to Cloudflare as Workers static
+assets (`wrangler.jsonc`: no Worker code, the `cardroid.cc` and `www.cardroid.cc` custom domains)
+on every change to the site on `main`, on every release and by hand (`gh workflow run site.yml`).
+It needs the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, a token with:
+
+| Scope | Permission | For |
+| --- | --- | --- |
+| Account | Workers Scripts: Edit | the site's Worker and its assets |
+| Account | Account Settings: Read | wrangler's own account check |
+| Zone `cardroid.cc` | Zone: Read, DNS: Edit, SSL and Certificates: Edit, Workers Routes: Edit | the custom domains, their records and certificates |
+
+By hand: `node site/build/build.mjs && cd site && npx wrangler deploy`. Any static host works too:
+serve `site/dist`.

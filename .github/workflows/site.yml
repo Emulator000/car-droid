@@ -1,28 +1,55 @@
-# Rebuilds cardroid.cc when a release is published, so the download page lists its files: the site's
-# build reads the latest release from GitHub (site/build/release.mjs). The site is hosted on
-# Cloudflare Pages, connected to this repository; its deploy hook (Pages > Settings > Builds >
-# Deploy hooks) goes into the CLOUDFLARE_PAGES_DEPLOY_HOOK secret. Without the secret this does
-# nothing.
+# Builds and deploys cardroid.cc to Cloudflare (site/wrangler.jsonc: Workers static assets on the
+# cardroid.cc and www.cardroid.cc custom domains). It runs when the site, the user guide or the
+# streaming services' list change on main, when a release is published (the download page lists
+# the latest release, read from GitHub at build time) and by hand (`gh workflow run site.yml`).
+#
+# Needs two repository secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (Account: Workers
+# Scripts Edit, Account Settings Read; zone cardroid.cc: Zone Read, DNS Edit, SSL and Certificates
+# Edit, Workers Routes Edit). Without them it builds and checks the site, and deploys nothing.
 name: Site
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - web/tokens.css
+      - MANUAL.md
+      - apps/companion/core/src/main/resources/streaming-sites.tsv
+      - .github/workflows/site.yml
   release:
     types: [published, edited, deleted]
   workflow_dispatch:
 
-permissions: {}
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  rebuild:
+  deploy:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # The release lookup's rate limit: the workflow's own token, read-only.
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
-      - name: Ask Cloudflare Pages to build the site again
-        env:
-          HOOK: ${{ secrets.CLOUDFLARE_PAGES_DEPLOY_HOOK }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check
+        run: node --test site/build/check.mjs
+      - name: Build
+        run: node site/build/build.mjs
+      - name: Deploy
+        working-directory: site
         run: |
-          if [ -z "$HOOK" ]; then
-            echo "No CLOUDFLARE_PAGES_DEPLOY_HOOK secret: nothing to rebuild."
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set: built, not deployed."
             exit 0
           fi
-          curl --fail --silent --show-error -X POST "$HOOK" >/dev/null
-          echo "Site rebuild requested."
+          npx --yes wrangler@4 deploy

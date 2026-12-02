@@ -35,3 +35,4 @@ keystore.properties
 /site/dist/
 /.playwright-mcp/
 /.claude/
+/site/.wrangler/
