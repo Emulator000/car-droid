@@ -84,7 +84,7 @@ It needs the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKE
 
 | Scope | Permission | For |
 | --- | --- | --- |
-| Account | Workers Scripts: Edit | the site's Worker and its assets |
+| Account | Workers: Admin (product level) | creating the site's Worker on the first deploy (Editor, or Workers Scripts: Edit, only updates an existing Worker) |
 | Account | Account Settings: Read | wrangler's own account check |
 | Zone `cardroid.cc` | Zone: Read, DNS: Edit, SSL and Certificates: Edit, Workers Routes: Edit | the custom domains, their records and certificates |
 

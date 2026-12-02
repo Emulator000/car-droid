@@ -3,9 +3,10 @@
 # streaming services' list change on main, when a release is published (the download page lists
 # the latest release, read from GitHub at build time) and by hand (`gh workflow run site.yml`).
 #
-# Needs two repository secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (Account: Workers
-# Scripts Edit, Account Settings Read; zone cardroid.cc: Zone Read, DNS Edit, SSL and Certificates
-# Edit, Workers Routes Edit). Without them it builds and checks the site, and deploys nothing.
+# Needs two repository secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN, an account API
+# token with Workers: Admin at the product level (creating a new Worker needs it; Editor only
+# updates one), Account Settings Read, and on the zone cardroid.cc Zone Read, DNS Edit, SSL and
+# Certificates Edit, Workers Routes Edit (site/README.md). Without them it builds, deploys nothing.
 name: Site
 
 on:
