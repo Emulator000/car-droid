@@ -45,11 +45,41 @@ jobs:
         run: node --test site/build/check.mjs
       - name: Build
         run: node site/build/build.mjs
-      - name: Deploy
-        working-directory: site
+      # The token and the account checked before wrangler, with errors that say what to fix. Prints
+      # only yes or no: these logs are public.
+      - name: The Cloudflare credentials
+        id: credentials
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set: built, not deployed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          npx --yes wrangler@4 deploy
+          api() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/$1"; }
+          if [ "$(api user/tokens/verify | jq -r '.result.status // empty')" != active ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not an active API token (create a custom token, site/README.md)."
+            exit 1
+          fi
+          if ! api "accounts?per_page=50" | jq -e --arg id "$CLOUDFLARE_ACCOUNT_ID" '[.result[]?.id] | index($id)' >/dev/null; then
+            echo "::error::The token cannot reach the account in CLOUDFLARE_ACCOUNT_ID: check that secret, and the token's Account Resources."
+            exit 1
+          fi
+          zone=$(api "zones?name=cardroid.cc")
+          if ! echo "$zone" | jq -e '.result | length == 1' >/dev/null; then
+            echo "::error::The token cannot see the zone cardroid.cc: add it to the token's Zone Resources, with Zone Read."
+            exit 1
+          fi
+          if [ "$(echo "$zone" | jq -r '.result[0].account.id')" != "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::cardroid.cc belongs to another Cloudflare account than CLOUDFLARE_ACCOUNT_ID: set that secret to the zone's account (Overview page of cardroid.cc, Account ID)."
+            exit 1
+          fi
+          if ! api "accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts" | jq -e '.success' >/dev/null; then
+            echo "::error::The token may not use Workers on the account: give it Account, Workers Scripts, Edit."
+            exit 1
+          fi
+          echo "The token is active, reaches the account and the zone cardroid.cc, and may use Workers."
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        if: steps.credentials.outputs.ready == 'true'
+        working-directory: site
+        run: npx --yes wrangler@4 deploy
