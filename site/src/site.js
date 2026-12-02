@@ -77,7 +77,7 @@ for (const demo of document.querySelectorAll('.demo')) {
     }
   };
   tabs.forEach((t, i) => {
-    t.addEventListener('click', () => { if (!driving()) show(t.dataset.mode); });
+    t.addEventListener('click', () => { if (!driving()) { show(t.dataset.mode); track('demo_tab', { mode: t.dataset.mode }); } });
     t.addEventListener('keydown', (e) => {
       const n = tabs.length;
       const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
@@ -97,6 +97,7 @@ for (const demo of document.querySelectorAll('.demo')) {
     demo.dataset.drive = on ? 'driving' : 'parked';
     note.textContent = on ? note.dataset.driving : note.dataset.parked;
     for (const t of tabs) if (on) t.setAttribute('aria-disabled', 'true'); else t.removeAttribute('aria-disabled');
+    track('demo_drive', { driving: on ? 'on' : 'off' });
   });
 }
 
@@ -158,6 +159,24 @@ for (const v of document.querySelectorAll('video[data-autoplay]')) {
   if (fresh && saved.v === 'granted') load();
   else if (!fresh) banner.hidden = false;
 })();
+
+// Events for Analytics, only where it was loaded after the visitor's yes (window.gtag exists then).
+// An element with data-track="<event>" sends that event on click, with its other data-* values
+// as parameters (downloads, as Google's file_download, carry the file's name, kind, system,
+// architecture and version).
+const track = (name, params) => { if (typeof window.gtag === 'function') window.gtag('event', name, params); };
+document.addEventListener('click', (e) => {
+  const el = e.target.closest?.('[data-track]');
+  if (!el) return;
+  const params = {};
+  for (const [k, v] of Object.entries(el.dataset)) if (k !== 'track' && k !== 'copy') params[k] = v;
+  if (el.href) params.link_url = el.href;
+  track(el.dataset.track, params);
+});
+for (const d of document.querySelectorAll('details[data-faq]')) {
+  d.addEventListener('toggle', () => { if (d.open) track('faq_open', { question: d.dataset.faq }); });
+}
+for (const a of document.querySelectorAll('a[data-lang]')) a.addEventListener('click', () => track('language_choice', { language: a.dataset.lang }));
 
 // Checksums: copy on click.
 for (const b of document.querySelectorAll('[data-copy]')) {

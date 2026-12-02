@@ -1,0 +1,87 @@
+name: Car compatibility report
+description: Tell us how Car Droid works in your car, good or bad. Every report helps others with the same car.
+title: "[Car] <make> <model> <year>: works / partly / doesn't work"
+labels: [compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please leave out anything personal: no plates, VIN, phone numbers, Wi-Fi names, serial numbers or locations.
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      description: Make, model and year, or the aftermarket head unit's brand and model.
+      placeholder: e.g. Toyota Corolla 2022, or an aftermarket head unit's brand and model
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How the phone connects
+      options:
+        - USB cable
+        - Built-in wireless Android Auto
+        - Wireless adapter (stock)
+        - Car Droid key (flashed adapter)
+    validations:
+      required: true
+  - type: dropdown
+    id: way
+    attributes:
+      label: How you used Car Droid
+      options:
+        - Inside Android Auto (only the app)
+        - Full screen with a Car Droid key
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: e.g. Pixel 8, Android 15
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Car Droid version
+      description: At the bottom of the app.
+      placeholder: e.g. 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: The car's screen
+      description: Its size or resolution, if you know it.
+      placeholder: e.g. 1280x720, 10 inches
+  - type: dropdown
+    id: result
+    attributes:
+      label: Overall
+      options:
+        - Works well
+        - Works, with problems
+        - Doesn't work
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked
+      options:
+        - label: The launcher shows on the car's screen
+        - label: Touch works
+        - label: Split screen or floating window
+        - label: A streaming service in the Watch panel (which one, below)
+        - label: Video pauses while driving
+        - label: Sound
+  - type: textarea
+    id: notes
+    attributes:
+      label: What happened
+      description: Anything that went wrong, how to make it happen, and the app's log if you have it (the debug page, ten quick taps on the version).
+    validations:
+      required: false

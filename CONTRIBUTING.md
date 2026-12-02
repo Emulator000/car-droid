@@ -3,6 +3,11 @@
 Thanks for helping. Car Droid is free software under the GPL-3.0-or-later; by contributing you agree
 that your contribution is released under the same licence.
 
+## Reporting how it works in your car
+
+The most useful thing you can send: a **car compatibility report** (New issue, *Car compatibility
+report*), good or bad. It says which cars, head units, phones and Android versions work, and how.
+
 ## Reporting a problem
 
 Open an issue with what you did, what you expected and what happened instead. Say which way you use

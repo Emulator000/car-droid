@@ -1,0 +1,16 @@
+name: Idea or request
+description: Something Car Droid could do, or a key, car or service it could support.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: What you want to do in the car, and how Car Droid could help.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: The situation where you miss it.

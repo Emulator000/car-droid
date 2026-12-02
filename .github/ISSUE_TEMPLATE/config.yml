@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User guide
+    url: https://cardroid.cc/manual/
+    about: Setting up the app, the two ways to use it, the flasher and troubleshooting.
+  - name: Report a security problem
+    url: https://github.com/Emulator000/car-droid/security/advisories/new
+    about: Privately, never in a public issue.

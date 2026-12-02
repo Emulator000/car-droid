@@ -143,7 +143,7 @@ ${sprite}
   <div class="wrap top__in">
     <a class="logo" href="${href('/')}" aria-label="${t('Car Droid home')}">${mark()}<span>Car Droid</span></a>
     <nav class="top__nav" aria-label="${t('Site')}">${nav}</nav>
-    <div class="top__tools">${langMenu}${themes}${release().files.some((f) => f.kind === 'app') ? `<a class="btn btn--primary btn--sm top__cta" href="${href('/download/')}">${icon('download')}${t('Get the app')}</a>` : `<a class="btn btn--primary btn--sm top__cta" href="${REPO}">${icon('github')}GitHub</a>`}</div>
+    <div class="top__tools">${langMenu}${themes}${release().files.some((f) => f.kind === 'app') ? `<a class="btn btn--primary btn--sm top__cta" href="${href('/download/')}" data-track="cta" data-cta="header-get-app">${icon('download')}${t('Get the app')}</a>` : `<a class="btn btn--primary btn--sm top__cta" href="${REPO}" data-track="cta" data-cta="header-github">${icon('github')}GitHub</a>`}</div>
     <details class="menu"><summary aria-label="${t('Menu')}">${icon('menu', 'icon menu__open')}${icon('close', 'icon menu__close')}</summary><div class="menu__panel"><nav aria-label="${t('Site')}">${nav}</nav>${themes}</div></details>
   </div>
 </header>

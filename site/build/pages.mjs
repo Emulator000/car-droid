@@ -70,8 +70,8 @@ const APPS = [
 function home() {
   const apk = release().files.some((f) => f.kind === 'app');
   const cta = apk
-    ? `<a class="btn btn--primary" href="${href('/download/')}">${icon('download')}${t('Download for Android')}</a>`
-    : `<a class="btn btn--primary" href="${REPO}/releases">${icon('github')}${t('Follow the releases')}</a>`;
+    ? `<a class="btn btn--primary" href="${href('/download/')}" data-track="cta" data-cta="hero-download">${icon('download')}${t('Download for Android')}</a>`
+    : `<a class="btn btn--primary" href="${REPO}/releases" data-track="cta" data-cta="hero-releases">${icon('github')}${t('Follow the releases')}</a>`;
   const faqs = FAQ.slice(0, 4);
   return {
     path: '/',
@@ -88,7 +88,7 @@ function home() {
       <p class="hero__lead">${t('Car Droid is a launcher made for the car. Open any app on your phone, the web or the streaming services you pay for, and use them with the car’s touchscreen: inside Android Auto, over a cable or wireless, with nothing but the app. A Car Droid key gives it the whole screen.')}</p>
       <div class="hero__ctas">
         ${cta}
-        <a class="btn btn--ghost" href="${href('/how-it-works/')}">${t('See how it works')}</a>
+        <a class="btn btn--ghost" href="${href('/how-it-works/')}" data-track="cta" data-cta="hero-how-it-works">${t('See how it works')}</a>
       </div>
     </div>
     ${carDemo()}
@@ -216,8 +216,8 @@ function home() {
       <p class="band__lead">${t('Car Droid is free software under the GNU GPL 3.0 or later. The code, every release and its checksums are on GitHub. The app needs no account and sends no analytics: nothing about you reaches its authors.')}</p>
     </div>
     <div class="open__ctas">
-      <a class="btn btn--primary" href="${href('/download/')}">${icon('download')}${t('Download')}</a>
-      <a class="btn btn--ghost" href="${REPO}">${icon('github')}${t('Source code')}</a>
+      <a class="btn btn--primary" href="${href('/download/')}" data-track="cta" data-cta="open-download">${icon('download')}${t('Download')}</a>
+      <a class="btn btn--ghost" href="${REPO}" data-track="cta" data-cta="open-source-code">${icon('github')}${t('Source code')}</a>
     </div>
   </div></div>
 </section>
@@ -436,8 +436,8 @@ function fileRow(f, rel) {
   const url = f.url ?? `${REPO}/releases/download/${encodeURIComponent(rel.tag ?? rel.version)}/${encodeURIComponent(f.name)}`;
   const arch = f.os === 'macos' ? (f.arch === 'arm64' ? 'Apple silicon' : 'Intel') : ARCH_NAMES[f.arch] ?? f.arch;
   return `<li class="file">
-    <div class="file__main"><a class="file__name" href="${url}">${icon('download')}<span>${esc(OS_NAMES[f.os] ?? f.os)}${arch ? ` <small>${esc(arch)}</small>` : ''}</span></a><span class="file__meta">${esc(f.name)}, ${esc(fmtSize(f.size))}</span></div>
-    <div class="hash"><span class="hash__label">SHA-256</span><code>${esc(f.sha256)}</code><button type="button" class="hash__copy" data-copy="${esc(f.sha256)}" aria-label="${t('Copy the SHA-256 checksum')}">${icon('copy')}</button></div>
+    <div class="file__main"><a class="file__name" href="${url}" data-track="file_download" data-file_name="${esc(f.name)}" data-file_kind="${esc(f.kind)}" data-file_os="${esc(f.os)}" data-file_arch="${esc(f.arch)}" data-file_version="${esc(rel.version)}">${icon('download')}<span>${esc(OS_NAMES[f.os] ?? f.os)}${arch ? ` <small>${esc(arch)}</small>` : ''}</span></a><span class="file__meta">${esc(f.name)}, ${esc(fmtSize(f.size))}</span></div>
+    <div class="hash"><span class="hash__label">SHA-256</span><code>${esc(f.sha256)}</code><button type="button" class="hash__copy" data-track="copy_checksum" data-file_name="${esc(f.name)}" data-copy="${esc(f.sha256)}" aria-label="${t('Copy the SHA-256 checksum')}">${icon('copy')}</button></div>
   </li>`;
 }
 
@@ -518,7 +518,9 @@ export const FAQ = [
 ];
 
 function faqList(items) {
-  return `<div class="qa">${items.map(([q, a]) => `<details><summary>${t(q)}${icon('expand', 'icon qa__chev')}</summary><p>${t(a)}</p></details>`).join('')}</div>`;
+  // Each question is tracked by its English wording, the same in every language.
+  const key = (q) => q.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
+  return `<div class="qa">${items.map(([q, a]) => `<details data-faq="${key(q)}"><summary>${t(q)}${icon('expand', 'icon qa__chev')}</summary><p>${t(a)}</p></details>`).join('')}</div>`;
 }
 
 function faq() {

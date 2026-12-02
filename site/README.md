@@ -94,6 +94,17 @@ after a year); Global Privacy Control counts as a no. Consent Mode keeps every a
 The privacy page describes Analytics only when it is on. In Google Analytics: keep Google signals
 off and set data retention to 14 months, as the privacy page says.
 
+**What is counted.** With consent, besides page views: `file_download` (a release file's link on
+the download page, with `file_name`, `file_kind`, `file_os`, `file_arch`, `file_version` and
+`link_url`), `cta` (the main buttons, by `cta`), `copy_checksum`, `demo_tab` (`mode`), `demo_drive`
+(`driving`), `faq_open` (`question`, its English wording) and `language_choice` (`language`): any
+element with `data-track` sends its event, its other `data-*` values as parameters (`src/site.js`).
+Every download of a release file, from anywhere, also reaches Analytics once a day as
+`release_download` events, one per download, from GitHub's own counts (`.github/workflows/stats.yml`
+and `build/release-downloads.mjs`; needs the `GA_API_SECRET` secret, a Measurement Protocol secret of
+the web stream). In Google Analytics, register the parameters above as event-scoped custom
+dimensions (Admin, Custom definitions) to report on them.
+
 **Ads, later.** Serving AdSense ads to visitors in the EEA, the UK and Switzerland needs a
 consent tool certified by Google (IAB TCF): turn on Google's own *Privacy & messaging* in AdSense,
 which also asks for Analytics, then replace this banner with it, add AdSense's script and its

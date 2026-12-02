@@ -1,0 +1,39 @@
+# Release downloads into Google Analytics, once a day: GitHub's download counts of every release
+# file, the new ones since the last run sent as release_download events (site/build/release-downloads.mjs).
+# Needs the CARDROID_GA_ID variable and the GA_API_SECRET secret (GA4: Admin, Data streams, the web
+# stream, Measurement Protocol API secrets); without the secret it only counts. The counts already
+# sent live in this workflow's cache.
+name: Stats
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stats
+  cancel-in-progress: false
+
+jobs:
+  downloads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The counts already sent
+        uses: actions/cache@v4
+        with:
+          path: .stats
+          key: release-downloads-${{ github.run_id }}
+          restore-keys: release-downloads-
+      - name: Send the new downloads
+        env:
+          GA_MEASUREMENT_ID: ${{ vars.CARDROID_GA_ID }}
+          GA_API_SECRET: ${{ secrets.GA_API_SECRET }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node site/build/release-downloads.mjs .stats/downloads.json
