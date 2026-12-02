@@ -27,7 +27,7 @@ export const icon = (name, cls = 'icon') => `<svg class="${cls}" aria-hidden="tr
 function consentBanner() {
   if (!SITE_CONFIG.gaId) return '';
   return `<div class="consent" id="consent" role="region" aria-label="${t('Cookies')}" hidden>
-  <p>${t('Car Droid would like to count visits with Google Analytics, to see which pages help. Analytics sets cookies and sends your visit to Google, only if you accept.')} <a href="/privacy/">${t('Privacy')}</a></p>
+  <p>${t('This site uses cookies to measure visits and improve its pages, only if you accept.')} <a href="/privacy/">${t('Privacy')}</a></p>
   <div class="consent__actions"><button type="button" class="btn btn--tonal btn--sm" data-consent="denied">${t('Reject')}</button><button type="button" class="btn btn--tonal btn--sm" data-consent="granted">${t('Accept')}</button></div>
 </div>`;
 }
