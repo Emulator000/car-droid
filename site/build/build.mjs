@@ -50,7 +50,7 @@ export function build(dir = out) {
     const at = page.path.endsWith('.html') ? page.path : pathIn(lang, page.path);
     const file = at.endsWith('.html') ? join(dir, at) : join(dir, at, 'index.html');
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, html);
+    writeFileSync(file, keepNames(html));
     written.push({ lang, page, at, html });
   };
 
@@ -146,6 +146,18 @@ ${langs.length > 1 ? `The home, how it works, safety, download and FAQ pages are
 
   const missing = [...new Set(written.flatMap((w) => [...w.html.matchAll(/(?:src|href)="(\/(?:media|cards)\/[^"?#]+)"/g)].map((m) => m[1])))].filter((p) => !existsSync(join(dir, p)));
   return { pages: written.length, missing };
+}
+
+// Product names never break across lines ("Car" at the end of one line, "Droid" at the start of the
+// next): in the visible text of the page's body their spaces become no-break spaces. Tags and their
+// attributes, scripts, styles and the head (titles, descriptions, JSON-LD) keep plain spaces.
+const NAMES = ['Car Droid', 'Android Auto', 'Google Play', 'Google Maps'];
+const NAME_RE = new RegExp(NAMES.join('|'), 'g');
+export function keepNames(html) {
+  const at = html.indexOf('<body');
+  if (at < 0) return html;
+  const body = html.slice(at).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]*>)/);
+  return html.slice(0, at) + body.map((part, i) => (i % 2 ? part : part.replace(NAME_RE, (m) => m.replace(' ', '\u00a0')))).join('');
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
