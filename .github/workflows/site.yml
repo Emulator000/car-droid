@@ -51,6 +51,7 @@ jobs:
           CARDROID_GA_ID: ${{ vars.CARDROID_GA_ID }}
           CARDROID_PUBLISHER: ${{ vars.CARDROID_PUBLISHER }}
           CARDROID_CONTACT: ${{ vars.CARDROID_CONTACT }}
+          CARDROID_PRIVACY_CONTACT: ${{ vars.CARDROID_PRIVACY_CONTACT }}
           CARDROID_ADSENSE_ID: ${{ vars.CARDROID_ADSENSE_ID }}
         run: node site/build/build.mjs
       # The token and the account checked before wrangler, with errors that say what to fix. Prints

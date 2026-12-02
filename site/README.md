@@ -84,7 +84,8 @@ variables, Actions, Variables; `site/build/analytics.mjs`):
 | Variable | What it turns on |
 | --- | --- |
 | `CARDROID_GA_ID` | Google Analytics 4 (`G-…`): a consent banner, and Analytics only after a yes |
-| `CARDROID_PUBLISHER`, `CARDROID_CONTACT` | the publisher and a contact address on the legal and privacy pages; Analytics, which collects personal data, stays off until both are set |
+| `CARDROID_PUBLISHER`, `CARDROID_CONTACT` | the publisher and its contact address on the legal and privacy pages; Analytics, which collects personal data, stays off until both are set |
+| `CARDROID_PRIVACY_CONTACT` | the address for privacy requests on the privacy page (else `CARDROID_CONTACT`) |
 | `CARDROID_ADSENSE_ID` | `ads.txt` for AdSense (`pub-…`) |
 
 Before consent nothing is loaded from Google and no cookie is set; Reject and Accept weigh the same;

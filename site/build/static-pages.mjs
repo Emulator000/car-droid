@@ -80,7 +80,7 @@ const websiteWithAnalytics = () => '<p>cardroid.cc is a set of static pages, its
 /** What Analytics does, on what basis, and who answers for it: only in a build with a measurement ID. */
 function analyticsSections() {
   const who = esc(SITE_CONFIG.publisher);
-  const mail = esc(SITE_CONFIG.contact);
+  const mail = esc(SITE_CONFIG.privacyContact);
   return `
 <h3>Visitor statistics, only if you accept</h3>
 <p>With your consent, the site counts visits with Google Analytics 4, to learn which pages and languages help. Before you choose, and if you reject, nothing is loaded from Google and no cookie is set; a browser that sends Global Privacy Control counts as a no. If you accept, Google Analytics sets the cookies <code>_ga</code> and <code>_ga_${esc(SITE_CONFIG.gaId.replace(/^G-/, ''))}</code> (kept up to 13 months) and receives the pages you visit, when, your browser, device and language, how you reached the site, and an approximate location that Google derives from your IP address (Google Analytics does not store IP addresses). Google signals and ad personalisation are off. Statistics are kept for 14 months at most.</p>
