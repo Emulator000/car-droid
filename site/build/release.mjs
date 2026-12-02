@@ -73,7 +73,8 @@ async function fromGitHub() {
 
   const manifestAsset = assets.find((a) => a.name === 'release.json');
   if (manifestAsset) {
-    const r = await get(manifestAsset.browser_download_url, 'application/octet-stream');
+    // The API's address of the asset: it takes the token, so a private repository's works too.
+    const r = await get(manifestAsset.url, 'application/octet-stream');
     if (!r.ok) throw new Error(`release.json: HTTP ${r.status}`);
     const m = await r.json();
     const files = (m.files ?? []).map((f) => {
