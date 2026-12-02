@@ -17,6 +17,7 @@ import { REPO, SITE, THEME_SCRIPT_HASH, shell } from './layout.mjs';
 import { htmlToMd } from './md.mjs';
 import { translatedPages } from './pages.mjs';
 import { loadRelease } from './release.mjs';
+import { adsTxt, cspExtra } from './analytics.mjs';
 import { englishPages } from './static-pages.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -109,11 +110,16 @@ ${langs.length > 1 ? `The home, how it works, safety, download and FAQ pages are
     icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
   }, null, 2)}\n`);
 
-  // Cloudflare Pages headers: a strict policy (no third parties, one inline script by its hash).
+  // Headers: a strict policy (one inline script, by its hash; no third parties, except Google
+  // Analytics's own addresses when the build has a measurement ID: loaded only after consent).
+  const extra = cspExtra();
+  const src = (own, more) => [own, ...more].join(' ');
   const csp = [
-    "default-src 'self'", `script-src 'self' '${THEME_SCRIPT_HASH}'`, "style-src 'self'", "img-src 'self' data:", "font-src 'self'",
-    "media-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", 'upgrade-insecure-requests',
+    "default-src 'self'", src(`script-src 'self' '${THEME_SCRIPT_HASH}'`, extra.script), "style-src 'self'", src("img-src 'self' data:", extra.img), "font-src 'self'",
+    "media-src 'self'", src("connect-src 'self'", extra.connect), "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", 'upgrade-insecure-requests',
   ].join('; ');
+  const ads = adsTxt();
+  if (ads) writeFileSync(join(dir, 'ads.txt'), ads);
   writeFileSync(join(dir, '_headers'), `/*
   Content-Security-Policy: ${csp}
   X-Content-Type-Options: nosniff

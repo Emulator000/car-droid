@@ -107,6 +107,58 @@ for (const v of document.querySelectorAll('video[data-autoplay]')) {
   new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => { v.controls = true; }); else v.pause(); }, { threshold: 0.4 }).observe(v);
 }
 
+// Visitor statistics (only in a build with a measurement ID, site/build/analytics.mjs): nothing is
+// loaded from Google and no cookie is set before the visitor's yes. A no is asked again after six
+// months, a yes after a year; Global Privacy Control counts as a no.
+(() => {
+  const id = document.querySelector('meta[name="cd-analytics"]')?.content;
+  const banner = document.getElementById('consent');
+  if (!id || !banner) return;
+  const KEY = 'cd-consent';
+  const DAY = 86400000;
+  const saved = (() => { try { return JSON.parse(store.get(KEY) ?? 'null'); } catch { return null; } })();
+  const fresh = saved && Date.now() - saved.at < (saved.v === 'granted' ? 365 : 182) * DAY;
+  const gpc = navigator.globalPrivacyControl === true;
+  const load = () => {
+    if (window.gtag) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    window.gtag('js', new Date());
+    window.gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 395 * 86400 });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    document.head.append(s);
+  };
+  // Analytics's cookies, on this host and on the site's domain.
+  const forget = () => {
+    const host = location.hostname;
+    const domains = ['', `; domain=${host}`, `; domain=.${host.replace(/^www\./, '')}`];
+    for (const c of document.cookie.split(';')) {
+      const name = c.split('=')[0].trim();
+      if (name.startsWith('_ga')) for (const d of domains) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d}`;
+    }
+  };
+  const decide = (v) => {
+    const was = saved?.v;
+    store.set(KEY, JSON.stringify({ v, at: Date.now() }));
+    banner.hidden = true;
+    if (v === 'granted') load();
+    else {
+      forget();
+      if (was === 'granted' || window.gtag) location.reload();
+    }
+  };
+  for (const b of banner.querySelectorAll('[data-consent]')) b.addEventListener('click', () => decide(b.dataset.consent));
+  for (const b of document.querySelectorAll('[data-consent-open]')) {
+    b.addEventListener('click', () => { banner.hidden = false; banner.querySelector('[data-consent="granted"]')?.focus(); });
+  }
+  if (gpc) return;
+  if (fresh && saved.v === 'granted') load();
+  else if (!fresh) banner.hidden = false;
+})();
+
 // Checksums: copy on click.
 for (const b of document.querySelectorAll('[data-copy]')) {
   b.addEventListener('click', async () => {

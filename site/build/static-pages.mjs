@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { esc } from './i18n.mjs';
 import { REPO, SITE } from './layout.mjs';
 import { mdToHtml } from './md.mjs';
+import { SITE_CONFIG } from './analytics.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -44,7 +45,10 @@ function legal() {
     body: `
 <section class="page-head"><div class="wrap"><h1>Legal notice and trademarks</h1><p class="page-head__lead">Last updated 2 December 2026. This page is in English in every language, and the English text governs.</p></div></section>
 <div class="wrap prose doc__single">
-<h2>An independent project</h2>
+${SITE_CONFIG.publisher ? `<h2>Publisher</h2>
+<p>This website is published by ${esc(SITE_CONFIG.publisher)}${SITE_CONFIG.contact ? `, reachable at <a href="mailto:${esc(SITE_CONFIG.contact)}">${esc(SITE_CONFIG.contact)}</a>` : ''}.</p>
+
+` : ''}<h2>An independent project</h2>
 <p>Car Droid is an independent open-source project. It is not affiliated with, endorsed by, sponsored by or otherwise approved by Google LLC, Samsung Electronics Co., Ltd., any car maker, any maker of wireless Android Auto adapters, or any streaming service or app named on this site.</p>
 
 <h2>Trademarks</h2>
@@ -70,6 +74,23 @@ function legal() {
   };
 }
 
+/** The website's first sentence when the build has Google Analytics (the paragraph goes on). */
+const websiteWithAnalytics = () => '<p>cardroid.cc is a set of static pages, its fonts and pictures served by cardroid.cc itself. Nothing is loaded from another company, and no cookie is set, unless you accept visitor statistics (below).';
+
+/** What Analytics does, on what basis, and who answers for it: only in a build with a measurement ID. */
+function analyticsSections() {
+  const who = esc(SITE_CONFIG.publisher);
+  const mail = esc(SITE_CONFIG.contact);
+  return `
+<h3>Visitor statistics, only if you accept</h3>
+<p>With your consent, the site counts visits with Google Analytics 4, to learn which pages and languages help. Before you choose, and if you reject, nothing is loaded from Google and no cookie is set; a browser that sends Global Privacy Control counts as a no. If you accept, Google Analytics sets the cookies <code>_ga</code> and <code>_ga_${esc(SITE_CONFIG.gaId.replace(/^G-/, ''))}</code> (kept up to 13 months) and receives the pages you visit, when, your browser, device and language, how you reached the site, and an approximate location that Google derives from your IP address (Google Analytics does not store IP addresses). Google signals and ad personalisation are off. Statistics are kept for 14 months at most.</p>
+<p>The legal basis is your consent (GDPR, Article 6(1)(a)). You can withdraw it at any time with <em>Cookie settings</em> at the bottom of every page, which also deletes the cookies. Google Ireland Limited processes the data on the publisher’s behalf; Google may transfer it to the United States under the EU-US Data Privacy Framework. The site asks again after six months if you said no, after a year if you said yes.</p>
+
+<h3>Who is responsible</h3>
+<p>The controller of the data this website collects is ${who}, reachable at <a href="mailto:${mail}">${mail}</a>. You have the right to access, correct or erase your data, to restrict or object to its use, and to complain to a data protection authority, such as the one where you live.</p>
+`;
+}
+
 function privacy() {
   const perms = [
     ['Camera', 'Scanning the pairing code a computer shows, when you pair with a desk setup. Optional.'],
@@ -85,12 +106,15 @@ function privacy() {
   return {
     path: '/privacy/',
     title: 'Privacy',
-    description: 'What this website and the Car Droid app do with your data: the site sets no cookies and runs no analytics; the app has no account and collects nothing about you.',
+    description: SITE_CONFIG.gaId
+      ? 'What this website and the Car Droid app do with your data: the site counts visits with Google Analytics only if you accept; the app has no account and collects nothing about you.'
+      : 'What this website and the Car Droid app do with your data: the site sets no cookies and runs no analytics; the app has no account and collects nothing about you.',
     body: `
-<section class="page-head"><div class="wrap"><h1>Privacy</h1><p class="page-head__lead">Last updated 2 December 2026. In short: this website sets no cookies and counts no visitors, and the app has no account and collects nothing about you.</p></div></section>
+<section class="page-head"><div class="wrap"><h1>Privacy</h1><p class="page-head__lead">Last updated 2 December 2026. In short: ${SITE_CONFIG.gaId ? 'this website counts visits with Google Analytics only if you accept' : 'this website sets no cookies and counts no visitors'}, and the app has no account and collects nothing about you.</p></div></section>
 <div class="wrap prose doc__single">
 <h2>This website</h2>
-<p>cardroid.cc is a set of static pages. It sets no cookies, runs no analytics and loads nothing from other companies: its fonts and pictures come from cardroid.cc itself. If you pick a theme or a language, that choice is kept in your own browser’s local storage and never sent anywhere. The hosting provider that serves the pages processes the technical data every web request carries, such as your IP address, to deliver them and to protect the site against abuse, under its own privacy policy. Downloads are served by GitHub under GitHub’s privacy statement.</p>
+${SITE_CONFIG.gaId ? websiteWithAnalytics() : `<p>cardroid.cc is a set of static pages. It sets no cookies, runs no analytics and loads nothing from other companies: its fonts and pictures come from cardroid.cc itself.`} If you pick a theme or a language, that choice is kept in your own browser’s local storage and never sent anywhere. The hosting provider that serves the pages processes the technical data every web request carries, such as your IP address, to deliver them and to protect the site against abuse, under its own privacy policy. Downloads are served by GitHub under GitHub’s privacy statement.</p>
+${SITE_CONFIG.gaId ? analyticsSections() : ''}
 
 <h2>The Car Droid app</h2>
 <p>The app has no account and sends no analytics, advertising or crash reports: nothing about you reaches its authors. What you set in it stays on your phone. It connects only to:</p>

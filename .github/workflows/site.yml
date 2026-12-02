@@ -44,7 +44,14 @@ jobs:
           node-version: 22
       - name: Check
         run: node --test site/build/check.mjs
+      # Analytics, the publisher and ads come from the repository's Actions variables (none is
+      # secret; site/build/analytics.mjs): unset, the site has none of them.
       - name: Build
+        env:
+          CARDROID_GA_ID: ${{ vars.CARDROID_GA_ID }}
+          CARDROID_PUBLISHER: ${{ vars.CARDROID_PUBLISHER }}
+          CARDROID_CONTACT: ${{ vars.CARDROID_CONTACT }}
+          CARDROID_ADSENSE_ID: ${{ vars.CARDROID_ADSENSE_ID }}
         run: node site/build/build.mjs
       # The token and the account checked before wrangler, with errors that say what to fix. Prints
       # only yes or no: these logs are public.

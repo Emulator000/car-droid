@@ -33,7 +33,10 @@ export function sourceStrings() {
   for (const s of ['This page is also in English.', 'Read it in English', 'No, thanks', 'Language', 'What the car shows',
     'Version {v}, released {date}.', 'The APK is signed with the certificate whose SHA-256 fingerprint is:',
     'Copy the SHA-256 checksum', 'Works with Android Auto. Free and open source.',
-    'Download for Android', 'Get the app', 'Follow the releases']) t(s);
+    'Download for Android', 'Get the app', 'Follow the releases',
+    // The consent banner, in builds with Analytics only (layout.mjs).
+    'Cookies', 'Car Droid would like to count visits with Google Analytics, to see which pages help. Analytics sets cookies and sends your visit to Google, only if you accept.',
+    'Reject', 'Accept', 'Cookie settings']) t(s);
   th('Not part of this release. <a href="{repo}/releases">All releases</a>');
   th('The first public release is being prepared. <a href="{repo}/releases">Watch the releases on GitHub</a> to hear when it lands, or <a href="{repo}#building">build it from the source code</a> today.');
   for (const p of translatedPages()) if (p.cardTitle) t(p.cardTitle); // the social cards' words

@@ -11,14 +11,15 @@
   --bezel: color-mix(in srgb, var(--cd-palette-ink) 70%, #000000);
   --link: var(--cd-on-surface);
   --link-line: var(--cd-palette-accent1);
+  --highlight: color-mix(in srgb, var(--cd-palette-accent2) 40%, var(--cd-surface));
   --wrap: 1200px;
   --gutter: max(20px, env(safe-area-inset-left, 0px));
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --ink-panel: var(--cd-surface-container-high); --link: var(--cd-palette-accent2); --link-line: currentColor; }
+  :root:not([data-theme="light"]) { --ink-panel: var(--cd-surface-container-high); --link: var(--cd-palette-accent2); --link-line: currentColor; --highlight: color-mix(in srgb, var(--cd-palette-accent1) 24%, var(--cd-surface)); }
 }
-:root[data-theme="dark"] { --ink-panel: var(--cd-surface-container-high); --link: var(--cd-palette-accent2); --link-line: currentColor; }
+:root[data-theme="dark"] { --ink-panel: var(--cd-surface-container-high); --link: var(--cd-palette-accent2); --link-line: currentColor; --highlight: color-mix(in srgb, var(--cd-palette-accent1) 24%, var(--cd-surface)); }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 88px; }
@@ -326,8 +327,15 @@ thead th { font: 600 14px/1.3 var(--cd-font-text); color: var(--cd-on-surface-va
 tbody th { font-weight: 600; }
 .spec { min-width: 620px; }
 .spec td.yes { color: var(--cd-on-surface); font-weight: 600; }
-.spec--compare td:nth-child(2) { background: color-mix(in srgb, var(--cd-palette-accent2) 22%, transparent); padding-left: 16px; }
-.spec--compare thead th:nth-child(2) { padding-left: 16px; color: var(--cd-on-surface); font-family: var(--cd-font-display); font-weight: 700; }
+/* Car Droid's column: one highlighted card, header included, without the rows' lines across it. */
+.spec--compare td:nth-child(2), .spec--compare thead th:nth-child(2) { background: var(--highlight); padding-left: 16px; border-bottom-color: transparent; }
+.spec--compare thead th:nth-child(2) { color: var(--cd-on-surface); font-family: var(--cd-font-display); font-weight: 700; border-radius: 14px 14px 0 0; }
+.spec--compare tbody tr:last-child td:nth-child(2) { border-radius: 0 0 14px 14px; }
+.spec--compare td:nth-child(n + 3), .spec--compare thead th:nth-child(n + 3) { padding-left: 16px; }
+/* On a narrow screen the table scrolls sideways under its row labels, which stay. */
+@media (max-width: 760px) {
+  .spec--compare tbody th, .spec--compare thead th:first-child { position: sticky; left: 0; z-index: 1; background: var(--cd-surface); min-width: 9.5em; box-shadow: inset -1px 0 0 var(--hairline); }
+}
 
 /* The manual: contents beside the text. */
 .doc { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); padding-bottom: clamp(64px, 8vw, 120px); align-items: start; }
@@ -395,3 +403,11 @@ tbody th { font-weight: 600; }
   .top, .foot, .demo__controls, .offer { display: none; }
   body { background: #fff; color: #000; }
 }
+
+/* The consent banner (only with Analytics): bottom of the screen, both answers of the same weight. */
+.consent { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; width: min(640px, calc(100% - 2 * var(--gutter))); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 18px; border-radius: var(--cd-radius-lg); background: var(--ink-panel); color: var(--on-ink-panel); }
+.consent[hidden] { display: none; }
+.consent p { flex: 1 1 280px; margin: 0; font-size: 15px; line-height: 1.45; }
+.consent a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.consent__actions { display: flex; gap: 8px; }
+.foot__consent { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

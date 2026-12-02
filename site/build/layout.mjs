@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { esc, t, tr, language, available, useLanguage } from './i18n.mjs';
 import { LANGS, isTranslated, pathIn } from './langs.mjs';
 import { release } from './release.mjs';
+import { SITE_CONFIG } from './analytics.mjs';
 
 export const SITE = 'https://cardroid.cc';
 export const REPO = 'https://github.com/Emulator000/car-droid';
@@ -17,6 +18,19 @@ export const MONOGRAM_C = 'M48 18H38A32 32 0 0 0 38 82H48V70H38A20 20 0 0 1 38 3
 export const MONOGRAM_D = 'M54 18H62A32 32 0 0 1 62 82H54Z';
 export const mark = (cls = 'mark') => `<svg class="${cls}" viewBox="6 18 88 64" aria-hidden="true" focusable="false"><path class="mark__c" d="${MONOGRAM_C}"/><path class="mark__d" d="${MONOGRAM_D}"/></svg>`;
 export const icon = (name, cls = 'icon') => `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
+
+/**
+ * The consent banner, when the build has Google Analytics: nothing is loaded from Google before a
+ * yes (site.js). Both answers are buttons of the same weight; the footer's Cookie settings opens it
+ * again.
+ */
+function consentBanner() {
+  if (!SITE_CONFIG.gaId) return '';
+  return `<div class="consent" id="consent" role="region" aria-label="${t('Cookies')}" hidden>
+  <p>${t('Car Droid would like to count visits with Google Analytics, to see which pages help. Analytics sets cookies and sends your visit to Google, only if you accept.')} <a href="/privacy/">${t('Privacy')}</a></p>
+  <div class="consent__actions"><button type="button" class="btn btn--tonal btn--sm" data-consent="denied">${t('Reject')}</button><button type="button" class="btn btn--tonal btn--sm" data-consent="granted">${t('Accept')}</button></div>
+</div>`;
+}
 
 /** Runs before the first paint: the theme someone picked (else the system's), and that scripts run. */
 export const THEME_SCRIPT = "(()=>{const d=document.documentElement;d.classList.add('js');try{const t=localStorage.getItem('cd-theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})()";
@@ -89,7 +103,7 @@ export function shell(page, { sprite }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(full)}</title>
+${SITE_CONFIG.gaId ? `<meta name="cd-analytics" content="${SITE_CONFIG.gaId}">\n` : ''}<title>${esc(full)}</title>
 <script>${THEME_SCRIPT}</script>
 <meta name="description" content="${esc(description)}">
 ${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${url}">
@@ -134,6 +148,7 @@ ${sprite}
   </div>
 </header>
 <div class="offer" id="offer" hidden></div>
+${consentBanner()}
 <script type="application/json" id="cd-offers">${offers}</script>
 <main id="main">
 ${page.body}
@@ -147,6 +162,7 @@ ${page.body}
     ${footLangs}
     <p class="foot__legal">${t('Car Droid is an independent open-source project. It is not affiliated with, endorsed by or sponsored by Google, Samsung, any car maker or any streaming service. Android, Android Auto and Google Play are trademarks of Google LLC; other names are trademarks of their owners and appear here only to describe what Car Droid works with.')} <a href="/legal/">${t('Legal notice and trademarks')}</a></p>
     <p class="foot__legal">${t('The driver must never watch the screen while driving. Car Droid pauses video while the car moves, unless passenger mode is on; that mode is for passengers only.')}</p>
+    ${SITE_CONFIG.gaId ? `<p class="foot__legal"><button type="button" class="foot__consent" data-consent-open>${t('Cookie settings')}</button></p>` : ''}
   </div>
 </footer>
 </body>

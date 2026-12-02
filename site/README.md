@@ -12,7 +12,8 @@ node --test site/build/check.mjs          # translations, copy rules, links, car
 ```
 
 Node 22 or newer. `_headers` and `_redirects` in `dist/` are the formats Cloudflare's static assets
-read (a strict content security policy: no third-party requests; the one inline script is allowed by its hash).
+read (a strict content security policy: no third-party requests, except Google Analytics after a
+visitor's yes when it is configured; the one inline script is allowed by its hash).
 
 ## Layout
 
@@ -74,6 +75,28 @@ names. Publishing a release builds and deploys the site again (`.github/workflow
 `CARDROID_RELEASE_JSON=<file>` previews another manifest. `GITHUB_TOKEN` raises the API's rate
 limit. With no release the page says the first one is being prepared; checksums are never written by
 hand, and visitors' browsers never contact GitHub for this.
+
+## Analytics, the publisher and ads
+
+Off unless the build is given them, as the repository's Actions variables (Settings, Secrets and
+variables, Actions, Variables; `site/build/analytics.mjs`):
+
+| Variable | What it turns on |
+| --- | --- |
+| `CARDROID_GA_ID` | Google Analytics 4 (`G-…`): a consent banner, and Analytics only after a yes |
+| `CARDROID_PUBLISHER`, `CARDROID_CONTACT` | the publisher and a contact address on the legal and privacy pages; required with Analytics, which collects personal data |
+| `CARDROID_ADSENSE_ID` | `ads.txt` for AdSense (`pub-…`) |
+
+Before consent nothing is loaded from Google and no cookie is set; Reject and Accept weigh the same;
+*Cookie settings* in the footer changes the choice (a no is asked again after six months, a yes
+after a year); Global Privacy Control counts as a no. Consent Mode keeps every ads signal denied.
+The privacy page describes Analytics only when it is on. In Google Analytics: keep Google signals
+off and set data retention to 14 months, as the privacy page says.
+
+**Ads, later.** Serving AdSense ads to visitors in the EEA, the UK and Switzerland needs a
+consent tool certified by Google (IAB TCF): turn on Google's own *Privacy & messaging* in AdSense,
+which also asks for Analytics, then replace this banner with it, add AdSense's script and its
+origins to the content security policy in `build/build.mjs`, and set `CARDROID_ADSENSE_ID`.
 
 ## Deploying
 
