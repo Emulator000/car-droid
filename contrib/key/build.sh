@@ -33,6 +33,8 @@ set -eu
 TARGET=armv7-unknown-linux-musleabihf
 root=$(cd "$(dirname "$0")/../.." && pwd)
 out="$root/target/key"
+# Cargo's own output folder: target/, unless CARGO_TARGET_DIR moves it (the release build does).
+cargo_out=${CARGO_TARGET_DIR:-$root/target}
 
 fail() {
     echo "build.sh: $*" >&2
@@ -105,7 +107,7 @@ unset OPENSSL_NO_VENDOR
 cd "$root"
 cargo zigbuild --target "$TARGET" --profile key -p key-agent --bin cardroid-key-agent
 mkdir -p "$out"
-cp "target/$TARGET/key/cardroid-key-agent" "$out/cardroid-key-agent"
+cp "$cargo_out/$TARGET/key/cardroid-key-agent" "$out/cardroid-key-agent"
 
 # The shim is loaded by the vendor's dynamic loader into the vendor service, so it may
 # depend on nothing but the C library that service already links (musl's libc.so).
@@ -167,7 +169,7 @@ stage="$keydir/$variant"
 rm -rf "$stage"
 mkdir -p "$stage"
 cp "$recipe" "$stage/recipe.toml"
-cardroid_key="$root/target/release/cardroid-key"
+cardroid_key="$cargo_out/release/cardroid-key"
 # The branding is rendered, not copied (the measure image keeps the vendor's look).
 if grep -q '^src *= *"brand/' "$recipe" || [ -n "$backup" ]; then
     cargo build -q --release -p key-tool --bin cardroid-key

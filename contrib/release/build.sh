@@ -84,6 +84,25 @@ need() {
 
 version=$(git describe --tags --always --dirty)
 work="local/release-build"
+
+# The release files are public, so this machine's paths stay out of them: Rust's panic messages
+# and C's asserts carry source paths, and the vendored OpenSSL keeps its build folder as its
+# default configuration folders. So cargo builds in a neutral folder outside the home folder, and
+# every path prefix is mapped to a neutral name (cargo takes one source of flags per target).
+tdir=${CARDROID_RELEASE_TARGET:-/var/tmp/car-droid-release/target}
+CARGO_TARGET_DIR=$tdir
+export CARGO_TARGET_DIR
+cargo_home=${CARGO_HOME:-$HOME/.cargo}
+rustup_home=${RUSTUP_HOME:-$HOME/.rustup}
+remap="--remap-path-prefix=$root=/car-droid --remap-path-prefix=$cargo_home=/cargo --remap-path-prefix=$rustup_home=/rustup --remap-path-prefix=$tdir=/target"
+for t in X86_64_UNKNOWN_LINUX_GNU X86_64_PC_WINDOWS_GNU AARCH64_APPLE_DARWIN X86_64_APPLE_DARWIN ARMV7_UNKNOWN_LINUX_MUSLEABIHF; do
+    eval "CARGO_TARGET_${t}_RUSTFLAGS=\"\${CARGO_TARGET_${t}_RUSTFLAGS:-} \$remap\""
+    export "CARGO_TARGET_${t}_RUSTFLAGS"
+done
+prefix_map="-ffile-prefix-map=$root=/car-droid -ffile-prefix-map=$cargo_home=/cargo -ffile-prefix-map=$tdir=/target"
+CFLAGS="${CFLAGS:-} $prefix_map"
+CXXFLAGS="${CXXFLAGS:-} $prefix_map"
+export CFLAGS CXXFLAGS
 mkdir -p dist "$work/src"
 
 # zig and cargo-zigbuild downloaded into local/tools/ (no system install needed) count as found.
@@ -112,11 +131,15 @@ record() {
 }
 
 write_manifest() {
-    awk -F'\t' -v version="$version" -v date="$(date -u +%F)" '
+    # The APK's signing certificate (SHA-256), as apksigner read it from the APK: the website shows it.
+    cert=$(sed -n 's/^Signer #1 certificate SHA-256 digest: *//p' "dist/cardroid-app-$version/signing-certificate.txt" 2>/dev/null || true)
+    awk -F'\t' -v version="$version" -v date="$(date -u +%F)" -v cert="$cert" '
         NR == 1 { next }
         { files[n++] = sprintf("{\"name\":\"%s\",\"kind\":\"%s\",\"os\":\"%s\",\"arch\":\"%s\",\"size\":%s,\"sha256\":\"%s\"}", $1, $2, $3, $4, $5, $6) }
         END {
-            printf "{\"version\":\"%s\",\"date\":\"%s\",\"repo\":\"Emulator000/car-droid\",\n \"files\":[", version, date
+            printf "{\"version\":\"%s\",\"date\":\"%s\",\"repo\":\"Emulator000/car-droid\",", version, date
+            if (cert != "") printf "\"apkCertSha256\":\"%s\",", cert
+            printf "\n \"files\":["
             for (i = 0; i < n; i++) printf "%s%s", (i ? ",\n  " : "\n  "), files[i]
             printf "]}\n"
         }' "$ledger" >dist/release.json
@@ -306,7 +329,7 @@ fetch_sources
 
 # 1. The flasher.
 cargo zigbuild --release -p flasher --bin cardroid-flasher --target x86_64-unknown-linux-gnu.2.31
-cp target/x86_64-unknown-linux-gnu/release/cardroid-flasher "$out/"
+cp "$tdir/x86_64-unknown-linux-gnu/release/cardroid-flasher" "$out/"
 
 # 2. xfel, static, with libusb from source (pinned, checked).
 libusb_build musl env CC="zig cc -target x86_64-linux-musl" ./configure --host=x86_64-linux-musl --disable-udev
@@ -391,7 +414,7 @@ build_windows() {
     CARGO_PROFILE_RELEASE_STRIP=symbols \
         cargo build --release --target "$rt" -p flasher -p key-tool -p key-agent -p mirror-standin \
         -p car-emulator --no-default-features --features car-emulator/sdl-build-from-source-static
-    bin="target/$rt/release"
+    bin="$tdir/$rt/release"
 
     # xfel.exe with a static libusb.
     libusb_build mingw ./configure --host=x86_64-w64-mingw32
@@ -616,7 +639,7 @@ build_macos() {
         LDFLAGS="-Wl,-undefined,dynamic_lookup" \
             cargo build --release --target "$rt" -p flasher -p key-tool -p key-agent -p mirror-standin \
             -p car-emulator --no-default-features --features car-emulator/sdl-build-from-source-static
-        bin="target/$rt/release"
+        bin="$tdir/$rt/release"
         cargo run -q -p cardroid-brand --features desktop --example desktop-icons -- "$work/icons"
         app_version=$(sed -n 's/^version = "\(.*\)"/\1/p' apps/flasher/Cargo.toml | head -n 1)
 
