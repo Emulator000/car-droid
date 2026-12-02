@@ -1,0 +1,48 @@
+[package]
+name = "key-agent"
+version = "0.1.0"
+description = "cardroid-key-agent: the wireless key's Android Auto relay, for a key or a PC (desk mode)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "key_agent"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cardroid-key-agent"
+path = "src/main.rs"
+
+[dependencies]
+cardroid-keyagent = { path = "../../crates/cardroid-keyagent" }
+cardroid-protocol = { path = "../../crates/cardroid-protocol" }
+cardroid-usb = { path = "../../crates/cardroid-usb" }
+anyhow.workspace = true
+clap.workspace = true
+getrandom.workspace = true
+nusb.workspace = true
+openssl.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+# On a key (musl) OpenSSL is built from source and linked statically: the key has no
+# OpenSSL of its own to rely on.
+# Vendor mode's socket (Linux only, as vendor mode is).
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_env = "musl")'.dependencies]
+openssl = { workspace = true, features = ["vendored"] }
+
+[build-dependencies]
+cardroid-keyagent = { path = "../../crates/cardroid-keyagent" }
+cardroid-screens = { path = "../../crates/cardroid-screens" }
+
+[dev-dependencies]
+cardroid-fakephone = { path = "../../crates/cardroid-fakephone" }
+cardroid-headunit = { path = "../../crates/cardroid-headunit" }
+tempfile = "3"

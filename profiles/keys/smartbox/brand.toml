@@ -1,0 +1,53 @@
+# The smartBox's own pictures and font, replaced by the release and dev images with the
+# Car Droid look (`cardroid-key brand` renders them; contrib/key/build.sh stages them).
+# Sizes and alpha match the vendor's files. "Android Auto" is a Google trademark: a public
+# build should set a neutral title.
+title = "Car Droid"
+font = "app/my.ttf"
+# The key's name over Bluetooth and Wi-Fi and on its start screen; the vendor adds "-" and its
+# product number. One word: the vendor's scripts use it unquoted.
+device_name = "CarDroid"
+
+# Start screens. The vendor writes the device's name and version in white in the
+# bottom-right corner, which these pictures keep plain.
+[[picture]]
+path = "app/logo/800x480.png"
+width = 800
+height = 480
+alpha = false
+kind = "start"
+
+[[picture]]
+path = "app/logo/1024x480.png"
+width = 1024
+height = 480
+alpha = false
+kind = "start"
+
+[[picture]]
+path = "app/logo/768x884.png"
+width = 768
+height = 884
+alpha = false
+kind = "start"
+
+[[picture]]
+path = "app/logo/aa-n.png"
+width = 256
+height = 256
+alpha = true
+kind = "icon"
+
+[[picture]]
+path = "app/logo/bg.png"
+width = 800
+height = 480
+alpha = true
+kind = "background"
+
+[[picture]]
+path = "app/logo/update.png"
+width = 127
+height = 113
+alpha = true
+kind = "update"

@@ -1,0 +1,16 @@
+# What the Car Droid Flasher needs to know about this key.
+name = "smartBox wireless adapter"
+# How to put it in recovery (FEL) mode, in the user's words.
+fel = "Hold the white button on the side of the key, by the antenna, while you plug it into the computer. Let go once it is in, and keep the key still."
+# What xfel reports in FEL mode, and the flash size: how the flasher recognises it there.
+chip = "V851/V853"
+flash_mib = 16
+
+[detect]
+# The USB product names it shows while it runs (stock, and after Car Droid renamed it), and the
+# manufacturer string beside them; data of this profile, not a list in code (rule 4).
+usb_product = ["smartBox", "CarDroid"]
+# The USB id of its chip's boot ROM in recovery (FEL) mode, as every Allwinner chip shows it. Only
+# used to say what this computer lacks when xfel cannot open the key (Windows: the WinUSB driver;
+# Linux: the udev rule): xfel itself finds the chip.
+recovery_usb = ["1f3a:efe8"]

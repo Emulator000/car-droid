@@ -1,0 +1,20 @@
+# Device profile: generic "smartBox" wired-to-wireless Android Auto key
+# (Allwinner Tina Linux, enumerates as 2717:ff40 MTP, serial SB0000000001).
+name = "smartbox"
+notes = """
+How it behaves toward a head unit:
+- answers AOA GET_PROTOCOL with version 2 and switches to 18d1:2d00 in about 1 s;
+- must NOT be USB-reset after the switch (it stops reading);
+- answers VERSION_REQUEST itself within ~1 ms (1.7, status 0);
+- accepts the TLS ClientHello, then drops off USB ~3 s later when no phone relays;
+- without a head unit it re-enumerates every ~17-22 s.
+"""
+
+[matcher]
+manufacturer = "Android"
+product = "smartBox"
+
+[quirks]
+settle_before_version_ms = 0
+version_timeout_ms = 10000
+reprobe_backoff_ms = 1000

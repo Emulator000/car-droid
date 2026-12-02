@@ -1,0 +1,70 @@
+{
+  "$description": "Car Droid's palettes: five colours each (field: the big colour areas; ink: dark panels and text; paper: light panels and text; accent1 and accent2: the shapes and the monogram's C and D). `active` names the one the brand uses; every colour role in tokens.json is one of these five or a mix of them, so switching palettes is this one word (then regenerate web/tokens.css and BrandTokens.kt). The website can also switch at runtime with data-palette on <html>.",
+  "active": "cobalt-ice",
+  "palettes": {
+    "cobalt-ice": {
+      "name": "Cobalt & Ice",
+      "field": "#2B2F38",
+      "ink": "#17191E",
+      "paper": "#F5F5F2",
+      "accent1": "#3F7BFF",
+      "accent2": "#AFCBFF"
+    },
+    "violet-lavender": {
+      "name": "Violet & Lavender",
+      "field": "#2B2F38",
+      "ink": "#17191E",
+      "paper": "#F5F5F2",
+      "accent1": "#7B61FF",
+      "accent2": "#CBBEFF"
+    },
+    "teal-seafoam": {
+      "name": "Teal & Seafoam",
+      "field": "#2B2F38",
+      "ink": "#17191E",
+      "paper": "#F5F5F2",
+      "accent1": "#17B3A3",
+      "accent2": "#A5E9DD"
+    },
+    "rose-blush": {
+      "name": "Rose & Blush",
+      "field": "#2B2F38",
+      "ink": "#17191E",
+      "paper": "#F5F5F2",
+      "accent1": "#F2557F",
+      "accent2": "#FFB8CB"
+    },
+    "cherry-pink": {
+      "name": "Cherry & Pink",
+      "field": "#2B2F38",
+      "ink": "#17191E",
+      "paper": "#F5F5F2",
+      "accent1": "#E8364F",
+      "accent2": "#FFAAB5"
+    },
+    "mint-pistachio": {
+      "name": "Mint & Pistachio",
+      "field": "#2B2F38",
+      "ink": "#17191E",
+      "paper": "#F5F5F2",
+      "accent1": "#2FD39A",
+      "accent2": "#C6F3A8"
+    },
+    "gold-butter": {
+      "name": "Gold & Butter",
+      "field": "#2B2F38",
+      "ink": "#17191E",
+      "paper": "#F5F5F2",
+      "accent1": "#F0B71C",
+      "accent2": "#FFE39A"
+    },
+    "orange-apricot": {
+      "name": "Orange & Apricot",
+      "field": "#2B2F38",
+      "ink": "#17191E",
+      "paper": "#F5F5F2",
+      "accent1": "#FF7A1A",
+      "accent2": "#FFC48A"
+    }
+  }
+}

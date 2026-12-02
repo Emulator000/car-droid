@@ -1,0 +1,50 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+# The companion app is an Android (Gradle) project, not a crate.
+exclude = ["apps/companion"]
+
+[workspace.package]
+edition = "2024"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Emulator000/car-droid"
+publish = false
+
+[workspace.dependencies]
+prost = "0.14"
+prost-build = "0.14"
+protox = "0.10"
+bitflags = "2"
+thiserror = "2"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+x509-parser = "0.18"
+tracing = "0.1"
+openssl = "0.10"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "0.9"
+sha2 = "0.10"
+hmac = "0.12"
+getrandom = "0.4"
+hex = "0.4"
+openh264 = "0.9"
+rcgen = "0.14"
+nusb = { version = "0.2", features = ["tokio"] }
+sdl3 = "0.23"
+clap = { version = "4", features = ["derive"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+fontdue = "0.9"
+svgtypes = "0.16"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "rt-multi-thread", "sync", "time"] }
+
+# What runs on a wireless key (`contrib/key/build.sh`): small, one crate, aborts on panic so
+# the supervisor restarts it.
+[profile.key]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

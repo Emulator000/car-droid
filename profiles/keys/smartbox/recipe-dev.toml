@@ -1,0 +1,234 @@
+# The dev image for a smartBox key: the release image plus dev-hook.sh, which marks each boot
+# in /mnt/UDISK/cardroid-dev/ and runs cardroid-dev/run.sh from there (see profiles/keys/smartbox/dev/),
+# and the shim's probe log in /tmp/cardroid-shim.log. Only for examining a key during development.
+partition = "customer"
+
+# The base every smartBox image shares, for vendor version 25092511.2809.2 (vendor.toml): make
+# room in the customer partition and keep the key on Android Auto.
+#
+# The vendor's lypack archive (app/lylink) is unpacked into /tmp/app at every start. Android
+# Auto needs three of its libraries; the rest is CarPlay. Keep those three as plain files and
+# copy them where the archive used to be unpacked.
+[[op]]
+kind = "extract_lypack"
+archive = "app/lylink"
+files = ["liblyx264.so", "libx264.so.159", "liblylinkpcm.so"]
+dst = "app"
+mode = "0755"
+
+[[op]]
+kind = "remove"
+path = "app/lylink"
+
+[[op]]
+kind = "replace_line"
+file = "app/lyLink.sh"
+find = "lypack d $WORKDIR/lylink /tmp/app"
+replace = "cp $WORKDIR/liblyx264.so $WORKDIR/libx264.so.159 $WORKDIR/liblylinkpcm.so /tmp/app/"
+
+# CarPlay only: nothing on the Android Auto path loads these.
+[[op]]
+kind = "remove"
+path = "app/libwcarplay_new.so"
+
+[[op]]
+kind = "remove"
+path = "app/libiap_new.so"
+
+[[op]]
+kind = "remove"
+path = "app/libdns_sd.so"
+
+[[op]]
+kind = "remove"
+path = "app/lylinkapp"
+
+[[op]]
+kind = "remove"
+path = "app/liblylinkui.so"
+
+[[op]]
+kind = "remove"
+path = "app/liblylinkserver.so"
+
+[[op]]
+kind = "remove"
+path = "app/liblylinkclient.so"
+
+[[op]]
+kind = "remove"
+path = "app/liblylinkmw.so"
+
+[[op]]
+kind = "remove"
+path = "app/libavutil.so.56"
+
+[[op]]
+kind = "remove"
+path = "app/libswresample.so.3"
+
+[[op]]
+kind = "remove"
+path = "app/mdnsd"
+
+[[op]]
+kind = "remove"
+path = "app/ly_testcp"
+
+[[op]]
+kind = "remove"
+path = "app/led_test.sh"
+
+# Always Android Auto: the vendor picks CarPlay when a flag file is missing (its own update
+# deletes it), and CarPlay is gone.
+[[op]]
+kind = "replace_line"
+file = "app/lyLink.sh"
+find = "if [ -f /mnt/UDISK/ly_linktype_aa ];then"
+replace = "if true; then # Car Droid: Android Auto only, CarPlay is removed"
+
+# No vendor updates on the key: they would remove Car Droid. The web page goes, and Car
+# Droid's script in place of lyUpdate.sh stops the web server the base system starts. Updates are built
+# on a PC: the vendor's package plus these recipes.
+[[op]]
+kind = "remove"
+path = "ota"
+
+[[op]]
+kind = "put"
+src = "stop-vendor-update.sh"
+dst = "app/lyUpdate.sh"
+mode = "0755"
+
+[[op]]
+kind = "put"
+src = "cardroid-key-agent"
+dst = "app/cardroid/cardroid-key-agent"
+mode = "0755"
+
+[[op]]
+kind = "put"
+src = "cardroid-shim.so"
+dst = "app/cardroid/cardroid-shim.so"
+mode = "0755"
+
+[[op]]
+kind = "put"
+src = "supervisor.sh"
+dst = "app/cardroid/supervisor.sh"
+mode = "0755"
+
+[[op]]
+kind = "put"
+src = "wait-agent.sh"
+dst = "app/cardroid/wait-agent.sh"
+mode = "0755"
+
+[[op]]
+kind = "put"
+src = "run-agent.sh"
+dst = "app/cardroid/run-agent.sh"
+mode = "0755"
+
+[[op]]
+kind = "put"
+src = "agent.toml"
+dst = "app/cardroid/agent.toml"
+mode = "0644"
+
+[[op]]
+kind = "put"
+src = "pairing.token"
+dst = "app/cardroid/pairing.token"
+mode = "0600"
+
+[[op]]
+kind = "put"
+src = "hu_cert.pem"
+dst = "app/cardroid/hu_cert.pem"
+mode = "0644"
+
+[[op]]
+kind = "put"
+src = "hu_key.pem"
+dst = "app/cardroid/hu_key.pem"
+mode = "0600"
+
+[[op]]
+kind = "put"
+src = "dev-hook.sh"
+dst = "app/cardroid/dev-hook.sh"
+mode = "0755"
+
+# The Car Droid look (brand.toml): pictures, font and the font's licence, rendered
+# by `cardroid-key brand` into brand/ when contrib/key/build.sh stages this image.
+
+[[op]]
+kind = "put"
+src = "brand/app/logo/800x480.png"
+dst = "app/logo/800x480.png"
+mode = "0644"
+
+[[op]]
+kind = "put"
+src = "brand/app/logo/1024x480.png"
+dst = "app/logo/1024x480.png"
+mode = "0644"
+
+[[op]]
+kind = "put"
+src = "brand/app/logo/768x884.png"
+dst = "app/logo/768x884.png"
+mode = "0644"
+
+[[op]]
+kind = "put"
+src = "brand/app/logo/aa-n.png"
+dst = "app/logo/aa-n.png"
+mode = "0644"
+
+[[op]]
+kind = "put"
+src = "brand/app/logo/bg.png"
+dst = "app/logo/bg.png"
+mode = "0644"
+
+[[op]]
+kind = "put"
+src = "brand/app/logo/update.png"
+dst = "app/logo/update.png"
+mode = "0644"
+
+[[op]]
+kind = "put"
+src = "brand/app/my.ttf"
+dst = "app/my.ttf"
+mode = "0644"
+
+[[op]]
+kind = "put"
+src = "brand/app/OFL.txt"
+dst = "app/OFL.txt"
+mode = "0644"
+
+# The key's name (brand.toml's device_name). The vendor's profile sets BT_NAME, WIFI_NAME and
+# PRODUCT_NAME to its own name and the key's product number before this script runs, and the
+# scripts and services started below read them (unquoted: the name is one word). Keep the
+# number, change the name; without the file the vendor's name stays.
+[[op]]
+kind = "put"
+src = "brand/device-name"
+dst = "app/cardroid/device-name"
+mode = "0644"
+
+[[op]]
+kind = "replace_line"
+file = "app/lyLink.sh"
+find = "mkdir /tmp/app"
+replace = 'cardroid_name=$(cat "$WORKDIR"/cardroid/device-name 2>/dev/null) && [ -n "$cardroid_name" ] && export BT_NAME="$cardroid_name-${BT_NAME##*-}" WIFI_NAME="$cardroid_name-${WIFI_NAME##*-}" PRODUCT_NAME="$cardroid_name-${PRODUCT_NAME##*-}"; mkdir /tmp/app'
+
+[[op]]
+kind = "replace_line"
+file = "app/lyLink.sh"
+find = "raaservice -B -w"
+replace = '"$WORKDIR"/cardroid/dev-hook.sh dev & "$WORKDIR"/cardroid/supervisor.sh "$WORKDIR"/cardroid/run-agent.sh & "$WORKDIR"/cardroid/wait-agent.sh; CARDROID_SHIM_PROBE=/tmp/cardroid-shim.log CARDROID_SHIM_BLACKBOX=/mnt/UDISK/cardroid-blackbox.log LD_PRELOAD="$WORKDIR"/cardroid/cardroid-shim.so raaservice -B -w'

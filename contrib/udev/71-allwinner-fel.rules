@@ -1,0 +1,4 @@
+# Give the logged-in user access to Allwinner chips in FEL (USB recovery) mode, which
+# cardroid-key uses through xfel to back up and reflash wireless Android Auto keys.
+# Install: sudo cp 71-allwinner-fel.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules
+SUBSYSTEM=="usb", ATTR{idVendor}=="1f3a", ATTR{idProduct}=="efe8", TAG+="uaccess"

@@ -1,0 +1,28 @@
+// Android Auto protocol schema.
+//
+// Copied from aasdk (https://github.com/opencardev/aasdk), file docs/common.proto,
+// commit 9bf6adf93366. aasdk is licensed GPL-3.0-or-later; this file keeps that license.
+// Unmodified apart from this header.
+
+syntax = "proto2";
+
+package common;
+
+option java_outer_classname = "Common";
+option java_package = "com.google.android.projection.proto";
+
+message PhoneInfo {
+    optional string instance_id = 1;
+    optional string connectivity_lifetime_id = 2;
+}
+
+message HeadUnitInfo {
+    optional string make = 1;
+    optional string model = 2;
+    optional string year = 3;
+    optional string vehicle_id = 4;
+    optional string head_unit_make = 5;
+    optional string head_unit_model = 6;
+    optional string head_unit_software_build = 7;
+    optional string head_unit_software_version = 8;
+}

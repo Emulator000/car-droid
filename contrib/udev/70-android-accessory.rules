@@ -1,0 +1,4 @@
+# Give the logged-in user access to Android devices in accessory (AOA) mode, which every
+# phone and wireless Android Auto key switches to when a car (or cardroid-car) connects.
+# Install: sudo cp 70-android-accessory.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules
+SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", ATTR{idProduct}=="2d0[0-5]", TAG+="uaccess"

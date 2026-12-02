@@ -1,0 +1,23 @@
+[package]
+name = "cardroid-brand"
+version = "0.1.0"
+description = "Car Droid's design tokens: reads assets/brand/tokens.json and generates the web's CSS and the app's Kotlin"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+
+# The app icon for desktop programs (`desktop` module): PNG, .ico, .icns and the Windows resource
+# a build script links into an .exe. Off by default: the tokens need none of it.
+tiny-skia = { workspace = true, features = ["png-format"], optional = true }
+svgtypes = { workspace = true, optional = true }
+
+[features]
+desktop = ["dep:tiny-skia", "dep:svgtypes"]
+
+[[example]]
+name = "desktop-icons"
+required-features = ["desktop"]

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- The car shell: while it starts the car shows the launcher's background, so the launcher
+         (which carries the Car Droid mark itself, faintly) appears on it without a jump. -->
+    <style name="Theme.CarDroid.CarShell" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/brand_dark_background</item>
+    </style>
+</resources>

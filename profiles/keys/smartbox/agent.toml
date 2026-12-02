@@ -1,0 +1,37 @@
+# Settings of the agent on a smartBox key. contrib/key/build.sh copies this file once to
+# local/key/smartbox/agent.toml; edit that copy, which goes into every image you build.
+# Every key is optional; see crates/cardroid-keyagent/src/config.rs.
+
+# Passenger mode: keep the mirror running while the car reports driving. Off by default; read
+# "Safety first" in README.md before turning it on.
+video_while_driving = false
+
+# The largest video asked of the car, in lines (720 is 1280x720), when the car accepts several
+# sizes. This key relays every frame decrypted and encrypted again; at 1920x1080 it runs out of
+# CPU, at 1280x720 it keeps up. A car that accepts a single size gets that size.
+max_video_lines = 720
+
+# The companion app pairs by itself: the key gives its token to an app that asks over the key's
+# own Wi-Fi, whose password only the phone paired with the key over Bluetooth knows. Turn it
+# off to pair with the QR code from `cardroid-key pairing-qr` instead.
+auto_pair = true
+
+# Mirror mode holds the companion's picture until Android Auto's sound has caught up with it.
+# Raise extra_delay_ms if the car's sound still comes out after its picture. When the sound
+# reaches the agent on another clock (the agent log says so once per companion), the picture
+# waits fallback_delay_ms instead: tune that one then.
+# [av_sync]
+# clock = "shared"
+# extra_delay_ms = 0
+# fallback_delay_ms = 300
+
+# Keep the car on the phone's video stream once a phone is connected: the key's own screens
+# (home, starting, paused) use other H.264 settings, and every switch makes the car's decoder
+# start over. Some head units stop Android Auto seconds after such switches. Without the paused
+# screen, driving ends the mirror for Android Auto.
+phone_stream_only = true
+
+# The car talks to the phone's own session: every message crosses unchanged and the key says
+# nothing of its own to the car; full screen replaces only the pictures. The closer the car's
+# link is to a stock key's, the less a strict head unit can object to.
+relay = true

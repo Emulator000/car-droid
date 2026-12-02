@@ -1,0 +1,37 @@
+# Device dumps, captures and any data pulled from real hardware.
+# These can contain Bluetooth link keys, MAC addresses and serials: never commit them.
+/backup/
+/dumps/
+/captures/
+/local/
+*.pcap
+*.pcapng
+*.bin
+*.img
+*.h264
+*.dump
+*.core
+
+# Build output
+/target/
+
+# Agent workspaces (plan ledgers, briefs)
+/.superpowers/
+
+# The companion app (Gradle)
+apps/companion/.gradle/
+apps/companion/**/build/
+apps/companion/local.properties
+apps/companion/.kotlin/
+
+# Release bundles (contrib/release/build.sh): attached to GitHub releases, never committed
+/dist/
+# Signing keys, wherever they land (rule 2)
+*.jks
+*.keystore
+keystore.properties
+
+# The website (site/): its build output, and browser tools' screenshots while working on it
+/site/dist/
+/.playwright-mcp/
+/.claude/

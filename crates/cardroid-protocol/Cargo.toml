@@ -1,0 +1,31 @@
+[package]
+name = "cardroid-protocol"
+version = "0.1.0"
+description = "Sans-IO Android Auto protocol core (framing, TLS, messages) for both head-unit and phone roles"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+prost.workspace = true
+bitflags.workspace = true
+thiserror.workspace = true
+rustls.workspace = true
+x509-parser.workspace = true
+tracing.workspace = true
+openssl.workspace = true
+
+# Windows and macOS have no system OpenSSL to link: build it from source there (openssl-src,
+# Apache-2.0), cross-compiled with the target's C compiler. Linux keeps the system's.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+openssl = { workspace = true, features = ["vendored"] }
+
+[build-dependencies]
+prost-build.workspace = true
+protox.workspace = true
+
+[dev-dependencies]
+openssl.workspace = true
+rcgen = "0.14"
+tempfile = "3"

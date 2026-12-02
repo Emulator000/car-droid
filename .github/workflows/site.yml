@@ -1,0 +1,28 @@
+# Rebuilds cardroid.cc when a release is published, so the download page lists its files: the site's
+# build reads the latest release from GitHub (site/build/release.mjs). The site is hosted on
+# Cloudflare Pages, connected to this repository; its deploy hook (Pages > Settings > Builds >
+# Deploy hooks) goes into the CLOUDFLARE_PAGES_DEPLOY_HOOK secret. Without the secret this does
+# nothing.
+name: Site
+
+on:
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Cloudflare Pages to build the site again
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "No CLOUDFLARE_PAGES_DEPLOY_HOOK secret: nothing to rebuild."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK" >/dev/null
+          echo "Site rebuild requested."

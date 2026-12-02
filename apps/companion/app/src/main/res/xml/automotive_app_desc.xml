@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An Android Auto app built on templates (the Car App Library): the phone apps tile. -->
+<automotiveApp>
+    <uses name="template" />
+</automotiveApp>

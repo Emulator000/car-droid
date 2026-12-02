@@ -1,0 +1,47 @@
+[package]
+name = "car-emulator"
+version = "0.1.0"
+description = "cardroid-car: a desktop Android Auto head unit that shows what a car screen would show"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "cardroid-car"
+path = "src/main.rs"
+
+[features]
+default = ["sdl-pkg-config"]
+# Find SDL3 with pkg-config (set PKG_CONFIG_PATH when SDL3 comes from Homebrew or another prefix).
+sdl-pkg-config = ["sdl3/use-pkg-config"]
+# Build SDL3 from source (needs cmake); used by CI.
+sdl-build-from-source = ["sdl3/build-from-source"]
+# SDL3 built from source and linked into the program: one file to hand out, no SDL3 library to
+# install (the Windows and macOS release builds).
+sdl-build-from-source-static = ["sdl3/build-from-source-static"]
+
+[dependencies]
+cardroid-protocol = { path = "../../crates/cardroid-protocol" }
+cardroid-headunit = { path = "../../crates/cardroid-headunit" }
+cardroid-usb = { path = "../../crates/cardroid-usb" }
+anyhow.workspace = true
+clap.workspace = true
+nusb.workspace = true
+openh264.workspace = true
+sdl3.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tiny-skia.workspace = true
+fontdue.workspace = true
+svgtypes.workspace = true
+
+[build-dependencies]
+# The Car Droid icon and the program's name in the Windows .exe (nothing on other systems).
+cardroid-brand = { path = "../../crates/cardroid-brand", features = ["desktop"] }
+
+[dev-dependencies]
+cardroid-fakephone = { path = "../../crates/cardroid-fakephone" }
+tempfile = "3"

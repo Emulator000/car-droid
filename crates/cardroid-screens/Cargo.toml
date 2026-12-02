@@ -1,0 +1,22 @@
+[package]
+name = "cardroid-screens"
+version = "0.1.0"
+description = "Key screens on the PC: renders the default screens, loads custom pictures and encodes them as H.264 for the key agent"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+cardroid-brand = { path = "../cardroid-brand" }
+cardroid-keyagent = { path = "../cardroid-keyagent" }
+fontdue.workspace = true
+openh264.workspace = true
+png = "0.18"
+serde.workspace = true
+thiserror.workspace = true
+tiny-skia = { workspace = true, features = ["png-format"] }
+toml.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

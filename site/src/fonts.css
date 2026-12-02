@@ -1,0 +1,8 @@
+/* Car Droid's fonts, self-hosted (site/build/fonts.mjs subsets assets/brand/fonts to WOFF2):
+   Unbounded and Instrument Sans, SIL Open Font License 1.1 (licences in /fonts/). */
+@font-face { font-family: "Unbounded"; src: url("/fonts/Unbounded-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url("/fonts/Unbounded-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url("/fonts/Unbounded-ExtraBold.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("/fonts/InstrumentSans-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("/fonts/InstrumentSans-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("/fonts/InstrumentSans-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }

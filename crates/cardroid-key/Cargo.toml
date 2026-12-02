@@ -1,0 +1,27 @@
+[package]
+name = "cardroid-key"
+version = "0.1.0"
+description = "Host-side tool for wireless Android Auto keys: flash layout, backup manifests, dump, patch and restore"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+# SquashFS read and write in memory (MIT OR Apache-2.0): the image builder on Windows and macOS,
+# where no squashfs-tools are at hand and a folder cannot hold Unix modes, owners and device
+# nodes (Windows). Linux keeps squashfs-tools; tests compare both. xz (liblzma, built from
+# source) and gzip (zlib-rs) only: never the `lzo` feature (rust-lzo is GPL-2.0).
+backhand = { version = "0.25", default-features = false, features = ["xz", "gzip"] }
+crc32fast = "1.5"
+hex.workspace = true
+md-5 = "0.10"
+miniz_oxide = "0.8"
+serde.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+md-5 = "0.10"

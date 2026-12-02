@@ -1,0 +1,125 @@
+# The measure image for a smartBox key: the shim and the agent's binary, but no agent runs, so
+# the shim always falls back and the key behaves as stock with the shim loaded. dev-hook.sh
+# runs cardroid-dev/run.sh (dev/measure.sh measures AES speed and CPU load during a stock session).
+partition = "customer"
+
+# The base every smartBox image shares, for vendor version 25092511.2809.2 (vendor.toml): make
+# room in the customer partition and keep the key on Android Auto.
+#
+# The vendor's lypack archive (app/lylink) is unpacked into /tmp/app at every start. Android
+# Auto needs three of its libraries; the rest is CarPlay. Keep those three as plain files and
+# copy them where the archive used to be unpacked.
+[[op]]
+kind = "extract_lypack"
+archive = "app/lylink"
+files = ["liblyx264.so", "libx264.so.159", "liblylinkpcm.so"]
+dst = "app"
+mode = "0755"
+
+[[op]]
+kind = "remove"
+path = "app/lylink"
+
+[[op]]
+kind = "replace_line"
+file = "app/lyLink.sh"
+find = "lypack d $WORKDIR/lylink /tmp/app"
+replace = "cp $WORKDIR/liblyx264.so $WORKDIR/libx264.so.159 $WORKDIR/liblylinkpcm.so /tmp/app/"
+
+# CarPlay only: nothing on the Android Auto path loads these.
+[[op]]
+kind = "remove"
+path = "app/libwcarplay_new.so"
+
+[[op]]
+kind = "remove"
+path = "app/libiap_new.so"
+
+[[op]]
+kind = "remove"
+path = "app/libdns_sd.so"
+
+[[op]]
+kind = "remove"
+path = "app/lylinkapp"
+
+[[op]]
+kind = "remove"
+path = "app/liblylinkui.so"
+
+[[op]]
+kind = "remove"
+path = "app/liblylinkserver.so"
+
+[[op]]
+kind = "remove"
+path = "app/liblylinkclient.so"
+
+[[op]]
+kind = "remove"
+path = "app/liblylinkmw.so"
+
+[[op]]
+kind = "remove"
+path = "app/libavutil.so.56"
+
+[[op]]
+kind = "remove"
+path = "app/libswresample.so.3"
+
+[[op]]
+kind = "remove"
+path = "app/mdnsd"
+
+[[op]]
+kind = "remove"
+path = "app/ly_testcp"
+
+[[op]]
+kind = "remove"
+path = "app/led_test.sh"
+
+# Always Android Auto: the vendor picks CarPlay when a flag file is missing (its own update
+# deletes it), and CarPlay is gone.
+[[op]]
+kind = "replace_line"
+file = "app/lyLink.sh"
+find = "if [ -f /mnt/UDISK/ly_linktype_aa ];then"
+replace = "if true; then # Car Droid: Android Auto only, CarPlay is removed"
+
+# No vendor updates on the key: they would remove Car Droid. The web page goes, and Car
+# Droid's script in place of lyUpdate.sh stops the web server the base system starts. Updates are built
+# on a PC: the vendor's package plus these recipes.
+[[op]]
+kind = "remove"
+path = "ota"
+
+[[op]]
+kind = "put"
+src = "stop-vendor-update.sh"
+dst = "app/lyUpdate.sh"
+mode = "0755"
+
+[[op]]
+kind = "put"
+src = "cardroid-key-agent"
+dst = "app/cardroid/cardroid-key-agent"
+mode = "0755"
+
+[[op]]
+kind = "put"
+src = "cardroid-shim.so"
+dst = "app/cardroid/cardroid-shim.so"
+mode = "0755"
+
+[[op]]
+kind = "put"
+src = "dev-hook.sh"
+dst = "app/cardroid/dev-hook.sh"
+mode = "0755"
+
+[[op]]
+kind = "replace_line"
+file = "app/lyLink.sh"
+find = "raaservice -B -w"
+replace = '"$WORKDIR"/cardroid/dev-hook.sh measure & CARDROID_SHIM_PROBE=/tmp/cardroid-shim.log LD_PRELOAD="$WORKDIR"/cardroid/cardroid-shim.so raaservice -B -w'

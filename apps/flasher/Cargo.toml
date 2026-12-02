@@ -1,0 +1,35 @@
+[package]
+name = "flasher"
+version = "0.1.0"
+description = "Car Droid Flasher: a desktop wizard that backs up a supported key and flashes Car Droid onto it"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "cardroid-flasher"
+path = "src/main.rs"
+
+[dependencies]
+cardroid-key = { path = "../../crates/cardroid-key" }
+cardroid-brand = { path = "../../crates/cardroid-brand" }
+cardroid-usb = { path = "../../crates/cardroid-usb" }
+eframe = "0.37"
+getrandom.workspace = true
+rcgen.workspace = true
+nusb.workspace = true
+png = "0.18"
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+ureq = "3"
+
+[build-dependencies]
+# The Car Droid icon and the program's name in the Windows .exe (nothing on other systems).
+cardroid-brand = { path = "../../crates/cardroid-brand", features = ["desktop"] }
+
+[dev-dependencies]
+tempfile = "3"
+md-5 = "0.10"
+hex.workspace = true

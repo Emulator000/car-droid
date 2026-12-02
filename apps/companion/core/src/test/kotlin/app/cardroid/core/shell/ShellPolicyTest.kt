@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.cardroid.core.shell
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class ShellPolicyTest {
+    private val g = Geometry(1280, 720, 160, Side.LEFT)
+    private val maps = "com.google.android.apps.maps"
+    private val youtube = "com.google.android.youtube"
+    private val spotify = "com.spotify.music"
+
+    private fun ShellPolicy.slotOf(pkg: String) = running().single { it.pkg == pkg }.slot
+
+    @Test
+    fun opening_an_app_beside_navigation_splits_by_itself() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        assertEquals(Area.Single(m), p.area)
+        val y = p.open(youtube, navigation = false)
+        // The map, a landscape picture, takes the larger side; a phone app fits the narrower one.
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        // The other way round too: navigation joins a film on the driver's side.
+        val q = ShellPolicy(g)
+        val film = q.open(youtube, navigation = false)
+        val nav = q.open(maps, navigation = true)
+        assertEquals(Area.Split(driver = nav, other = film, share = 0.66f), q.area)
+    }
+
+    @Test
+    fun the_split_holds_the_last_two_apps_opened() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        // Spotify takes the place of the map (opened longer ago); YouTube stays where it was.
+        val s = p.open(spotify, navigation = false)
+        assertEquals(Area.Split(driver = s, other = y, share = 0.5f), p.area)
+        assertEquals(listOf(spotify, youtube, maps), p.running().map { it.pkg })
+        assertEquals(listOf(true, true, false), p.running().map { it.visible })
+        // The map again takes the place of YouTube (now the older of the two), with its larger share.
+        assertEquals(m, p.open(maps, navigation = true))
+        assertEquals(Area.Split(driver = s, other = m, share = 0.34f), p.area)
+        // Opening an app already on show changes nothing and starts no other copy.
+        assertEquals(s, p.open(spotify, navigation = false))
+        assertEquals(Area.Split(driver = s, other = m, share = 0.34f), p.area)
+        // Without a split an app simply takes the whole area.
+        val q = ShellPolicy(g)
+        q.open(youtube, navigation = false)
+        val sp = q.open(spotify, navigation = false)
+        assertEquals(Area.Single(sp), q.area)
+    }
+
+    @Test
+    fun closing_an_app_falls_back() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        p.closed(y)
+        assertEquals(Area.Single(m), p.area)
+        p.closed(m)
+        assertEquals(Area.Launcher, p.area)
+        assertEquals(emptyList<Running>(), p.running())
+        // An app closing out of sight changes nothing on screen.
+        val q = ShellPolicy(g)
+        val a = q.open(youtube, navigation = false)
+        val b = q.open(spotify, navigation = false)
+        q.closed(a)
+        assertEquals(Area.Single(b), q.area)
+    }
+
+    @Test
+    fun home_shows_the_launcher_and_keeps_the_apps() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        p.home()
+        assertEquals(Area.Launcher, p.area)
+        assertEquals(listOf(youtube, maps), p.running().map { it.pkg })
+        assertEquals(listOf(false, false), p.running().map { it.visible })
+        // Back from Home: the sidebar's icon brings the split back.
+        p.open(youtube, navigation = false)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+    }
+
+    @Test
+    fun fullscreen_video_covers_the_whole_screen_and_returns() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        p.fullscreen(y, true)
+        assertEquals(Area.Fullscreen(y), p.area)
+        // The sidebar is gone: the app takes every pixel of the car screen.
+        assertEquals(listOf(Target.Shell, Target.App(y)), layers(g, p.area).map { it.target })
+        assertEquals(Box(0, 0, 1280, 720), layers(g, p.area).last().box)
+        p.fullscreen(y, false)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        // Only an app on screen can go full screen, and closing it leaves full screen.
+        p.fullscreen(99, true)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        p.fullscreen(y, true)
+        p.closed(y)
+        assertEquals(Area.Single(m), p.area)
+        // Home leaves full screen too.
+        p.fullscreen(m, true)
+        p.home()
+        assertEquals(Area.Launcher, p.area)
+    }
+
+    @Test
+    fun the_sidebars_full_screen_takes_the_app_in_front() {
+        val p = ShellPolicy(g)
+        assertEquals(null, p.fullscreenCandidate(), "nothing on screen")
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        // In a split the app beside navigation is the one to watch.
+        assertEquals(y, p.fullscreenCandidate())
+        p.toggleFloat()
+        assertEquals(y, p.fullscreenCandidate(), "the film under the floating map")
+        p.home()
+        assertEquals(null, p.fullscreenCandidate())
+        p.open(maps, navigation = true)
+        assertEquals(m, p.fullscreenCandidate(), "navigation alone")
+    }
+
+    @Test
+    fun split_and_float_toggle() {
+        val p = ShellPolicy(g)
+        val a = p.open(youtube, navigation = false)
+        val b = p.open(spotify, navigation = false)
+        // Two ordinary apps: the one in front goes beside the previous one, half and half.
+        p.toggleSplit()
+        assertEquals(Area.Split(driver = a, other = b, share = 0.5f), p.area)
+        p.toggleSplit()
+        // Leaving the split keeps the app on the left.
+        assertEquals(Area.Single(a), p.area)
+        // The split was turned off: the map opens alone; the split button puts it beside the film.
+        val m = p.open(maps, navigation = true)
+        assertEquals(Area.Single(m), p.area)
+        p.toggleSplit()
+        // With navigation running, float puts it over the app in front, docked back by the same button.
+        assertEquals(Area.Split(driver = m, other = a, share = 0.66f), p.area)
+        p.toggleFloat()
+        val (x, y) = floatingStart(g)
+        assertEquals(Area.Floating(base = a, floating = m, x = x, y = y), p.area)
+        p.moveFloating(100, -50)
+        assertEquals(Area.Floating(base = a, floating = m, x = x + 100, y = y - 50), p.area)
+        p.moveFloating(10_000, 0)
+        assertEquals(clampFloating(g, 10_000, y - 50).first, (p.area as Area.Floating).x)
+        p.toggleFloat()
+        assertEquals(Area.Split(driver = m, other = a, share = 0.66f), p.area)
+    }
+
+    @Test
+    fun a_small_map_touched_expands_to_the_whole_area() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        // As in Android Auto: the map's card, touched, opens the full map.
+        p.expand(m)
+        assertEquals(Area.Single(m), p.area)
+        // The split button gives the split back.
+        p.toggleSplit()
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        // From the floating window too.
+        p.toggleFloat()
+        p.expand(m)
+        assertEquals(Area.Single(m), p.area)
+        // An app already in the whole area, or not on show, changes nothing.
+        p.expand(m)
+        assertEquals(Area.Single(m), p.area)
+        p.expand(y)
+        assertEquals(Area.Single(m), p.area)
+    }
+
+    @Test
+    fun a_rail_tap_on_an_app_in_the_split_swaps_the_sides() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        // The film goes to the driver's side, the map to the other: still split, the map keeping
+        // its larger share there; the rail lists the apps as they sit, from the left.
+        assertEquals(true, p.swap(y))
+        assertEquals(Area.Split(driver = y, other = m, share = 0.34f), p.area)
+        assertEquals(listOf(youtube, maps), p.running().filter { it.visible }.map { it.pkg })
+        // And back.
+        assertEquals(true, p.swap(m))
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        assertEquals(listOf(maps, youtube), p.running().filter { it.visible }.map { it.pkg })
+        // An app not in a split is not swapped: the caller opens it.
+        val q = ShellPolicy(g)
+        val alone = q.open(spotify, navigation = false)
+        assertEquals(false, q.swap(alone))
+    }
+
+    @Test
+    fun leaving_the_split_keeps_the_app_on_the_left() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        // The film was opened last, but the map sits on the left: the map stays.
+        p.toggleSplit()
+        assertEquals(Area.Single(m), p.area)
+        // Swapped, the film sits on the left: the film stays.
+        val q = ShellPolicy(g)
+        q.open(maps, navigation = true)
+        val film = q.open(youtube, navigation = false)
+        q.swap(film)
+        q.toggleSplit()
+        assertEquals(Area.Single(film), q.area)
+    }
+
+    @Test
+    fun a_split_turned_off_stays_off_for_navigation_too() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        p.toggleSplit()
+        assertEquals(Area.Single(m), p.area)
+        // The film from the rail: alone.
+        p.open(youtube, navigation = false)
+        assertEquals(Area.Single(y), p.area)
+        // The map from the rail: alone too, until the user splits again.
+        p.open(maps, navigation = true)
+        assertEquals(Area.Single(m), p.area)
+        // Split again by the button: apps once more open beside navigation.
+        p.toggleSplit()
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        p.home()
+        p.open(youtube, navigation = false)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        // A map card touched opens the full map; the split stays on for the next app.
+        p.expand(m)
+        p.open(youtube, navigation = false)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+    }
+
+    @Test
+    fun the_app_in_front_is_the_last_one_opened_on_show() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        // The film sits on the right of the split, but it was opened last: Back goes to it.
+        assertEquals(y, p.front())
+        p.swap(m)
+        assertEquals(y, p.front(), "a swap moves sides, not which app is in front")
+        p.open(maps, navigation = true)
+        assertEquals(m, p.front())
+        assertEquals(null, ShellPolicy(g).front())
+    }
+
+    @Test
+    fun close_all_leaves_only_the_launcher() {
+        val p = ShellPolicy(g)
+        p.open(maps, navigation = true)
+        p.open(youtube, navigation = false)
+        p.closeAll()
+        assertEquals(Area.Launcher, p.area)
+        assertEquals(emptyList<Running>(), p.running())
+        // Opened again, an app takes the whole area: no split is waiting.
+        val s = p.open(spotify, navigation = false)
+        assertEquals(Area.Single(s), p.area)
+    }
+}
+

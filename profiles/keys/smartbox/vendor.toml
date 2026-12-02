@@ -1,0 +1,15 @@
+# Where the smartBox's vendor publishes its update packages, and how a package's parts land on
+# the flash. contrib/key/fetch-vendor-update.sh downloads the latest package; `cardroid-key image`
+# (or contrib/key/build.sh with --vendor-update) writes its parts and then applies the recipe.
+
+# The vendor's description of its latest package (JSON with "appver" and "url").
+version_url = "https://cpbox-abroad.oss-us-west-1.aliyuncs.com/2809/version.json"
+
+# The vendor version the recipes were checked against. A newer package may rename or move the
+# files the recipes edit: building with it warns, and the build stops if a file is missing.
+tested_version = "25092511.2809.2"
+
+# Package part -> partition it is written to (as the package's sw-description does).
+[parts]
+kernel = "boot"
+customer = "customer"

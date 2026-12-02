@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Only for the mobile network's type (5G, 4G) in the car shell's status; the helper grants it. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Android 17 asks the user before an app talks to devices on the local network: the key. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- Granted by the helper, so the app can switch wireless debugging on after a restart. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- The car launcher lists the apps it can start, the phone's second-screen desktop, and the
+         browsers a streaming tile may open its site in. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.SECONDARY_HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <!-- Navigation apps open map locations: the shell keeps them beside other apps. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <!-- The dialer's call history, for the launcher's phone button. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:mimeType="vnd.android.cursor.dir/calls" />
+        </intent>
+    </queries>
+    <!-- Car Droid inside Android Auto: a navigation app's surface, and the car's speed. -->
+    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
+    <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
+    <uses-permission android:name="com.google.android.gms.permission.CAR_SPEED" />
+    <!-- Installing Car Droid again with Google Play named as installer, from the app itself on
+         the Android builds that keep the name only then (setup/AndroidAutoListing). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:name=".CarDroidApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="Car Droid"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".debug.DebugActivity"
+            android:exported="false"
+            android:label="Car Droid debug" />
+        <activity
+            android:name=".shell.CarShellActivity"
+            android:exported="true"
+            android:theme="@style/Theme.CarDroid.CarShell"
+            android:excludeFromRecents="true"
+            android:label="Car Droid"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode"
+            android:taskAffinity="app.cardroid.car" />
+
+        <activity
+            android:name=".browser.CarBrowserActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="Car browser"
+            android:documentLaunchMode="intoExisting"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden" />
+
+        <activity
+            android:name=".browser.PhoneSignInActivity"
+            android:exported="false"
+            android:label="Sign in for the car"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden" />
+
+        <service
+            android:name=".stream.CarDisplayService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!-- Brings the car display service back after a boot or an update (only those two
+             protected broadcasts, which no app can send). -->
+        <receiver
+            android:name=".stream.AutoStartReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The tile in Android Auto's own app grid: opening it switches the car to the phone apps. -->
+        <service
+            android:name=".car.PhoneAppsCarAppService"
+            android:exported="true"
+            android:label="Phone apps">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.IOT" />
+            </intent-filter>
+        </service>
+
+        <!-- Car Droid inside Android Auto (no flashed key): a navigation app whose map surface
+             holds the car shell. Left out of the Play Store bundle (-PplayStore). -->
+        <service
+            android:name=".car.CarDroidCarAppService"
+            android:exported="true"
+            android:label="Car Droid">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+        </service>
+
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+        <meta-data
+            android:name="androidx.car.app.minCarApiLevel"
+            android:value="1" />
+
+        <!-- The wireless-debugging pairing code, typed into the app's notification. -->
+        <receiver
+            android:name=".adb.PairingCodeReceiver"
+            android:exported="false" />
+
+
+        <!-- The helper (shell user) hands its interface over here; the provider accepts only
+             shell or root callers. -->
+        <provider
+            android:name=".helper.HelperProvider"
+            android:authorities="app.cardroid.helper"
+            android:exported="true"
+            android:multiprocess="false" />
+
+        <!-- Car Droid's own APK, readable only by holders of INSTALL_PACKAGES (Android's package
+             installer, the shell): installing it again with Google Play recorded as installer
+             makes Android Auto list the car app. -->
+        <provider
+            android:name=".setup.OwnApkProvider"
+            android:authorities="app.cardroid.apk"
+            android:exported="true"
+            android:readPermission="android.permission.INSTALL_PACKAGES" />
+    </application>
+</manifest>

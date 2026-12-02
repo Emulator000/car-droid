@@ -1,0 +1,25 @@
+[package]
+name = "key-tool"
+version = "0.1.0"
+description = "cardroid-key: back up, inspect and reflash the SPI NOR flash of Allwinner-based wireless Android Auto keys over FEL"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "cardroid-key"
+path = "src/main.rs"
+
+[dependencies]
+cardroid-key = { path = "../../crates/cardroid-key" }
+cardroid-screens = { path = "../../crates/cardroid-screens" }
+cardroid-keyagent = { path = "../../crates/cardroid-keyagent" }
+qrcode = { version = "0.15", default-features = false }
+anyhow.workspace = true
+clap.workspace = true
+
+[dev-dependencies]
+hex.workspace = true
+md-5 = "0.10"
+tempfile = "3"

@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.cardroid.demo
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
+import android.os.Handler
+import android.os.HandlerThread
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.WindowManager
+import android.widget.FrameLayout
+import app.cardroid.ICarDisplay
+import app.cardroid.core.display.DisplaySpec
+import app.cardroid.core.side.Pointer
+import app.cardroid.core.side.SideMsg
+import app.cardroid.core.side.TouchKind
+import app.cardroid.helper.Helper
+import app.cardroid.shell.CarShell
+
+/**
+ * Debug builds only: the car shell on the phone's own screen, without a key or a car, for quick
+ * tries and screenshots on an emulator. The real [CarShell] (the helper's displays, the
+ * compositor, the launcher and its layout) draws into this activity's surface as it draws into
+ * the key's encoder, and the screen's touches and Back reach it as the car's would. Nothing is
+ * mocked: it needs the helper, started over adb as AGENTS.md shows, and only the shell user may
+ * start it (it needs DUMP):
+ *
+ *     adb shell am start -n app.cardroid/.demo.CarDemoActivity --ei width 1280 --ei height 720 --ei dpi 160
+ *
+ * The surface is exactly the car's size at the screen's top left, so a screenshot cropped to it
+ * is the car's picture pixel for pixel (a landscape phone holds 1920x1080). The test hooks of
+ * DevControlReceiver (OPEN, SPLIT, FLOAT, HOME) drive it as they drive a real car shell. Started
+ * again with `-f 0x20000000 --ez chooser true` it shows the choice a key's welcome brings, with
+ * `--ez paused true|false` the card shown while the car moves without passenger use.
+ */
+class CarDemoActivity : Activity() {
+    private val thread = HandlerThread("cardroid-demo").apply { start() }
+    private val handler = Handler(thread.looper)
+    private var carW = 1280
+    private var carH = 720
+    private var dpi = 160
+    private var holder: SurfaceHolder? = null
+    private var helper: ICarDisplay? = null
+
+    /** Touched only on [handler]'s thread, as the car display service does. */
+    private var shell: CarShell? = null
+
+    private val helperListener: (ICarDisplay?) -> Unit = { h ->
+        runOnUiThread {
+            helper = h
+            startShell()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        carW = intent.getIntExtra("width", carW)
+        carH = intent.getIntExtra("height", carH)
+        dpi = intent.getIntExtra("dpi", dpi)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.setDecorFitsSystemWindows(false)
+        window.attributes = window.attributes.apply {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        }
+        val view = SurfaceView(this)
+        view.holder.setFixedSize(carW, carH)
+        view.holder.addCallback(object : SurfaceHolder.Callback {
+            override fun surfaceCreated(h: SurfaceHolder) {
+                holder = h
+                startShell()
+            }
+
+            override fun surfaceChanged(h: SurfaceHolder, format: Int, w: Int, hh: Int) = Unit
+
+            override fun surfaceDestroyed(h: SurfaceHolder) {
+                holder = null
+                stopShell()
+            }
+        })
+        view.setOnTouchListener { v, e ->
+            touch(e, v.width, v.height)
+            true
+        }
+        setContentView(
+            FrameLayout(this).apply {
+                setBackgroundColor(Color.BLACK)
+                addView(view, FrameLayout.LayoutParams(carW, carH, Gravity.TOP or Gravity.START))
+            },
+        )
+        window.insetsController?.let {
+            it.hide(WindowInsets.Type.systemBars())
+            it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        Helper.listen(helperListener)
+        Helper.request()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handler.post {
+            val s = shell ?: return@post
+            if (intent.getBooleanExtra("chooser", false)) s.showChooser()
+            if (intent.hasExtra("paused")) s.setPaused(intent.getBooleanExtra("paused", false))
+        }
+    }
+
+    override fun onDestroy() {
+        Helper.unlisten(helperListener)
+        stopShell()
+        thread.quitSafely()
+        super.onDestroy()
+    }
+
+    /** The shell once both the surface and the helper are there. */
+    private fun startShell() {
+        val h = helper ?: return
+        val surface = holder?.surface ?: return
+        val spec = DisplaySpec.tablet(carW, carH, dpi)
+        handler.post {
+            if (shell != null) return@post
+            shell = runCatching {
+                CarShell(this, h, spec, surface, handler, FPS, false, onAndroidAuto = {}, toKey = {}).also {
+                    it.encode(true)
+                    it.goHome()
+                }
+            }.onFailure { android.util.Log.e(TAG, "car shell", it) }.getOrNull()
+        }
+    }
+
+    private fun stopShell() {
+        handler.post {
+            runCatching { shell?.release() }
+            shell = null
+        }
+    }
+
+    /** The screen's touch as the car's: in the car's pixels. */
+    private fun touch(e: MotionEvent, viewW: Int, viewH: Int) {
+        val kind = when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> TouchKind.Down
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> TouchKind.Up
+            MotionEvent.ACTION_MOVE -> TouchKind.Move
+            MotionEvent.ACTION_POINTER_DOWN -> TouchKind.PointerDown
+            MotionEvent.ACTION_POINTER_UP -> TouchKind.PointerUp
+            else -> return
+        }
+        val pointers = (0 until e.pointerCount).map { i ->
+            Pointer(e.getPointerId(i), (e.getX(i) * carW / viewW).toInt(), (e.getY(i) * carH / viewH).toInt())
+        }
+        val t = SideMsg.Touch(e.eventTime * 1_000, kind, e.actionIndex, pointers)
+        handler.post { shell?.touch(t) }
+    }
+
+    /** Back is the car's Back (to the app in front); the demo itself is left with Home. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
+        val down = event.action == KeyEvent.ACTION_DOWN
+        handler.post { shell?.key(KeyEvent.KEYCODE_BACK, down) }
+        return true
+    }
+
+    private companion object {
+        const val TAG = "cardroid-demo"
+        const val FPS = 30
+    }
+}

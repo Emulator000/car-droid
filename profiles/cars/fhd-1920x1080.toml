@@ -1,0 +1,57 @@
+# Car profile: fhd-1920x1080
+# Every value is what the emulated car reports to the phone. Sources: values used by the
+# open-source head units (aasdk/OpenAuto, android-auto); treat them as provisional until a
+# real car capture says otherwise.
+
+name = "fhd-1920x1080"
+# Steering wheel side: "left" or "right".
+driver_position = "left"
+
+[identity]
+make = "cardroid"
+model = "Car Emulator"
+year = "2026"
+vehicle_id = "cardroid-emulator-0001"
+head_unit_make = "cardroid"
+head_unit_model = "Car Emulator"
+sw_build = "1"
+sw_version = "0.1.0"
+display_name = "cardroid"
+
+[display]
+# One of "800x480", "1280x720", "1920x1080", "2560x1440".
+resolution = "1920x1080"
+# Further resolutions offered after it, as many real cars do: the phone (or a key) may start
+# any of them and the video is scaled to the screen. Touches stay in `resolution`.
+extra_resolutions = ["1280x720"]
+# 30 or 60.
+fps = 60
+# Dots per inch the phone lays its UI out for.
+density = 240
+width_margin = 0
+height_margin = 0
+
+[input]
+touchscreen = true
+# Android keycodes the car's buttons can send: HOME, BACK, DPAD up/down/left/right/center,
+# SEARCH (voice), MEDIA_PLAY_PAUSE, MEDIA_NEXT, MEDIA_PREVIOUS.
+keycodes = [3, 4, 19, 20, 21, 22, 23, 84, 85, 87, 88]
+
+[audio]
+media = true
+guidance = true
+system = true
+microphone = true
+
+[flow]
+# Frames/packets the phone may send before waiting for an ACK. With 1, every frame waits for a
+# full round trip, which through a wireless key (phone -> Wi-Fi -> key -> USB -> car) throttles
+# video and leaves audio no buffer, so it stutters. 4 video frames cover a Wi-Fi round trip at
+# 60 fps; 10 audio packets (~430 ms of 48 kHz stereo) match the android-auto crate.
+video_max_unacked = 4
+audio_max_unacked = 10
+
+[sensors]
+# Driving status reported while "driving": NO_VIDEO | NO_KEYBOARD_INPUT | NO_CONFIG |
+# LIMIT_MESSAGE_LEN = 1 + 2 + 8 + 16. Voice stays allowed. Parked is always 0.
+driving_restricted_status = 27

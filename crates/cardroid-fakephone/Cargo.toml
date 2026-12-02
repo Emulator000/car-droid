@@ -1,0 +1,17 @@
+[package]
+name = "cardroid-fakephone"
+version = "0.1.0"
+description = "A scripted Android Auto phone for tests: TLS server role, synthetic H.264 video, records what the head unit sends"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+cardroid-protocol = { path = "../cardroid-protocol" }
+openh264.workspace = true
+prost.workspace = true
+rcgen.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true

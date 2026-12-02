@@ -1,0 +1,30 @@
+[package]
+name = "mirror-standin"
+version = "0.1.0"
+description = "cardroid-mirror-standin: plays the companion app's part of the key agent's side channel with a synthetic H.264 pattern"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "mirror_standin"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cardroid-mirror-standin"
+path = "src/main.rs"
+
+[dependencies]
+cardroid-fakephone = { path = "../../crates/cardroid-fakephone" }
+cardroid-keyagent = { path = "../../crates/cardroid-keyagent" }
+cardroid-usb = { path = "../../crates/cardroid-usb" }
+anyhow.workspace = true
+clap.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["signal"] }
+
+[dev-dependencies]
+cardroid-headunit = { path = "../../crates/cardroid-headunit" }
+cardroid-protocol = { path = "../../crates/cardroid-protocol" }
+openssl.workspace = true

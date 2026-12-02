@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Android 12 and later show a starting window with the app's icon: the car shell's is the
+         launcher's background alone (a transparent icon). -->
+    <style name="Theme.CarDroid.CarShell" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/brand_dark_background</item>
+        <item name="android:windowSplashScreenBackground">@color/brand_dark_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

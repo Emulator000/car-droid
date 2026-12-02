@@ -1,0 +1,52 @@
+# The streaming services the car launcher offers, one per line, tab-separated:
+#   name, https address, what a real phone showed (PLAYS; APP_ONLY: the site only points to
+#   its app on Android; UNTESTED),
+#   the service's Android app packages ("-": none known), the countries it serves
+#   (ISO codes, "*": everywhere it is sold), the engine: CHROME_TAB (Chrome's engine in a tab inside
+#   the shell: streaming players need protected video decoding, which Android's WebView does not
+#   offer) or WEBVIEW (the car browser, which also hands a site to Chrome when it finds out).
+# Every service opens in the app's own car browser. The launcher lists the services whose app is on the phone first (an account is likely),
+# then the phone's country, then the worldwide ones; services of other countries only when
+# their app is installed.
+Netflix	https://www.netflix.com/	REFUSED	com.netflix.mediaclient	*	CHROME_TAB
+YouTube	https://www.youtube.com/	UNTESTED	com.google.android.youtube	*	CHROME_TAB
+Prime Video	https://www.primevideo.com/	UNTESTED	com.amazon.avod.thirdpartyclient	*	CHROME_TAB
+Disney+	https://www.disneyplus.com/	UNTESTED	com.disney.disneyplus	*	CHROME_TAB
+Max	https://play.max.com/	UNTESTED	com.wbd.stream	*	CHROME_TAB
+Apple TV+	https://tv.apple.com/	UNTESTED	-	*	CHROME_TAB
+Paramount+	https://www.paramountplus.com/	UNTESTED	com.cbs.app	*	CHROME_TAB
+DAZN	https://www.dazn.com/	UNTESTED	com.dazn	*	CHROME_TAB
+Crunchyroll	https://www.crunchyroll.com/	UNTESTED	com.crunchyroll.crunchyroid	*	CHROME_TAB
+Twitch	https://www.twitch.tv/	UNTESTED	tv.twitch.android.app	*	CHROME_TAB
+Pluto TV	https://pluto.tv/	UNTESTED	tv.pluto.android	*	CHROME_TAB
+MUBI	https://mubi.com/	UNTESTED	com.mubi	*	CHROME_TAB
+Plex	https://app.plex.tv/	UNTESTED	com.plexapp.android	*	CHROME_TAB
+Vimeo	https://vimeo.com/	UNTESTED	com.vimeo.android.videoapp	*	CHROME_TAB
+Dailymotion	https://www.dailymotion.com/	UNTESTED	com.dailymotion.dailymotion	*	CHROME_TAB
+Viki	https://www.viki.com/	UNTESTED	com.viki.android	*	CHROME_TAB
+Rakuten TV	https://www.rakuten.tv/	UNTESTED	tv.wuaki	IT,ES,FR,DE,GB,NL,PT,AT,CH,BE	CHROME_TAB
+NOW	https://www.nowtv.it/	PLAYS	com.nowtv.it	IT	CHROME_TAB
+RaiPlay	https://www.raiplay.it/	UNTESTED	-	IT	CHROME_TAB
+Mediaset Infinity	https://mediasetinfinity.mediaset.it/	UNTESTED	-	IT	CHROME_TAB
+TIMvision	https://www.timvision.it/	UNTESTED	-	IT	CHROME_TAB
+La7	https://www.la7.it/	UNTESTED	-	IT	CHROME_TAB
+Discovery+	https://www.discoveryplus.com/	UNTESTED	com.discovery.discoveryplus.mobile	IT,GB,DE,ES,NL,IE	CHROME_TAB
+Chili	https://www.chili.com/	UNTESTED	-	IT,GB,DE,AT,PL	CHROME_TAB
+BBC iPlayer	https://www.bbc.co.uk/iplayer	UNTESTED	bbc.iplayer.android	GB	CHROME_TAB
+ITVX	https://www.itv.com/	UNTESTED	-	GB	CHROME_TAB
+Channel 4	https://www.channel4.com/	UNTESTED	-	GB	CHROME_TAB
+france.tv	https://www.france.tv/	UNTESTED	fr.francetv.pluzz	FR	CHROME_TAB
+ARTE	https://www.arte.tv/	UNTESTED	tv.arte.plus7	FR,DE	CHROME_TAB
+CANAL+	https://www.canalplus.com/	UNTESTED	com.canal.android.canal	FR	CHROME_TAB
+TF1+	https://www.tf1.fr/	UNTESTED	fr.tf1.mytf1	FR	CHROME_TAB
+ARD Mediathek	https://www.ardmediathek.de/	UNTESTED	-	DE	CHROME_TAB
+ZDF	https://www.zdf.de/	UNTESTED	com.zdf.android.mediathek	DE	CHROME_TAB
+Joyn	https://www.joyn.de/	UNTESTED	-	DE,AT	CHROME_TAB
+RTL+	https://plus.rtl.de/	UNTESTED	-	DE	CHROME_TAB
+RTVE Play	https://www.rtve.es/play/	UNTESTED	-	ES	CHROME_TAB
+Movistar Plus+	https://ver.movistarplus.es/	UNTESTED	es.plus.yomvi	ES	CHROME_TAB
+Atresplayer	https://www.atresplayer.com/	UNTESTED	-	ES	CHROME_TAB
+Hulu	https://www.hulu.com/	UNTESTED	com.hulu.plus	US	CHROME_TAB
+Peacock	https://www.peacocktv.com/	UNTESTED	com.peacocktv.peacockandroid	US	CHROME_TAB
+Tubi	https://tubitv.com/	UNTESTED	com.tubitv	US,CA,AU,GB,MX	CHROME_TAB
+Globoplay	https://globoplay.globo.com/	UNTESTED	com.globo.globotv	BR	CHROME_TAB

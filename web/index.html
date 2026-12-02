@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Car Droid Brand Kit</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<script type="module" src="car-droid.js"></script>
+<style>
+  /* The gallery of Car Droid's web kit: every value comes from tokens.css; the page itself only
+     lays the components out. Layout: a field hero, then bands of panels on the surface. */
+  body { margin: 0; background: var(--cd-surface); color: var(--cd-on-surface); font-family: var(--cd-font-text);
+    font-size: var(--cd-type-body-size); line-height: var(--cd-type-body-line-height); }
+  .band { padding-block: 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .inner { max-width: 1120px; margin: 0 auto; }
+  .hero-inner { max-width: 1120px; margin: 0 auto; padding-block: 28px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  cd-field.hero { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .palettes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .palettes button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--cd-palette-paper) 40%, transparent);
+    cursor: pointer; padding: 0; background: var(--sw); }
+  .palettes button[aria-pressed="true"] { border-color: var(--cd-palette-paper); box-shadow: 0 0 0 2px var(--cd-palette-field), 0 0 0 4px var(--cd-palette-paper); }
+  .palettes button:focus-visible { outline: 2px solid var(--cd-palette-accent2); outline-offset: 3px; }
+  h1 { font-family: var(--cd-font-display); font-weight: var(--cd-weight-extrabold); font-size: clamp(34px, 6vw, 64px);
+    line-height: 1.02; letter-spacing: -0.02em; margin: 72px 0 20px; max-width: 13ch; text-wrap: balance; }
+  .lead { font-size: 19px; line-height: 28px; max-width: 52ch; margin: 0 0 32px; color: color-mix(in srgb, var(--cd-palette-paper) 78%, var(--cd-palette-field)); }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .compat { margin-top: 28px; font-size: 13px; color: color-mix(in srgb, var(--cd-palette-paper) 65%, var(--cd-palette-field)); }
+  h2 { font-family: var(--cd-font-display); font-weight: var(--cd-weight-bold); font-size: clamp(24px, 3.2vw, 34px); line-height: 1.1; letter-spacing: -0.01em; margin: 0 0 12px; text-wrap: balance; }
+  .over { font-family: var(--cd-font-display); font-weight: var(--cd-weight-medium); font-size: 13px; letter-spacing: 0.04em; color: var(--cd-on-surface-variant); margin: 0 0 10px; }
+  .sub { color: var(--cd-on-surface-variant); max-width: 60ch; margin: 0 0 32px; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 36px 32px; }
+  .shot { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: center; }
+  @media (max-width: 860px) { .shot { grid-template-columns: minmax(0, 1fr); } }
+  /* The mock launcher inside the car frame (sizes in container units of the frame). */
+  .mock { position: absolute; inset: 0; padding: 2.4cqw; display: flex; flex-direction: column; gap: 1.6cqw; }
+  .search { height: 3.8cqw; border-radius: 99px; background: color-mix(in srgb, var(--cd-palette-paper) 9%, var(--cd-palette-ink));
+    display: flex; align-items: center; padding: 0 2cqw; font-size: 1.4cqw; color: color-mix(in srgb, var(--cd-palette-paper) 65%, var(--cd-palette-ink)); width: 50%; }
+  .row { display: flex; gap: 1.2cqw; }
+  .tile { width: 8.4cqw; aspect-ratio: 1; border-radius: 1.4cqw; background: color-mix(in srgb, var(--cd-palette-paper) 9%, var(--cd-palette-ink));
+    display: flex; align-items: flex-end; padding: 0.8cqw; font-size: 1.2cqw; font-weight: 600; }
+  .tile.hot { background: var(--cd-palette-accent1); color: #fff; }
+  .lbl { font-family: var(--cd-font-display); font-size: 1.25cqw; color: color-mix(in srgb, var(--cd-palette-paper) 65%, var(--cd-palette-ink)); }
+  .watch { position: relative; overflow: hidden; border-radius: 1.8cqw; background: var(--cd-palette-accent2); color: var(--cd-palette-ink); padding: 1.6cqw; }
+  .watch::after { content: ""; position: absolute; right: -4cqw; bottom: -12cqw; width: 22cqw; aspect-ratio: 1; border-radius: 50%; background: var(--cd-palette-accent1); }
+  .watch .head { display: flex; align-items: center; gap: 1.4cqw; margin-bottom: 1.2cqw; position: relative; z-index: 1; }
+  .watch b { font-family: var(--cd-font-display); font-weight: 800; font-size: 2.2cqw; }
+  .watch em { font-style: normal; font-weight: 600; font-size: 1.2cqw; background: var(--cd-palette-ink); color: var(--cd-palette-accent2); border-radius: 99px; padding: 0.4cqw 1.2cqw; }
+  .watch .row { position: relative; z-index: 1; }
+  .watch .tile { background: var(--cd-palette-ink); color: var(--cd-palette-paper); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .swatch { border-radius: var(--cd-radius-lg); overflow: hidden; background: var(--cd-surface-container); }
+  .swatch i { display: block; height: 72px; background: var(--c); }
+  .swatch div { padding: 10px 12px; font-size: 13px; }
+  .swatch code { color: var(--cd-on-surface-variant); }
+  .type > * { margin: 0 0 14px; }
+  .t-display { font: var(--cd-type-display-weight) var(--cd-type-display-size) / var(--cd-type-display-line-height) var(--cd-type-display-family); letter-spacing: var(--cd-type-display-letter-spacing); }
+  .t-headline { font: var(--cd-type-headline-weight) var(--cd-type-headline-size) / var(--cd-type-headline-line-height) var(--cd-type-headline-family); }
+  .t-title { font: var(--cd-type-title-weight) var(--cd-type-title-size) / var(--cd-type-title-line-height) var(--cd-type-title-family); }
+  .t-body { font: var(--cd-type-body-weight) var(--cd-type-body-size) / var(--cd-type-body-line-height) var(--cd-type-body-family); max-width: 60ch; }
+  .components { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  .components cd-panel p { margin: 8px 0 0; }
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  footer { font-size: 13px; color: var(--cd-on-surface-variant); }
+</style>
+</head>
+<body>
+  <cd-field class="hero" shapes>
+    <div class="hero-inner">
+      <div class="nav">
+        <cd-wordmark size="26"></cd-wordmark>
+        <div class="palettes" id="palettes" role="group" aria-label="Palette"></div>
+      </div>
+      <h1>Your phone's apps on the car's screen</h1>
+      <p class="lead">A key between your car and your phone, and an app that turns the car's display into a launcher of its own: maps beside music, the web, and films for the passengers.</p>
+      <div class="ctas">
+        <cd-button variant="tonal" href="#features">See what it does</cd-button>
+        <cd-button variant="ghost" href="#kit">Brand kit</cd-button>
+      </div>
+      <p class="compat">Works with Android Auto. Android Auto is a trademark of Google LLC.</p>
+    </div>
+  </cd-field>
+
+  <section class="band" id="features">
+    <div class="inner">
+      <p class="over">What it does</p>
+      <h2>A launcher made for the car</h2>
+      <p class="sub">Car Droid follows the car: the picture pauses while the car moves, unless a passenger turns on passenger mode on purpose.</p>
+      <div class="features">
+        <cd-feature heading="Any phone app, full size">Open the apps you already have on the car's display, with touch, at the car's own resolution.</cd-feature>
+        <cd-feature heading="Split screen and floating windows">Navigation stays on the driver's side while another app opens beside it, or floats above it.</cd-feature>
+        <cd-feature heading="Streaming for passengers">The services you subscribe to, in their own panel, with the protected playback their apps use.</cd-feature>
+        <cd-feature heading="Android Auto one tap away">The rail keeps Android Auto a tap away, and the key opens it by itself when nobody chooses.</cd-feature>
+        <cd-feature heading="Your phone's desktop">On phones with a desktop mode, the whole desktop on the car's screen.</cd-feature>
+        <cd-feature heading="Set up in a few taps">The app walks you through each step, and a desktop tool flashes supported keys with a verified backup first.</cd-feature>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="inner shot">
+      <cd-car-frame rail ratio="16 / 9">
+        <div class="mock">
+          <div class="search">Search apps and sites</div>
+          <div class="lbl">Navigation</div>
+          <div class="row"><div class="tile hot">Maps</div><div class="tile">Waze</div><div class="tile">Desktop</div></div>
+          <div class="watch">
+            <div class="head"><b>Watch</b><em>For passengers only — drive safe!</em></div>
+            <div class="row"><div class="tile">YouTube</div><div class="tile">NOW</div><div class="tile">Disney+</div><div class="tile">Prime Video</div></div>
+          </div>
+        </div>
+      </cd-car-frame>
+      <div>
+        <p class="over">On the car</p>
+        <h2>The Watch panel says who it is for</h2>
+        <p class="sub">Everything that plays video sits in one panel with its badge, so it is never confused with what the driver needs.</p>
+        <cd-passenger-badge></cd-passenger-badge>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="kit">
+    <div class="inner">
+      <p class="over">Brand kit</p>
+      <h2>Five colours, two typefaces, a few shapes</h2>
+      <p class="sub">Every value lives in assets/brand; this page reads web/tokens.css, generated from it. Pick another palette at the top to see the whole kit follow.</p>
+      <div class="swatches" id="swatches"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="inner type">
+      <p class="over">Type</p>
+      <p class="t-display">Choose what the car shows</p>
+      <p class="t-headline">Ready for the car</p>
+      <p class="t-title">Performance mode</p>
+      <p class="t-body">Instrument Sans carries the text: calm, open letters that stay readable at a glance. Unbounded sets the headlines, wide and round like the shapes around it.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="inner">
+      <p class="over">Components</p>
+      <div class="components">
+        <cd-panel tone="ink" shapes><cd-pill>Android Auto</cd-pill><h3 class="t-title">Maps, calls and music</h3><p>An ink panel with a disc in its corner.</p></cd-panel>
+        <cd-panel tone="paper" shapes><cd-pill tone="accent">Car Droid</cd-pill><h3 class="t-title">Apps, web and video</h3><p>A paper panel, as on the key's home screen.</p></cd-panel>
+        <cd-panel tone="soft" shapes><cd-pill>Watch</cd-pill><h3 class="t-title">For passengers</h3><p>Accent 2 marks what plays video.</p></cd-panel>
+        <cd-panel>
+          <div class="stack"><cd-button>Turn on</cd-button><cd-button variant="tonal">Show on the car</cd-button><cd-button variant="ghost">Settings</cd-button></div>
+          <p class="stack" style="margin-top:16px"><cd-pill>Ink</cd-pill><cd-pill tone="accent">Accent</cd-pill><cd-pill tone="soft">Soft</cd-pill><cd-pill tone="error">Error</cd-pill></p>
+          <p class="stack" style="margin-top:16px"><cd-mark size="40"></cd-mark><cd-mark size="40" mono></cd-mark><cd-wordmark size="22"></cd-wordmark></p>
+        </cd-panel>
+      </div>
+    </div>
+  </section>
+
+  <section class="band"><footer class="inner">Car Droid brand kit · fonts: Unbounded and Instrument Sans, SIL Open Font License 1.1.</footer></section>
+
+<script>
+  // The palettes, as in assets/brand/palettes.json (tokens.css carries each as data-palette).
+  const PALETTES = [
+    ["cobalt-ice", "Cobalt & Ice", "#3F7BFF"], ["violet-lavender", "Violet & Lavender", "#7B61FF"],
+    ["teal-seafoam", "Teal & Seafoam", "#17B3A3"], ["rose-blush", "Rose & Blush", "#F2557F"],
+    ["cherry-pink", "Cherry & Pink", "#E8364F"], ["mint-pistachio", "Mint & Pistachio", "#2FD39A"],
+    ["gold-butter", "Gold & Butter", "#F0B71C"], ["orange-apricot", "Orange & Apricot", "#FF7A1A"],
+  ];
+  const root = document.documentElement;
+  const box = document.getElementById("palettes");
+  function pick(id) {
+    root.dataset.palette = id;
+    for (const b of box.children) b.setAttribute("aria-pressed", String(b.dataset.id === id));
+    drawSwatches();
+  }
+  for (const [id, name, colour] of PALETTES) {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.id = id; b.title = name; b.setAttribute("aria-label", name);
+    b.style.setProperty("--sw", colour);
+    b.addEventListener("click", () => pick(id));
+    box.appendChild(b);
+  }
+  function drawSwatches() {
+    const css = getComputedStyle(root);
+    const el = document.getElementById("swatches");
+    el.innerHTML = "";
+    for (const [key, label] of [["field", "Field"], ["ink", "Ink"], ["paper", "Paper"], ["accent1", "Accent 1"], ["accent2", "Accent 2"]]) {
+      const v = css.getPropertyValue(`--cd-palette-${key}`).trim();
+      const d = document.createElement("div");
+      d.className = "swatch";
+      d.innerHTML = `<i style="--c:${v}"></i><div><b>${label}</b><br><code>${v}</code></div>`;
+      el.appendChild(d);
+    }
+  }
+  pick("cobalt-ice");
+</script>
+</body>
+</html>
