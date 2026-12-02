@@ -20,8 +20,12 @@ sdl-build-from-source = ["sdl3/build-from-source"]
 # SDL3 built from source and linked into the program: one file to hand out, no SDL3 library to
 # install (the Windows and macOS release builds).
 sdl-build-from-source-static = ["sdl3/build-from-source-static"]
+# OpenSSL built from source and linked in, where the system's would tie the program to one
+# distribution's version (the Linux release build; Windows and macOS always build it).
+openssl-vendored = ["dep:openssl", "openssl/vendored"]
 
 [dependencies]
+openssl = { workspace = true, optional = true }
 cardroid-protocol = { path = "../../crates/cardroid-protocol" }
 cardroid-headunit = { path = "../../crates/cardroid-headunit" }
 cardroid-usb = { path = "../../crates/cardroid-usb" }

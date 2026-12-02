@@ -20,6 +20,11 @@
 #   udev/                   the rule that gives the logged-in user the key in FEL mode
 #   licences/, README.txt, SHA256SUMS
 #
+#   cardroid-desk-tools-<version>-linux-x86_64.tar.gz
+#       cardroid-car (glibc 2.31 and newer; SDL3 and OpenSSL built from source and linked in),
+#       cardroid-key, cardroid-key-agent, cardroid-mirror-standin (static, musl), xfel, udev/,
+#       licences/, README.txt, SHA256SUMS
+#
 # windows-x86_64 (mingw-w64, cross-built; checked with Wine when it is installed):
 #
 #   cardroid-flasher-<version>-windows-x86_64.zip
@@ -82,7 +87,9 @@ need() {
     command -v "$1" >/dev/null 2>&1 || fail "$1 is missing: $2"
 }
 
-version=$(git describe --tags --always --dirty)
+# CARDROID_VERSION names the version instead of git: for a file added later to an existing release
+# (a platform it lacked), built from a commit whose programs are the release's own.
+version=${CARDROID_VERSION:-$(git describe --tags --always --dirty)}
 work="local/release-build"
 
 # The release files are public, so this machine's paths stay out of them: Rust's panic messages
@@ -100,7 +107,7 @@ ZIG_GLOBAL_CACHE_DIR="$neutral/cache/zig"
 export CARGO_TARGET_DIR CARGO_HOME XDG_CACHE_HOME ZIG_GLOBAL_CACHE_DIR
 rustup_home=${RUSTUP_HOME:-$HOME/.rustup}
 remap="--remap-path-prefix=$root=/car-droid --remap-path-prefix=$rustup_home=/rustup --remap-path-prefix=$neutral=/build"
-for t in X86_64_UNKNOWN_LINUX_GNU X86_64_PC_WINDOWS_GNU AARCH64_APPLE_DARWIN X86_64_APPLE_DARWIN ARMV7_UNKNOWN_LINUX_MUSLEABIHF; do
+for t in X86_64_UNKNOWN_LINUX_GNU X86_64_UNKNOWN_LINUX_MUSL X86_64_PC_WINDOWS_GNU AARCH64_APPLE_DARWIN X86_64_APPLE_DARWIN ARMV7_UNKNOWN_LINUX_MUSLEABIHF; do
     eval "CARGO_TARGET_${t}_RUSTFLAGS=\"\${CARGO_TARGET_${t}_RUSTFLAGS:-} \$remap\""
     export "CARGO_TARGET_${t}_RUSTFLAGS"
 done
@@ -332,11 +339,13 @@ fetch_sources
 cargo zigbuild --release -p flasher --bin cardroid-flasher --target x86_64-unknown-linux-gnu.2.31
 cp "$tdir/x86_64-unknown-linux-gnu/release/cardroid-flasher" "$out/"
 
-# 2. xfel, static, with libusb from source (pinned, checked).
+# 2. xfel, static, with libusb from source (pinned, checked): for this bundle and the desk tools.
 libusb_build musl env CC="zig cc -target x86_64-linux-musl" ./configure --host=x86_64-linux-musl --disable-udev
+mkdir -p "$work/linux"
 # shellcheck disable=SC2046
 zig cc -target x86_64-linux-musl -O2 -s -static -I "$xfel_src" -I "$libusb_out/include/libusb-1.0" \
-    $(ls "$xfel_src"/*.c "$xfel_src"/chips/*.c) "$libusb_out/lib/libusb-1.0.a" -o "$out/xfel"
+    $(ls "$xfel_src"/*.c "$xfel_src"/chips/*.c) "$libusb_out/lib/libusb-1.0.a" -o "$work/linux/xfel"
+cp "$work/linux/xfel" "$out/"
 
 # 3. Profiles and payloads, without any key's own files.
 stage_payloads
@@ -368,6 +377,74 @@ sums "$out"
 tar -czf "dist/$name.tar.gz" -C dist "$name"
 record flasher linux x86_64 "dist/$name.tar.gz"
 echo "built dist/$name/ and dist/$name.tar.gz"
+
+build_linux_tools
+}
+
+# The desk tools for Linux. The command line programs are static (musl), with OpenSSL from source,
+# and run on any x86_64 Linux. They are not built for glibc like the car: the key agent's build
+# script compiles the H.264 codec for this machine, and a build for this machine's own platform
+# would hand that step zig's compiler, whose C++ library this machine's linker lacks.
+# The car is built for glibc 2.31 and newer, so that SDL3 can load the system's X11 or Wayland and
+# sound libraries when it starts; SDL3 and OpenSSL are built from source and linked in. SDL3 is
+# compiled against this machine's headers of those libraries, found after zig's own C library
+# headers so the glibc stays 2.31; CMake, which does not learn the multiarch library folder from
+# zig, is told where the libraries are, since SDL3 takes the names it loads from them.
+build_linux_tools() {
+    need cmake "SDL3 is built from source with CMake"
+    need perl "OpenSSL is built from source with Perl"
+    need wayland-scanner "SDL3's Wayland support needs wayland-scanner (libwayland-bin)"
+    [ -f /usr/include/X11/Xlib.h ] || fail "SDL3 needs the X11 headers (libx11-dev, libxext-dev)"
+    [ -f /usr/include/wayland-client.h ] || fail "SDL3 needs the Wayland headers (libwayland-dev)"
+    rustup target list --installed | grep -qx x86_64-unknown-linux-musl ||
+        fail "rustup target add x86_64-unknown-linux-musl"
+    CARGO_PROFILE_RELEASE_STRIP=symbols \
+        cargo zigbuild --release --target x86_64-unknown-linux-musl -p key-tool -p key-agent -p mirror-standin
+    multiarch=/usr/lib/x86_64-linux-gnu
+    CFLAGS_x86_64_unknown_linux_gnu="-idirafter /usr/include -idirafter /usr/include/x86_64-linux-gnu" \
+        CMAKE_LIBRARY_PATH="$multiarch" CARGO_PROFILE_RELEASE_STRIP=symbols \
+        cargo zigbuild --release --target x86_64-unknown-linux-gnu.2.31 -p car-emulator --no-default-features \
+        --features sdl-build-from-source-static,openssl-vendored
+
+    name="cardroid-desk-tools-$version-linux-x86_64"
+    out="dist/$name"
+    rm -rf "$out"
+    mkdir -p "$out/udev"
+    cp "$tdir/x86_64-unknown-linux-gnu/release/cardroid-car" "$out/"
+    for p in cardroid-key cardroid-key-agent cardroid-mirror-standin; do
+        cp "$tdir/x86_64-unknown-linux-musl/release/$p" "$out/"
+    done
+    for p in cardroid-car cardroid-key cardroid-key-agent cardroid-mirror-standin; do
+        "$out/$p" --help >/dev/null || fail "$p --help fails"
+    done
+    for lib in libX11.so.6 libwayland-client.so.0 libasound.so.2 libpulse.so.0; do
+        grep -q -a -F "$lib" "$out/cardroid-car" || fail "SDL3 was built without $lib (its -dev package?)"
+    done
+    cp "$work/linux/xfel" "$out/"
+    cp contrib/udev/70-android-accessory.rules contrib/udev/71-allwinner-fel.rules "$out/udev/"
+    tools_licences "$out/licences"
+    cat >"$out/README.txt" <<TXT
+Car Droid desk tools $version (linux-x86_64; the car needs glibc 2.31 or newer)
+
+The programs for trying Car Droid on a PC, from a terminal:
+
+  cardroid-car                 the car: an Android Auto head unit in a window (X11 or Wayland)
+  cardroid-key-agent           the key's relay on this PC (desk mode)
+  cardroid-mirror-standin      plays the phone app's side channel with a test pattern
+  cardroid-key                 backs up, inspects and reflashes keys (with xfel beside it)
+
+Each one has --help. To reach a phone in accessory mode or a key in recovery mode over USB, once:
+  sudo cp udev/*.rules /etc/udev/rules.d/
+  sudo udevadm control --reload
+docs/development.md in Car Droid's repository describes them; settings and certificates live in
+~/.config/cardroid/. The command line programs are static and run on any x86_64 Linux. The car
+has SDL3 and OpenSSL built in and loads the system's X11 or Wayland and sound libraries when it
+starts. Licences: licences/.
+TXT
+    sums "$out"
+    tar -czf "dist/$name.tar.gz" -C dist "$name"
+    record tools linux x86_64 "dist/$name.tar.gz"
+    echo "built dist/$name/ and dist/$name.tar.gz"
 }
 
 # ---------------------------------------------------------------------------------------------

@@ -36,7 +36,8 @@ tap away, and the flasher keeps a full backup to go back to the original softwar
 ## Get started
 
 1. Install the Car Droid app from the [releases](https://github.com/Emulator000/car-droid/releases)
-   (Android 11 or newer) and follow its setup guide.
+   (Android 11 or newer) and follow its setup guide. To get each new version as it comes out,
+   [add it to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.cardroid%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FEmulator000%2Fcar-droid%22%2C%22author%22%3A%22Emulator000%22%2C%22name%22%3A%22Car%20Droid%22%7D).
 2. In the car, open Car Droid among Android Auto's apps.
 3. For full screen, flash a supported key with Car Droid Flasher (Windows, macOS, Linux) and tap
    **Show on the car** in the app.

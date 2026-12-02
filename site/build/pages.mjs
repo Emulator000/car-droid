@@ -467,6 +467,12 @@ function download() {
   };
   const version = rel.version ? `<p class="page-head__meta">${t('Version {v}, released {date}.', { v: rel.version, date: rel.date })}</p>` : '';
   const cert = rel.apkCertSha256 ? `<p class="fine">${t('The APK is signed with the certificate whose SHA-256 fingerprint is:')} <code class="wrapcode">${esc(rel.apkCertSha256)}</code></p>` : '';
+  // Obtainium (an app that installs updates from GitHub releases) through its redirect page, as its
+  // documentation suggests: it opens Obtainium with Car Droid filled in, or offers to install it.
+  const obtainiumApp = { id: 'app.cardroid', url: REPO, author: 'Emulator000', name: 'Car Droid' };
+  const obtainium = rel.files.some((f) => f.kind === 'app')
+    ? `<div class="obtainium"><a class="btn btn--ghost btn--sm" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/${esc(encodeURIComponent(JSON.stringify(obtainiumApp)))}" rel="noopener" data-track="obtainium">${t('Add to Obtainium')}</a><p class="fine">${t('Obtainium installs each new version from the GitHub releases as it comes out, signed with the same certificate.')}</p></div>`
+    : '';
   return {
     path: '/download/',
     title: 'Download Car Droid',
@@ -482,7 +488,7 @@ function download() {
 </section>
 <div class="wrap downloads">
   ${none}
-  ${group('app', 'The app', 'For the phone: Android 11 or newer. Install the APK, then follow the guide in the app.', cert)}
+  ${group('app', 'The app', 'For the phone: Android 11 or newer. Install the APK, then follow the guide in the app.', cert + obtainium)}
   ${group('flasher', 'Car Droid Flasher', 'For the computer, once per key: backs the key up, builds Car Droid from that backup and flashes it. Needed only for full screen with a key.', `<p class="fine">${th('On Windows the key in recovery mode needs the WinUSB driver, installed once with Zadig; on macOS, open the app the first time with a right click and Open. The macOS builds are new and have not yet run on a real Mac: <a href="{repo}/issues">reports are welcome</a>.', { repo: REPO })}</p>`)}
   ${group('tools', 'Desk tools', 'For developers and testers: the car emulator, the key tool and the key agent’s desk build.')}
 

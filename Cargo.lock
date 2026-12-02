@@ -724,6 +724,7 @@ dependencies = [
  "fontdue",
  "nusb",
  "openh264",
+ "openssl",
  "sdl3",
  "svgtypes",
  "tempfile",

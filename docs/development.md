@@ -144,6 +144,9 @@ copied to the key over MTP.
 `contrib/release/build.sh` (`all`, `desktop`, `android`, `linux-x86_64`, `windows-x86_64`,
 `macos-arm64`, `macos-x86_64`) builds into `dist/`: the app (APK and App Bundle, signed with the
 upload key from `contrib/release/new-upload-key.sh`, kept in `local/signing/` and never committed),
-the flasher's bundle per system and the desk tools, each with `SHA256SUMS`, and `dist/release.json`
+the flasher's bundle and the desk tools per system, each with `SHA256SUMS`, and `dist/release.json`
 listing every file with its SHA-256. Attach the files and `release.json` to a GitHub release: the
-website lists the latest release by itself (see `site/README.md`).
+website lists the latest release by itself (see `site/README.md`). On Linux the desk tools also need
+`rustup target add x86_64-unknown-linux-musl` and the X11, Wayland, ALSA and PulseAudio development
+headers, which SDL3 is compiled against. `CARDROID_VERSION=vX.Y.Z` builds a file that a release
+lacks from a later commit whose programs did not change, to attach it to that release.

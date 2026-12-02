@@ -32,6 +32,7 @@ export function sourceStrings() {
   // whose pictures may not exist yet.
   for (const s of ['This page is also in English.', 'Read it in English', 'No, thanks', 'Language', 'What the car shows',
     'Version {v}, released {date}.', 'The APK is signed with the certificate whose SHA-256 fingerprint is:',
+    'Add to Obtainium', 'Obtainium installs each new version from the GitHub releases as it comes out, signed with the same certificate.',
     'Copy the SHA-256 checksum', 'Works with Android Auto. Free and open source.',
     'Download for Android', 'Get the app', 'Follow the releases',
     // The consent banner, in builds with Analytics only (layout.mjs).
