@@ -135,7 +135,7 @@ Open Car Droid on the phone, then **Settings → Show**.
 | **Passenger use** | Whether the picture keeps playing while the car moves, inside Android Auto. Only for passengers. |
 | **Car Droid in Android Auto's apps** | Puts Car Droid among Android Auto's apps (Way 2). |
 | **Inside Android Auto, also with a Car Droid key** | With a key, open Car Droid inside Android Auto instead of full screen. |
-| **Android Auto's map in the launcher** | Shows Android Auto's map beside your apps (uses more battery). |
+| **Android Auto's map in the launcher** | Shows Android Auto's map beside your apps (on by default; uses more battery). |
 | **Start the helper without a PC** | Pairs wireless debugging again, if the helper stopped working. |
 
 ## Before a drive

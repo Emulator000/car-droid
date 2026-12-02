@@ -69,7 +69,8 @@ android {
         // Kept above the codes of earlier test builds (commits + 1000): the version code only has
         // to keep rising.
         versionCode = commits + 2000
-        versionName = "0.1.0+$described"
+        // From the tag: "0.1.1" at the tag v0.1.1, "0.1.1-4-gabc1234" four commits later.
+        versionName = described.removePrefix("v")
     }
 
     signingConfigs {
@@ -85,8 +86,11 @@ android {
 
     buildTypes {
         release {
-            // R8 stays off: the helper reaches hidden APIs by reflection and runs by class name.
-            isMinifyEnabled = false
+            // R8 shrinks the code the app never uses (most of Compose's, Guava's and BouncyCastle's),
+            // without renaming anything: the helper runs by class name (proguard-rules.pro).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("upload")
         }
         // Test rounds at release speed: not debuggable, with the PC test hooks of debug builds and
