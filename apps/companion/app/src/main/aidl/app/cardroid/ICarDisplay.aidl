@@ -75,6 +75,9 @@ interface ICarDisplay {
     // Every app icon along Android Auto's rail: count, then for each its middle (x, y) in the
     // rail's pixels and its picture as a `grid` x `grid` of average colours (ARGB, row by row).
     int[] androidAutoRailIcons(int grid) = 31;
+    // The packages playing media now (a media session playing or buffering), as Android's media
+    // controls see them: an app playing keeps its display on when it leaves the car's screen.
+    String[] playingPackages() = 32;
     // Ends the helper.
     void destroy() = 16777114;
 }

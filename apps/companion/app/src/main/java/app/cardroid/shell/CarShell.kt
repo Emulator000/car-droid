@@ -437,6 +437,12 @@ class CarShell(
      */
     private val attached = mutableSetOf<Int>()
 
+    /**
+     * Looks again, while an app off screen plays, whether it still does (else its display rests).
+     * Declared before `init` too, for the same reason.
+     */
+    private val checkPlaying = Runnable { attachVisible() }
+
     init {
         check(shellDisplay >= 0) { "Android refused the car display" }
         helper.setListener(listener)
@@ -1134,13 +1140,23 @@ class CarShell(
         publish()
     }
 
-    /** Displays on screen draw while the car shows the mirror; the others rest. */
+    /**
+     * Displays on screen draw while the car shows the mirror; the others rest, except an app that
+     * plays (a video, music, a podcast): a display without a surface switches off, Android stops
+     * its app, and a player pauses, as it would on leaving the app on a phone. So a video beside
+     * the map keeps its sound when the map takes the screen. Once it stops playing, it rests too.
+     */
     private fun attachVisible() {
+        handler.removeCallbacks(checkPlaying)
         val shown = current.mapNotNull { (it.target as? Target.App)?.slot }.toSet()
         runCatching { if (encoding) helper.attachSurface(shellDisplay, shellSurface) else helper.detachSurface(shellDisplay) }
+        // Off screen and drawn by an app (not a capture of Android Auto's): kept on while it plays.
+        val hidden = slots.filter { (slot, s) -> slot !in shown && s.source < 0 }.values
+        val playing = if (encoding && hidden.isNotEmpty()) runCatching { helper.playingPackages().toSet() }.getOrDefault(emptySet()) else emptySet()
+        val playingHidden = hidden.filter { it.pkg in playing || it.drawnBy in playing }.map { it.displayId }
         // Only on a change: each attach hands the helper a new copy of the surface, and swapping
         // copies under a running capture left it unable to draw (a frozen map after rail taps).
-        val want = if (encoding) slots.filterKeys { it in shown }.values.map { it.displayId }.toSet() else emptySet()
+        val want = if (encoding) (slots.filterKeys { it in shown }.values.map { it.displayId } + playingHidden).toSet() else emptySet()
         for ((_, s) in slots) runCatching {
             val on = s.displayId in want
             if (on && s.displayId !in attached) helper.attachSurface(s.displayId, s.surface)
@@ -1148,7 +1164,12 @@ class CarShell(
         }
         attached.clear()
         attached.addAll(want)
+        if (playingHidden.isNotEmpty()) {
+            AppLog.i(TAG) { "displays $playingHidden stay on off screen: their apps play" }
+            handler.postDelayed(checkPlaying, PLAYING_CHECK_MS)
+        }
     }
+
 
 
     /**
@@ -1266,6 +1287,8 @@ class CarShell(
         private const val TAG = "cardroid-car-shell"
         private const val SHELL = 0
         private const val RADIUS_DP = 16
+        /** How often an app kept on off screen is asked whether it still plays. */
+        private const val PLAYING_CHECK_MS = 5_000L
         private const val SPLIT_RADIUS_DP = 12
         private const val SPLIT_GRIP_DP = 40
         private const val IMMERSIVE_EVERY_MS = 1_000L

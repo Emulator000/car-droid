@@ -95,6 +95,25 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
         }.onFailure { Log.w(TAG, "orientation requests on display $displayId", it) }
     }
 
+    /**
+     * The packages whose media session is playing (or buffering, seeking) now. The shell holds
+     * MEDIA_CONTENT_CONTROL, which shows every app's sessions.
+     */
+    override fun playingPackages(): Array<String> = runCatching {
+        // From the session service itself: MediaSessionManager cannot be made in this process
+        // (app_process never sets up the media framework's service registry).
+        val service = service("media_session", "android.media.session.ISessionManager")
+        val tokens = service.javaClass
+            .getMethod("getSessions", android.content.ComponentName::class.java, Int::class.javaPrimitiveType)
+            .invoke(service, null, 0) as List<*>
+        tokens.filterIsInstance<android.media.session.MediaSession.Token>()
+            .map { android.media.session.MediaController(shell, it) }
+            .filter { it.playbackState?.state in PLAYING_STATES }
+            .map { it.packageName }
+            .distinct()
+            .toTypedArray()
+    }.onFailure { Log.w(TAG, "media sessions", it) }.getOrDefault(emptyArray())
+
     override fun attachSurface(displayId: Int, surface: Surface) {
         captures[displayId]?.let {
             it.surface = surface
@@ -769,6 +788,12 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
         const val KEYBOARD_LOOK_MS = 700L
 
         const val TAG = "cardroid-privileged"
+        val PLAYING_STATES = setOf(
+            android.media.session.PlaybackState.STATE_PLAYING,
+            android.media.session.PlaybackState.STATE_BUFFERING,
+            android.media.session.PlaybackState.STATE_FAST_FORWARDING,
+            android.media.session.PlaybackState.STATE_REWINDING,
+        )
         const val SHELL_PACKAGE = "com.android.shell"
         /** The shell's companion association's device: a locally administered MAC of our own. */
         const val SHELL_ASSOCIATION_MAC = "02:00:00:aa:77:01"

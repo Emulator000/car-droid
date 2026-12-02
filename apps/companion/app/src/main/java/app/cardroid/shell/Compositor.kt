@@ -95,8 +95,14 @@ class Compositor(
         val texture = SurfaceTexture(ids[0]).apply { setDefaultBufferSize(w, h) }
         val source = Source(ids[0], texture, Surface(texture))
         texture.setOnFrameAvailableListener({
-            source.fresh = true
-            schedule()
+            if (plan.any { it is Draw.Picture && it.source == id }) {
+                source.fresh = true
+                schedule()
+            } else {
+                // A display kept on off screen (an app playing): its frame is taken, nothing is
+                // drawn or sent to the car for it.
+                runCatching { texture.updateTexImage() }
+            }
         }, handler)
         sources[id] = source
         source.surface
