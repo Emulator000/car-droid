@@ -5,7 +5,7 @@
  * .github/workflows/site.yml; nothing here is secret, and nothing personal lives in the code.
  *
  *   CARDROID_GA_ID        Google Analytics 4 measurement ID (G-…): a consent banner, and Analytics
- *                         only after a visitor's yes. Needs the two below.
+ *                         only after a visitor's yes. Stays off without the two below.
  *   CARDROID_PUBLISHER    who publishes the site and decides about the data (a name or a company),
  *                         named on the privacy and legal pages, as the law asks of a site that
  *                         collects personal data.
@@ -22,11 +22,16 @@ function config() {
   const adsense = env('CARDROID_ADSENSE_ID').replace(/^ca-/, '');
   if (gaId && !/^G-[A-Z0-9]{4,16}$/.test(gaId)) throw new Error(`CARDROID_GA_ID "${gaId}" is not a Google Analytics 4 measurement ID (G-…)`);
   if (contact && !/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(contact)) throw new Error(`CARDROID_CONTACT "${contact}" is not an email address`);
+  // Analytics collects personal data: the privacy page must name the publisher and a contact.
+  // Without them it stays off, with a warning, and the site still deploys.
+  let analytics = gaId;
   if (gaId && (!publisher || !contact)) {
-    throw new Error('Analytics collects personal data: the privacy page must name the publisher and a contact. Set CARDROID_PUBLISHER and CARDROID_CONTACT too.');
+    const msg = 'CARDROID_GA_ID is set but CARDROID_PUBLISHER or CARDROID_CONTACT is not: Analytics stays off until both are set.';
+    console.warn(process.env.GITHUB_ACTIONS ? `::warning::${msg}` : `warning: ${msg}`);
+    analytics = '';
   }
   if (adsense && !/^pub-\d{10,20}$/.test(adsense)) throw new Error(`CARDROID_ADSENSE_ID "${adsense}" is not an AdSense publisher ID (pub-…)`);
-  return { gaId: gaId || null, publisher: publisher || null, contact: contact || null, adsense: adsense || null };
+  return { gaId: analytics || null, publisher: publisher || null, contact: contact || null, adsense: adsense || null };
 }
 
 export const SITE_CONFIG = config();
