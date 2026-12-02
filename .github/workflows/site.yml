@@ -38,7 +38,11 @@ jobs:
       # The release lookup's rate limit: the workflow's own token, read-only.
       GITHUB_TOKEN: ${{ github.token }}
     steps:
+      # Always the site of the default branch: a release event would otherwise check out the
+      # release's tag and put that older site live (the release only changes the download list).
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
