@@ -1167,6 +1167,8 @@ class CarShell(
         if (playingHidden.isNotEmpty()) {
             AppLog.i(TAG) { "displays $playingHidden stay on off screen: their apps play" }
             handler.postDelayed(checkPlaying, PLAYING_CHECK_MS)
+        } else if (encoding && hidden.isNotEmpty()) {
+            AppLog.i(TAG) { "displays ${hidden.map { it.displayId }} rest off screen: nothing plays (${playing.ifEmpty { "no app" }})" }
         }
     }
 

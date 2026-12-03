@@ -98,23 +98,55 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
     }
 
     /**
-     * The packages whose media session is playing (or buffering, seeking) now. The shell holds
-     * MEDIA_CONTENT_CONTROL, which shows every app's sessions.
+     * The packages playing now: a media session playing (or buffering, seeking), or a media player
+     * sounding. Either alone was not enough: the session call is hidden and changes between
+     * versions, and some players have no session. The shell holds MEDIA_CONTENT_CONTROL, which
+     * shows every app's sessions, and MODIFY_AUDIO_ROUTING, which shows every player's app.
      */
-    override fun playingPackages(): Array<String> = runCatching {
-        // From the session service itself: MediaSessionManager cannot be made in this process
-        // (app_process never sets up the media framework's service registry).
+    override fun playingPackages(): Array<String> {
+        val playing = mutableSetOf<String>()
+        runCatching { playing += sessionsPlaying() }.onFailure { Log.w(TAG, "media sessions", it) }
+        runCatching { playing += playersSounding() }.onFailure { Log.w(TAG, "audio players", it) }
+        return playing.toTypedArray()
+    }
+
+    /**
+     * From the session service itself: MediaSessionManager cannot be made in this process
+     * (app_process never sets up the media framework's service registry). Its getSessions gained a
+     * parameter (Android 17 adds the caller's package), so the arguments follow its parameters:
+     * no component, the phone's own user, the shell's package.
+     */
+    private fun sessionsPlaying(): List<String> {
         val service = service("media_session", "android.media.session.ISessionManager")
-        val tokens = service.javaClass
-            .getMethod("getSessions", android.content.ComponentName::class.java, Int::class.javaPrimitiveType)
-            .invoke(service, null, 0) as List<*>
-        tokens.filterIsInstance<android.media.session.MediaSession.Token>()
+        val get = service.javaClass.methods.first { it.name == "getSessions" }
+        val args: List<Any?> = get.parameterTypes.map { type ->
+            when (type) {
+                Int::class.javaPrimitiveType -> 0
+                String::class.java -> SHELL_PACKAGE
+                else -> null
+            }
+        }
+        val result = get.invoke(service, *args.toTypedArray())
+        val tokens = result as? List<*> ?: result?.javaClass?.getMethod("getList")?.invoke(result) as? List<*> ?: emptyList<Any>()
+        return tokens.filterIsInstance<android.media.session.MediaSession.Token>()
             .map { android.media.session.MediaController(shell, it) }
             .filter { it.playbackState?.state in PLAYING_STATES }
             .map { it.packageName }
-            .distinct()
-            .toTypedArray()
-    }.onFailure { Log.w(TAG, "media sessions", it) }.getOrDefault(emptyArray())
+    }
+
+    /** The apps whose media players sound now, from the audio service's list of players. */
+    private fun playersSounding(): List<String> {
+        val players = service("audio", "android.media.IAudioService").let {
+            it.javaClass.getMethod("getActivePlaybackConfigurations").invoke(it) as List<*>
+        }
+        val config = android.media.AudioPlaybackConfiguration::class.java
+        val started = config.getField("PLAYER_STATE_STARTED").getInt(null)
+        val state = config.getMethod("getPlayerState")
+        val uid = config.getMethod("getClientUid")
+        return players.filterIsInstance<android.media.AudioPlaybackConfiguration>()
+            .filter { state.invoke(it) == started && it.audioAttributes.usage == android.media.AudioAttributes.USAGE_MEDIA }
+            .flatMap { shell.packageManager.getPackagesForUid(uid.invoke(it) as Int)?.toList().orEmpty() }
+    }
 
     override fun attachSurface(displayId: Int, surface: Surface) {
         captures[displayId]?.let {
