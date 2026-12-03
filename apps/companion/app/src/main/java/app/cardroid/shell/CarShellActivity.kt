@@ -114,8 +114,11 @@ import java.util.Locale
 /** One app the launcher can start. */
 class CarApp(val label: String, val pkg: String, val activity: String, val icon: ImageBitmap)
 
-/** A recent app or service in the launcher's Continue row. */
-class RecentItem(val key: String, val label: String, val icon: ImageBitmap?, val open: () -> Unit)
+/**
+ * A recent app or service in the launcher's Continue row. A service says it is the website, as in
+ * the Watch panel: its app of the same name (YouTube's, for one) can be there too.
+ */
+class RecentItem(val key: String, val label: String, val icon: ImageBitmap?, val note: String = "Continue", val open: () -> Unit)
 
 /** A streaming service as the launcher shows it. */
 class CarSite(val site: StreamingSite, val icon: ImageBitmap?, val installed: Boolean)
@@ -641,7 +644,7 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
     val recent = remember(apps, sites, recentVersion) {
         Recent.get(context).mapNotNull { pkg ->
             apps.firstOrNull { it.pkg == pkg }?.let { app -> RecentItem(pkg, app.label, app.icon) { a?.open(app.pkg, app.activity) } }
-                ?: sites.firstOrNull { CarShell.sitePkg(it.site.name) == pkg }?.let { s -> RecentItem(pkg, s.site.name, s.icon) { a?.openSite(s.site) } }
+                ?: sites.firstOrNull { CarShell.sitePkg(it.site.name) == pkg }?.let { s -> RecentItem(pkg, s.site.name, s.icon, "Website") { a?.openSite(s.site) } }
         }.take(8)
     }
     val desktop = remember { hasDesktop(context) }
@@ -779,7 +782,7 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
                     Row(Modifier.graphicsLayer { alpha = appear }.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         for (app in navs) NavigationCard(app) { a?.openCarScreen(app.pkg) }
                         for (r in recent) {
-                            ContinueCard(r.label, r.icon, r.open) {
+                            ContinueCard(r.label, r.note, r.icon, r.open) {
                                 a?.close(r.key)
                                 recentVersion++
                             }
@@ -1161,7 +1164,7 @@ private fun WatchCard(e: WatchEntry, modifier: Modifier) {
 
 /** A recent app or service as a paper card, a cobalt disc cropped in its corner. */
 @Composable
-private fun ContinueCard(label: String, icon: ImageBitmap?, onClick: () -> Unit, onClose: () -> Unit) {
+private fun ContinueCard(label: String, note: String, icon: ImageBitmap?, onClick: () -> Unit, onClose: () -> Unit) {
     val brand = LocalBrand.current
     Box(Modifier.size(width = 300.dp, height = 124.dp).clip(RoundedCornerShape(24.dp)).background(brand.paper).clickable(onClick = onClick)) {
         Canvas(Modifier.matchParentSize()) {
@@ -1172,7 +1175,7 @@ private fun ContinueCard(label: String, icon: ImageBitmap?, onClick: () -> Unit,
             if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)))
             Column(Modifier.weight(1f).padding(end = 36.dp)) {
                 Text(label, style = MaterialTheme.typography.titleLarge, color = brand.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("Continue", style = MaterialTheme.typography.bodyMedium, color = brand.ink.copy(alpha = 0.6f))
+                Text(note, style = MaterialTheme.typography.bodyMedium, color = brand.ink.copy(alpha = 0.6f))
             }
         }
         // Out of Continue (and closed on the car if it runs there).
