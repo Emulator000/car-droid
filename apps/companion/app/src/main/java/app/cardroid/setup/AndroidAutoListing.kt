@@ -16,6 +16,7 @@ import app.cardroid.car.CarDroidCarAppService
 import app.cardroid.core.auto.InstallerLaunch
 import app.cardroid.core.auto.PLAY_STORE
 import app.cardroid.core.auto.attemptJudged
+import app.cardroid.core.auto.byStartedInstaller
 import app.cardroid.core.auto.listedByAndroidAuto
 import app.cardroid.core.auto.nextLaunch
 import app.cardroid.core.auto.relistAfterUpdate
@@ -49,7 +50,8 @@ object AndroidAutoListing {
     private const val TAG = "cardroid-listing"
     private const val PREFS = "android-auto-listing"
     private const val WORKED = "worked"
-    private const val LOST = "lost"
+    // A new name: launches marked lost before the update's source was checked may have been wrongly so.
+    private const val LOST = "lost-2"
     private const val PENDING = "pending"
     private const val PENDING_SINCE = "pending-since"
     private const val PENDING_AT = "pending-at"
@@ -79,6 +81,13 @@ object AndroidAutoListing {
             // Another install, long after: it says nothing about the launch that was tried.
             edit.apply()
             AppLog.i(TAG) { "install by $tried: not judged (the update came long after)" }
+            return
+        }
+        val by = runCatching { context.packageManager.getInstallSourceInfo(context.packageName).initiatingPackageName }.getOrNull()
+        if (!byStartedInstaller(by, installer(context)?.packageName)) {
+            // Installed another way meanwhile (adb, a browser): not the installer Car Droid started.
+            edit.apply()
+            AppLog.i(TAG) { "install by $tried: not judged (the update came from $by)" }
             return
         }
         if (listed(context)) {

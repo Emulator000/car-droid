@@ -75,4 +75,15 @@ class PlayMarkTest {
         assertFalse(attemptJudged(launchedAtMs = 1_000_000, updatedAtMs = 1_000_000 + ATTEMPT_WINDOW_MS + 1))
         assertFalse(attemptJudged(launchedAtMs = 1_000_000, updatedAtMs = 900_000))
     }
+
+    @Test
+    fun only_an_update_from_the_installer_car_droid_started_is_judged() {
+        val installer = "com.google.android.packageinstaller"
+        assertEquals(true, byStartedInstaller(installer, installer))
+        // adb, a browser or another store installed it meanwhile: not the launch that was tried.
+        assertEquals(false, byStartedInstaller("com.android.shell", installer))
+        assertEquals(false, byStartedInstaller("com.android.chrome", installer))
+        assertEquals(false, byStartedInstaller(null, installer))
+        assertEquals(false, byStartedInstaller(installer, null))
+    }
 }

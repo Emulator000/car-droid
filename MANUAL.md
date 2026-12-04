@@ -130,6 +130,9 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
 - **Recent apps on the phone**: while Car Droid is on the car, it and the apps it opened there stay
   out of the phone's recent apps, as Android Auto does, so a swipe or *Close all* cannot close
   them by mistake.
+- **One app, two screens**: opening on the phone an app that runs on the car (or on the car one
+  that runs on the phone) moves it there, and it restarts once so its text and layout fit that
+  screen; it comes back where it was, as after Android's own restart.
 - **Streaming services**: sign in once on the phone, in Car Droid's **Streaming accounts**.
   Being signed in to Chrome on the phone means being signed in on the car.
 

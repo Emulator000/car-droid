@@ -51,5 +51,13 @@ const val ATTEMPT_WINDOW_MS = 10 * 60_000L
  * [launchedAtMs] (both wall clock): only one soon after it. Another install later (adb, a
  * GitHub APK) says nothing about which launch keeps Google Play's name on this phone.
  */
+/**
+ * Whether the update came from Android's installer that Car Droid started ([installerPackage]):
+ * one installed another way meanwhile (adb, a browser, an app store) says nothing about the
+ * launch that was tried, and counting it marked launches that work as lost.
+ */
+fun byStartedInstaller(initiating: String?, installerPackage: String?): Boolean =
+    initiating != null && initiating == installerPackage
+
 fun attemptJudged(launchedAtMs: Long, updatedAtMs: Long): Boolean =
     updatedAtMs >= launchedAtMs && updatedAtMs - launchedAtMs <= ATTEMPT_WINDOW_MS

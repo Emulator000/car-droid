@@ -79,6 +79,7 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
         val id = vd.display.displayId
         keepLandscape(id)
         displays[id] = vd
+        densities[id] = densityDpi
         Log.i(TAG, "car display $id: ${width}x$height/$densityDpi, group ${displayGroupOf(id)}")
         return id
     }
@@ -204,12 +205,85 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
         val builderClass = Class.forName("android.companion.virtual.VirtualDeviceParams\$Builder")
         val builder = builderClass.getDeclaredConstructor().newInstance()
         runCatching { builderClass.getMethod("setName", String::class.java).invoke(builder, "Car Droid") }
+        // The car's tasks out of the phone's recent apps, as Android Auto's are. Flagged themselves,
+        // they were still listed by launchers that keep a visible task of any display (Samsung's),
+        // where a swipe closed Car Droid's car screen. A custom recents policy keeps them out first.
+        runCatching {
+            val paramsClass = Class.forName("android.companion.virtual.VirtualDeviceParams")
+            val recents = paramsClass.getField("POLICY_TYPE_RECENTS").getInt(null)
+            val custom = paramsClass.getField("DEVICE_POLICY_CUSTOM").getInt(null)
+            builderClass.getMethod("setDevicePolicy", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType).invoke(builder, recents, custom)
+        }.onFailure { Log.w(TAG, "the car's tasks may show in the phone's recent apps", it) }
         val params = builderClass.getMethod("build").invoke(builder)
         val device = vdmClass.getMethod("createVirtualDevice", Int::class.javaPrimitiveType, Class.forName("android.companion.virtual.VirtualDeviceParams"))
             .invoke(vdm, association, params)!!
         Log.i(TAG, "virtual device created on association $association")
         watchActivities(device)
         return device
+    }
+
+    /** The task on top of each car display (not Car Droid's launcher), to follow it to the phone. */
+    private val carTasks = java.util.concurrent.ConcurrentHashMap<Int, Int>()
+
+    /** The densities of the car displays as they were made, read again once a display is gone. */
+    private val densities = java.util.concurrent.ConcurrentHashMap<Int, Int>()
+
+    private fun densityOf(displayId: Int): Int = densities[displayId] ?: runCatching {
+        val m = android.util.DisplayMetrics()
+        @Suppress("DEPRECATION")
+        displayManager.getDisplay(displayId)!!.getRealMetrics(m)
+        m.densityDpi
+    }.getOrDefault(0)
+
+    /** Android's tasks now, top first, from every display (its getTasks changed parameters over versions). */
+    private fun runningTasks(): List<android.app.ActivityManager.RunningTaskInfo> {
+        val atm = service("activity_task", "android.app.IActivityTaskManager")
+        val get = atm.javaClass.methods.first { it.name == "getTasks" }
+        val args: List<Any?> = get.parameterTypes.mapIndexed { i, type ->
+            when (type) {
+                Int::class.javaPrimitiveType -> if (i == 0) 100 else -1
+                Boolean::class.javaPrimitiveType -> false
+                else -> null
+            }
+        }
+        @Suppress("UNCHECKED_CAST")
+        return get.invoke(atm, *args.toTypedArray()) as List<android.app.ActivityManager.RunningTaskInfo>
+    }
+
+    private fun displayOf(task: android.app.ActivityManager.RunningTaskInfo) =
+        runCatching { task.javaClass.getField("displayId").getInt(task) }.getOrDefault(-1)
+
+    private fun tasksOn(displayId: Int) = runCatching { runningTasks().filter { displayOf(it) == displayId }.map { it.taskId } }.getOrDefault(emptyList())
+
+    private fun displayOfTask(taskId: Int) = runCatching { runningTasks().firstOrNull { it.taskId == taskId }?.let(::displayOf) }.getOrNull()
+
+    /**
+     * Restarts the app on top of [taskId] after it moved between the car and the phone, when [still]
+     * holds then. An app that handles a density change itself (Maps, YouTube) kept sizes measured for
+     * the other screen, its text far too large or too small; restarted, as Android's own "restart for
+     * a better view" does, it comes back from its saved state laid out for the screen it is on.
+     */
+    private fun restartLater(taskId: Int, why: String, still: () -> Boolean = { true }) {
+        kotlin.concurrent.thread(name = "cardroid-restart", isDaemon = true) {
+            Thread.sleep(RESTART_AFTER_MOVE_MS)
+            if (!still()) return@thread
+            runCatching {
+                // Only a visible app restarts: behind the phone's lock screen it waits to be seen.
+                var task = runningTasks().firstOrNull { it.taskId == taskId } ?: return@thread
+                repeat(RESTART_WAIT_TRIES) {
+                    if (runCatching { task.javaClass.getField("isVisible").getBoolean(task) }.getOrDefault(true)) return@repeat
+                    Thread.sleep(RESTART_WAIT_MS)
+                    task = runningTasks().firstOrNull { it.taskId == taskId } ?: return@thread
+                }
+                val token = task.javaClass.getField("token").get(task)
+                val atm = service("activity_task", "android.app.IActivityTaskManager")
+                val windows = atm.javaClass.getMethod("getWindowOrganizerController").invoke(atm)
+                val tasks = windows.javaClass.getMethod("getTaskOrganizerController").invoke(windows)
+                tasks.javaClass.getMethod("restartTaskTopActivityProcessIfVisible", Class.forName("android.window.WindowContainerToken"))
+                    .invoke(tasks, token)
+                Log.i(TAG, "task $taskId $why: restarted for its new screen's density")
+            }.onFailure { Log.w(TAG, "restart task $taskId", it) }
+        }
     }
 
     /** Hears about the apps on the displays: the app's car shell. */
@@ -239,8 +313,16 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
                         "onTopActivityChanged" -> {
                             val top = args.getOrNull(1) as? android.content.ComponentName ?: return@runCatching
                             listener?.onTopActivity(id, top.flattenToString())
+                            // Not Car Droid's own launcher: it never goes to the phone.
+                            if (top.packageName != APP_PACKAGE) tasksOn(id).firstOrNull()?.let { carTasks[id] = it }
                         }
-                        "onDisplayEmpty" -> listener?.onDisplayEmpty(id)
+                        "onDisplayEmpty" -> {
+                            listener?.onDisplayEmpty(id)
+                            carTasks.remove(id)?.let { task ->
+                                // Opened on the phone, the task left the car for the phone's display.
+                                restartLater(task, "went to the phone") { displayOfTask(task) == android.view.Display.DEFAULT_DISPLAY && densityOf(id) != densityOf(android.view.Display.DEFAULT_DISPLAY) }
+                            }
+                        }
                     }
                 }
             }
@@ -389,13 +471,15 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
     override fun startOnDisplay(component: String, displayId: Int): Boolean {
         // An app already open on another screen (the phone's, most often) keeps its task there and
         // would come back to it instead of the car's display: move that task over first.
-        moveTaskHere(component, displayId)
+        val moved = moveTaskHere(component, displayId)
         // A new task, out of the phone's recent apps (as Android Auto's are): it is on the car, and
         // picked there it would leave the car for the phone, or a swipe would close it.
-        return am(
+        val ok = am(
             "start", "--display", displayId.toString(), "-f", "0x18800000",
             "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", component,
         )
+        if (moved != null) restartLater(moved, "came from the phone")
+        return ok
     }
 
     /**
@@ -403,21 +487,22 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
      * another display. The task is found by the activity's affinity, so Car Droid's car
      * launcher never takes the app's phone screen (same package, its own affinity) to the car.
      */
-    private fun moveTaskHere(component: String, displayId: Int) {
+    private fun moveTaskHere(component: String, displayId: Int): Int? {
         val pkg = component.substringBefore('/')
         val affinity = runCatching {
             ComponentName.unflattenFromString(component)?.let { packages.getActivityInfo(it, 0).taskAffinity }
         }.getOrNull()
         val owner = app.cardroid.core.shell.taskOwner(pkg, affinity)
-        runCatching {
+        return runCatching {
             val p = ProcessBuilder("dumpsys", "activity", "activities").redirectErrorStream(true).start()
             val out = p.inputStream.bufferedReader().readText()
             p.waitFor()
-            val place = app.cardroid.core.shell.taskOf(out, owner) ?: return
-            if (place.displayId == displayId) return
+            val place = app.cardroid.core.shell.taskOf(out, owner) ?: return@runCatching null
+            if (place.displayId == displayId) return@runCatching null
             Log.i(TAG, "moving $owner's task ${place.taskId} from display ${place.displayId} to $displayId")
             am("display", "move-stack", place.taskId.toString(), displayId.toString())
-        }.onFailure { Log.w(TAG, "move task of $pkg", it) }
+            place.taskId.takeIf { densityOf(place.displayId) != densityOf(displayId) }
+        }.onFailure { Log.w(TAG, "move task of $pkg", it) }.getOrNull()
     }
 
     override fun startViewOnDisplay(component: String, uri: String, displayId: Int): Boolean = am(
@@ -832,6 +917,16 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
             android.media.session.PlaybackState.STATE_REWINDING,
         )
         const val SHELL_PACKAGE = "com.android.shell"
+
+        /** Car Droid's own package: its launcher on the car is never restarted. */
+        const val APP_PACKAGE = "app.cardroid"
+
+        /** How long after a move the app is restarted: once it shows on its new screen. */
+        const val RESTART_AFTER_MOVE_MS = 700L
+
+        /** A moved app not seen yet (the phone locked) is looked at again this often, this many times (2 minutes). */
+        const val RESTART_WAIT_MS = 2_000L
+        const val RESTART_WAIT_TRIES = 60
         /** The shell's companion association's device: a locally administered MAC of our own. */
         const val SHELL_ASSOCIATION_MAC = "02:00:00:aa:77:01"
         const val CAPTURE_IDS = 1_000_000
