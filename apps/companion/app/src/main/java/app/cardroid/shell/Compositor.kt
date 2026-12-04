@@ -46,7 +46,7 @@ class Compositor(
     output: Surface?,
     private var outW: Int,
     private var outH: Int,
-    private val content: Box,
+    private var content: Box,
     private val maxFps: Int,
 ) {
     /** The key's encoder: an output exactly the layout's size. */
@@ -119,12 +119,13 @@ class Compositor(
         Unit
     }
 
-    /** Draws into [surface] ([w]x[h]) from now on, or nowhere (null). */
-    fun setOutput(surface: Surface?, w: Int, h: Int) = onThread {
+    /** Draws into [surface] ([w]x[h]) from now on, or nowhere (null); the layout at [content] when given. */
+    fun setOutput(surface: Surface?, w: Int, h: Int, content: Box? = null) = onThread {
         EGL14.eglMakeCurrent(eglDisplay, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
         EGL14.eglDestroySurface(eglDisplay, eglSurface)
         outW = w
         outH = h
+        if (content != null) this.content = content
         makeSurface(surface)
         schedule()
     }

@@ -348,6 +348,18 @@ private class AutoShellScreen(car: CarContext) : Screen(car), SurfaceCallback, D
             }
             return
         }
+        // Another area in the same session (Android Auto's own split, and back): the same shell,
+        // resized, so its apps stay on screen and keep playing.
+        if (step == SurfaceStep.Rebuild && shell != null) {
+            AppLog.i(TAG) { "car shell resized for ${contentOf(s)}" }
+            gestures = SurfaceGestures(contentOf(s))
+            val content = contentOf(s).let { Box(it.left, it.top, it.right, it.bottom) }
+            onShell {
+                it.resize(displayOf(s), out, s.width to s.height, content)
+                if (it.outputRefused) main.post { healSurface() }
+            }
+            return
+        }
         AppLog.i(TAG) { "car shell for ${contentOf(s)} ($step)" }
         // Raised at once, so the key path builds no display while this shell comes up.
         AutoShellLive.set(true)

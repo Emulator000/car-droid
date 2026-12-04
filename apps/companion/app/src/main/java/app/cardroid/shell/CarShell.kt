@@ -35,6 +35,7 @@ import app.cardroid.core.shell.Side
 import app.cardroid.core.shell.Target
 import app.cardroid.core.shell.TouchRouter
 import app.cardroid.core.shell.layers
+import app.cardroid.core.shell.splitShareAt
 import app.cardroid.core.shell.ANDROID_AUTO_BOTTOM_RAIL_DP
 import app.cardroid.core.shell.androidAutoRailIn
 import app.cardroid.core.shell.bottomRailFor
@@ -117,11 +118,11 @@ class CarShell(
 
     /** How thick Android Auto's rail is (its height lying at the bottom, its width standing). */
     private var androidAutoRailPx = geometry.dp(ANDROID_AUTO_BOTTOM_RAIL_DP)
-    private val dpi = spec.densityDpi
+    private var dpi = spec.densityDpi
     private val compositor = Compositor(output, outputSize.first, outputSize.second, content, fps)
     /** The car moves and the user has not accepted passenger use: only the shell is drawn. */
     private var paused = false
-    private val policy = ShellPolicy(geometry)
+    private val policy = ShellPolicy(geometry).apply { savedShare = SplitSetting.load(context) }
     private val router = TouchRouter()
     private val slots = HashMap<Int, Slot>()
     private val shellSurface = compositor.newSource(SHELL, spec.width, spec.height)
@@ -491,6 +492,24 @@ class CarShell(
     /** The picture goes to [surface] ([w]x[h]) from now on, or nowhere (null): the apps stay. */
     fun setOutput(surface: Surface?, w: Int, h: Int) = compositor.setOutput(surface, w, h)
 
+    /**
+     * Another area for the same car screen (inside Android Auto, its own split beside the media
+     * card, and back): the shell keeps its apps and their displays, resized, so a video plays on.
+     * Built anew, it came back on the launcher and its apps' displays went with the old one. A
+     * split too narrow for two apps shows the app in front alone until the area widens.
+     */
+    fun resize(spec: DisplaySpec, output: Surface, outputSize: Pair<Int, Int>, content: Box) {
+        AppLog.i(TAG) { "car screen resized to ${spec.width}x${spec.height} at ${spec.densityDpi} dpi" }
+        geometry = geometry.copy(width = spec.width, height = spec.height, densityDpi = spec.densityDpi)
+        dpi = spec.densityDpi
+        policy.resize(geometry)
+        compositor.resizeSource(SHELL, spec.width, spec.height)
+        runCatching { helper.resizeDisplay(shellDisplay, spec.width, spec.height, spec.densityDpi) }
+            .onFailure { AppLog.w(TAG, "the launcher's display kept its size", it) }
+        compositor.setOutput(output, outputSize.first, outputSize.second, content)
+        layout()
+    }
+
     /** The output surface refused this shell's picture (Compositor.outputRefused). */
     val outputRefused: Boolean get() = compositor.outputRefused
 
@@ -519,6 +538,7 @@ class CarShell(
         val routed = router.route(t, current) ?: return
         when (val target = routed.target) {
             Target.Handle -> drag(routed.touch)
+            Target.Divider -> dragDivider(routed.touch)
             Target.Shell -> inject(shellDisplay, routed.touch)
             is Target.App -> slots[target.slot]?.let { s ->
                 if (routed.touch.kind == TouchKind.Down) touchedSlot = target.slot
@@ -1211,7 +1231,7 @@ class CarShell(
                 val place = if (s != null && s.source >= 0) mapPlace(s, l.box) else null
                 out += Draw.Picture(t.slot, place?.drawBox ?: l.box, radius, place?.fit?.crop()?.toList())
             }
-            Target.Handle -> Unit
+            Target.Handle, Target.Divider -> Unit
         }
         if (split != null) splitGrip(ls)?.let { out += it }
         return out
@@ -1237,7 +1257,7 @@ class CarShell(
             ShellUi(
                 launcher = area == Area.Launcher,
                 apps = running.map { RailApp(it.slot, it.pkg, it.visible) },
-                canSplit = area is Area.Split || (area is Area.Single && running.size > 1) || area is Area.Floating,
+                canSplit = policy.splitFits() && (area is Area.Split || (area is Area.Single && running.size > 1) || area is Area.Floating),
                 split = area is Area.Split,
                 canFloat = area is Area.Floating || (nav && (area is Area.Split || area is Area.Single) && running.any { !it.navigation && it.visible }),
                 floating = area is Area.Floating,
@@ -1256,6 +1276,29 @@ class CarShell(
         val m = toMotion(t)
         if (m.action == 0) downTimeMs = SystemClock.uptimeMillis()
         runCatching { helper.injectMotion(displayId, m.action, m.pointerIds, m.xs, m.ys, downTimeMs) }
+    }
+
+    /**
+     * The split's divider dragged: the two apps share the width as the finger says, drawn at their
+     * new sizes as it moves (their pictures stretched meanwhile) and laid out for good when it lifts,
+     * so the apps resize once rather than at every step.
+     */
+    private fun dragDivider(t: SideMsg.Touch) {
+        val p = t.pointers.firstOrNull() ?: return
+        when (t.kind) {
+            TouchKind.Move -> {
+                policy.resizeSplit(splitShareAt(geometry, p.x))
+                current = layers(geometry, policy.area)
+                compositor.show(draws(current))
+            }
+            TouchKind.Up -> {
+                policy.resizeSplit(splitShareAt(geometry, p.x))
+                SplitSetting.save(context, policy.savedShare)
+                AppLog.i(TAG) { "split resized: ${(policy.area as? Area.Split)?.share}" }
+                layout()
+            }
+            else -> Unit
+        }
     }
 
     /** The floating window's handle: drag it, or tap it to dock the window back. */

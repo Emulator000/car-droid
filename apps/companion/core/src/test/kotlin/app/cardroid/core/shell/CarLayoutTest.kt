@@ -55,6 +55,33 @@ class CarLayoutTest {
     }
 
     @Test
+    fun the_split_divider_covers_the_gap_and_gives_the_share_a_finger_asks() {
+        // The gap is 562..570; the divider reaches 14 dp over each app beside it.
+        val l = layers(left, Area.Split(driver = 1, other = 2, share = 0.4f))
+        assertEquals(Box(548, 0, 584, 720), boxOf(l, Target.Divider))
+        // A finger in the gap keeps the share; dragged to the right, the driver's side grows.
+        assertEquals(0.4f, splitShareAt(left, 566), 0.002f)
+        assertEquals(0.5f, splitShareAt(left, 684), 0.002f)
+        // Each app keeps 160 dp at least, however far the finger goes.
+        assertEquals(160f / 1184, splitShareAt(left, 0), 0.001f)
+        assertEquals(1 - 160f / 1184, splitShareAt(left, 5_000), 0.001f)
+        // With the rail on the right the driver's side is the right one: dragged left, it grows.
+        assertEquals(0.5f, splitShareAt(right, 596), 0.002f)
+        assertEquals(1 - 160f / 1184, splitShareAt(right, 0), 0.001f)
+    }
+
+    @Test
+    fun a_drag_on_the_divider_reaches_it_in_the_cars_coordinates() {
+        val l = layers(left, Area.Split(driver = 1, other = 2, share = 0.4f))
+        val router = TouchRouter()
+        fun at(kind: TouchKind, x: Int) = SideMsg.Touch(0, kind, 0, listOf(Pointer(0, x, 300)))
+        assertEquals(Routed(Target.Divider, at(TouchKind.Down, 560)), router.route(at(TouchKind.Down, 560), l))
+        // The whole drag stays with the divider, wherever the finger goes.
+        assertEquals(Routed(Target.Divider, at(TouchKind.Move, 900)), router.route(at(TouchKind.Move, 900), l))
+        assertEquals(Routed(Target.Divider, at(TouchKind.Up, 900)), router.route(at(TouchKind.Up, 900), l))
+    }
+
+    @Test
     fun floating_is_a_third_of_the_area_and_stays_inside() {
         val start = floatingStart(left)
         assertEquals(96 to 352, start)

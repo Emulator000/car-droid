@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.cardroid.core.shell
 
+import kotlin.math.roundToInt
+
 /** An app running on the car, for the sidebar. */
 data class Running(val slot: Int, val pkg: String, val navigation: Boolean, val visible: Boolean)
 
@@ -8,7 +10,9 @@ data class Running(val slot: Int, val pkg: String, val navigation: Boolean, val 
  * What the car's app area shows, decided as Android Auto would: a navigation app stays on the
  * driver's side beside whatever app is opened, any other app replaces the one in front (it
  * stays in the sidebar), Home shows the launcher, and the user can split, join and float. A split
- * the user turned off stays off, for navigation too, until they split again.
+ * the user turned off stays off, for navigation too, until they split again. In an app area too
+ * narrow for two apps (inside Android Auto, beside its media card) a split shows the app in front
+ * alone, and comes back once the area is wide enough.
  */
 class ShellPolicy(private var geometry: Geometry) {
     private class App(val slot: Int, val pkg: String, val navigation: Boolean)
@@ -19,8 +23,25 @@ class ShellPolicy(private var geometry: Geometry) {
     /** False once the user joined a split: apps then open alone until they split again. */
     private var paired = true
 
-    var area: Area = Area.Launcher
-        private set
+    /**
+     * The split size the user dragged to, as the driver's share with navigation (if any) on the
+     * driver's side; null until then, when a split starts at Android Auto's sizes. New splits take
+     * it, mirrored when navigation sits on the other side. The caller keeps it between sessions.
+     */
+    var savedShare: Float? = null
+
+    /** The area the user's choices make, a split included even where it does not fit. */
+    private var wanted: Area = Area.Launcher
+
+    /** What the app area shows: [wanted], with a split that does not fit as its app in front. */
+    val area: Area
+        get() = when (val a = wanted) {
+            is Area.Split -> if (splitFits()) a else Area.Single(frontOf(a.driver, a.other))
+            else -> a
+        }
+
+    /** The app area holds two apps side by side. */
+    fun splitFits(): Boolean = geometry.appArea.width >= geometry.dp(MIN_SPLIT_DP)
 
     /** What a full-screen app covers, shown again when it leaves full screen. */
     private var underFullscreen: Area? = null
@@ -45,23 +66,23 @@ class ShellPolicy(private var geometry: Geometry) {
         val app = apps.firstOrNull { it.pkg == pkg } ?: App(nextSlot++, pkg, navigation)
         apps.remove(app)
         apps.add(0, app)
-        val shown = area as? Area.Split
+        val shown = wanted as? Area.Split
         if (shown != null) {
             // The split holds the last two apps opened: a new one takes the place of the one
             // opened longer ago, the other stays where it is; one already on show changes nothing.
             if (app.slot != shown.driver && app.slot != shown.other) {
                 val driverOlder = apps.indexOfFirst { it.slot == shown.driver } > apps.indexOfFirst { it.slot == shown.other }
-                area = if (driverOlder) split(app, app(shown.other)) else split(app(shown.driver), app)
+                wanted = if (driverOlder) split(app, app(shown.other)) else split(app(shown.driver), app)
             }
             return app.slot
         }
         if (navigation) {
             // Beside the app in front, unless the user turned the split off.
             val partner = shownApps().firstOrNull { !it.navigation }
-            area = if (partner != null && paired) split(app, partner) else Area.Single(app.slot)
+            wanted = if (partner != null && paired) split(app, partner) else Area.Single(app.slot)
         } else {
             val nav = apps.firstOrNull { it.navigation }
-            area = if (nav != null && paired) split(nav, app) else Area.Single(app.slot)
+            wanted = if (nav != null && paired) split(nav, app) else Area.Single(app.slot)
         }
         return app.slot
     }
@@ -69,12 +90,13 @@ class ShellPolicy(private var geometry: Geometry) {
     /**
      * A rail tap on an app already in the split: the two sides swap, the split stays (the tapped
      * app goes to the driver's side when it was on the other, and back). False when [slot] is not
-     * in a split: the caller opens it as usual.
+     * in a split on show (one too narrow shows a single app): the caller opens it as usual.
      */
     fun swap(slot: Int): Boolean {
         val a = area as? Area.Split ?: return false
         if (slot != a.driver && slot != a.other) return false
-        area = split(app(a.other), app(a.driver))
+        // Mirrored: each app keeps its width on its new side.
+        wanted = Area.Split(a.other, a.driver, mirror(a.share))
         return true
     }
 
@@ -86,16 +108,16 @@ class ShellPolicy(private var geometry: Geometry) {
 
     fun home() {
         underFullscreen = null
-        area = Area.Launcher
+        wanted = Area.Launcher
     }
 
     /** The app on [slot] goes full screen (a video), or back to where it was. */
     fun fullscreen(slot: Int, on: Boolean) {
-        val a = area
+        val a = wanted
         if (on) {
             if (a is Area.Fullscreen || slot !in shownSlots()) return
             underFullscreen = a
-            area = Area.Fullscreen(slot)
+            wanted = Area.Fullscreen(slot)
         } else if (a is Area.Fullscreen && a.app == slot) {
             leaveFullscreen()
         }
@@ -122,8 +144,8 @@ class ShellPolicy(private var geometry: Geometry) {
     }
 
     private fun leaveFullscreen() {
-        val a = area as? Area.Fullscreen ?: return
-        area = underFullscreen ?: Area.Single(a.app)
+        val a = wanted as? Area.Fullscreen ?: return
+        wanted = underFullscreen ?: Area.Single(a.app)
         underFullscreen = null
     }
 
@@ -133,13 +155,13 @@ class ShellPolicy(private var geometry: Geometry) {
         apps.clear()
         paired = false
         underFullscreen = null
-        area = Area.Launcher
+        wanted = Area.Launcher
     }
 
     fun closed(slot: Int) {
         apps.removeAll { it.slot == slot }
         leaveFullscreen()
-        area = when (val a = area) {
+        wanted = when (val a = wanted) {
             is Area.Single -> if (a.app == slot) Area.Launcher else a
             is Area.Split -> when (slot) {
                 a.driver -> Area.Single(a.other)
@@ -155,9 +177,13 @@ class ShellPolicy(private var geometry: Geometry) {
         }
     }
 
-    /** Splits the app in front with another one (navigation first, else the previous app), or joins a split. */
+    /**
+     * Splits the app in front with another one (navigation first, else the previous app), or joins a
+     * split. Nothing where two apps do not fit side by side.
+     */
     fun toggleSplit() {
-        when (val a = area) {
+        if (!splitFits()) return
+        when (val a = wanted) {
             is Area.Split -> {
                 paired = false
                 // The app on the left stays (the first on the rail), whichever was opened last; it
@@ -165,9 +191,9 @@ class ShellPolicy(private var geometry: Geometry) {
                 val stays = app(if (geometry.side == Side.LEFT) a.driver else a.other)
                 apps.remove(stays)
                 apps.add(0, stays)
-                area = Area.Single(stays.slot)
+                wanted = Area.Single(stays.slot)
             }
-            is Area.Floating -> area = split(app(a.floating), app(a.base))
+            is Area.Floating -> wanted = split(app(a.floating), app(a.base))
             is Area.Single -> {
                 val front = app(a.app)
                 val partner = (if (front.navigation) null else apps.firstOrNull { it.navigation })
@@ -175,7 +201,7 @@ class ShellPolicy(private var geometry: Geometry) {
                     ?: return
                 paired = true
                 // Navigation keeps the driver's side, as when it opens beside an app.
-                area = if (front.navigation) split(front, partner) else split(partner, front)
+                wanted = if (front.navigation) split(front, partner) else split(partner, front)
             }
             Area.Launcher, is Area.Fullscreen -> Unit
         }
@@ -188,12 +214,12 @@ class ShellPolicy(private var geometry: Geometry) {
      */
     fun expand(slot: Int) {
         if (!smallWindow(area, slot)) return
-        area = Area.Single(slot)
+        wanted = Area.Single(slot)
     }
 
     /** Floats the navigation app over the other one, or docks it back beside it. */
     fun toggleFloat() {
-        area = when (val a = area) {
+        wanted = when (val a = wanted) {
             is Area.Floating -> split(app(a.floating), app(a.base))
             is Area.Split -> {
                 val d = app(a.driver)
@@ -213,36 +239,55 @@ class ShellPolicy(private var geometry: Geometry) {
         }
     }
 
-    /** Drags the floating window, kept inside the app area. */
-    fun moveFloating(dx: Int, dy: Int) {
-        val a = area as? Area.Floating ?: return
-        val (x, y) = clampFloating(geometry, a.x + dx, a.y + dy)
-        area = a.copy(x = x, y = y)
+    /** The split's driver side takes [share] of the width (its divider dragged), remembered for new splits. */
+    fun resizeSplit(share: Float) {
+        val a = wanted as? Area.Split ?: return
+        wanted = a.copy(share = share)
+        savedShare = if (navigationOnlyOther(app(a.driver), app(a.other))) mirror(share) else share
     }
 
-    /** A new car screen size: a floating window stays inside it. */
+    /** Drags the floating window, kept inside the app area. */
+    fun moveFloating(dx: Int, dy: Int) {
+        val a = wanted as? Area.Floating ?: return
+        val (x, y) = clampFloating(geometry, a.x + dx, a.y + dy)
+        wanted = a.copy(x = x, y = y)
+    }
+
+    /**
+     * A new car screen size: a floating window stays inside it, a split shows its app in front
+     * alone while the area is too narrow for two ([area]).
+     */
     fun resize(g: Geometry) {
         geometry = g
-        val a = area as? Area.Floating ?: return
+        val a = wanted as? Area.Floating ?: return
         val (x, y) = clampFloating(g, a.x, a.y)
-        area = a.copy(x = x, y = y)
+        wanted = a.copy(x = x, y = y)
     }
 
     private fun app(slot: Int) = apps.first { it.slot == slot }
 
     private fun frontOf(a: Int, b: Int) = apps.first { it.slot == a || it.slot == b }.slot
 
-    /** [driver] on the driver's side: 40% for navigation, half otherwise. */
-    private fun split(driver: App, other: App) = Area.Split(
-        driver.slot,
-        other.slot,
-        // Navigation keeps its larger side on either side of the split.
-        when {
+    /**
+     * [driver] on the driver's side: the size the user dragged to, else navigation's larger side,
+     * else half. Navigation keeps its size on either side of the split.
+     */
+    private fun split(driver: App, other: App): Area.Split {
+        val saved = savedShare
+        val share = when {
+            saved != null -> if (navigationOnlyOther(driver, other)) mirror(saved) else saved
             driver.navigation -> NAVIGATION_SHARE
             other.navigation -> BESIDE_NAVIGATION_SHARE
             else -> 0.5f
-        },
-    )
+        }
+        return Area.Split(driver.slot, other.slot, share)
+    }
+
+    /** The other side's share, rounded so a mirrored default is the other default exactly. */
+    private fun mirror(share: Float) = (1f - share).let { (it * 10_000).roundToInt() / 10_000f }
+
+    /** Navigation on the other side only: its size, saved for the driver's side, is mirrored. */
+    private fun navigationOnlyOther(driver: App, other: App) = other.navigation && !driver.navigation
 
     private fun floating(base: App, floating: App): Area {
         val (x, y) = floatingStart(geometry)
@@ -269,5 +314,11 @@ class ShellPolicy(private var geometry: Geometry) {
 
         /** The driver's side when navigation sits on the other one (it keeps its larger side). */
         const val BESIDE_NAVIGATION_SHARE = 0.34f
+
+        /**
+         * The narrowest app area for a split: the narrower side then still gets about 160 dp. Android
+         * Auto's own split leaves Car Droid less than this beside its media card on most screens.
+         */
+        const val MIN_SPLIT_DP = 480
     }
 }

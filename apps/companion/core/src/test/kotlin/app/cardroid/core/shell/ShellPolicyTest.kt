@@ -263,5 +263,87 @@ class ShellPolicyTest {
         val s = p.open(spotify, navigation = false)
         assertEquals(Area.Single(s), p.area)
     }
-}
 
+    // Inside Android Auto: its whole app area, and its split's card beside the media card.
+    private val wide = Geometry(1190, 700, 280, Side.LEFT, railDp = COMPACT_RAIL_DP)
+    private val card = Geometry(770, 700, 280, Side.LEFT, railDp = COMPACT_RAIL_DP)
+
+    @Test
+    fun a_split_too_narrow_shows_its_app_in_front_until_the_area_widens() {
+        val p = ShellPolicy(wide)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        val split = Area.Split(driver = m, other = y, share = 0.66f)
+        assertEquals(split, p.area)
+        // Android Auto's split leaves too little room for two apps: YouTube, the app in front, alone.
+        p.resize(card)
+        assertEquals(false, p.splitFits())
+        assertEquals(Area.Single(y), p.area)
+        assertEquals(listOf(youtube to true, maps to false), p.running().map { it.pkg to it.visible })
+        // Its whole area again: the same split.
+        p.resize(wide)
+        assertEquals(split, p.area)
+    }
+
+    @Test
+    fun in_a_narrow_area_the_rail_shows_the_other_app_and_the_split_button_waits() {
+        val p = ShellPolicy(wide)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        p.resize(card)
+        // The split button cannot make two apps fit.
+        p.toggleSplit()
+        assertEquals(Area.Single(y), p.area)
+        // A rail tap on the map, hidden half of the split: no swap, it opens and comes in front.
+        assertEquals(false, p.swap(m))
+        assertEquals(m, p.open(maps, navigation = true))
+        assertEquals(Area.Single(m), p.area)
+        // Wide again: the split, as it was.
+        p.resize(wide)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+    }
+
+    @Test
+    fun an_app_opened_in_a_narrow_area_shows_alone_and_joins_the_split_later() {
+        val p = ShellPolicy(card)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        assertEquals(Area.Single(y), p.area)
+        p.resize(wide)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+    }
+
+    @Test
+    fun a_dragged_split_size_is_remembered_and_mirrored_when_the_sides_swap() {
+        val p = ShellPolicy(wide)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        // A split starts at Android Auto's sizes; the map dragged to 45%.
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        p.resizeSplit(0.45f)
+        assertEquals(0.45f, p.savedShare)
+        // Through Android Auto's narrow card and back, the size stays.
+        p.resize(card)
+        p.resize(wide)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.45f), p.area)
+        // The sides swapped: mirrored, each app keeps its width.
+        assertEquals(true, p.swap(y))
+        assertEquals(y, (p.area as Area.Split).driver)
+        assertEquals(0.55f, (p.area as Area.Split).share, 0.0001f)
+        // A new split takes the saved size: navigation beside YouTube keeps its 45%.
+        val q = ShellPolicy(wide).apply { savedShare = 0.45f }
+        val film = q.open(youtube, navigation = false)
+        val nav = q.open(maps, navigation = true)
+        assertEquals(Area.Split(driver = nav, other = film, share = 0.45f), q.area)
+        // Dragged with navigation on the other side, it is saved as navigation's share.
+        q.swap(film)
+        q.resizeSplit(0.7f)
+        assertEquals(0.3f, q.savedShare!!, 0.0001f)
+        // Nothing to resize without a split.
+        val r = ShellPolicy(wide)
+        val alone = r.open(youtube, navigation = false)
+        r.resizeSplit(0.3f)
+        assertEquals(Area.Single(alone), r.area)
+        assertEquals(null, r.savedShare)
+    }
+}

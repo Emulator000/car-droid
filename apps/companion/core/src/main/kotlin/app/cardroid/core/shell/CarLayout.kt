@@ -114,6 +114,9 @@ sealed interface Target {
     data class App(val slot: Int) : Target
 
     data object Handle : Target
+
+    /** The gap between a split's two apps, a little wider than it: dragged, it resizes them. */
+    data object Divider : Target
 }
 
 data class Layer(val target: Target, val box: Box)
@@ -139,6 +142,10 @@ fun layers(g: Geometry, area: Area): List<Layer> {
             }
             out += Layer(Target.App(area.driver), driver)
             out += Layer(Target.App(area.other), other)
+            // Over both apps' near edges, so a finger finds it although the gap itself is narrow.
+            val gapLeft = minOf(driver.right, other.right)
+            val reach = g.dp(DIVIDER_REACH_DP)
+            out += Layer(Target.Divider, Box(gapLeft - reach, a.top, gapLeft + g.gapPx + reach, a.bottom))
         }
         is Area.Floating -> {
             out += Layer(Target.App(area.base), a)
@@ -149,6 +156,25 @@ fun layers(g: Geometry, area: Area): List<Layer> {
         }
     }
     return out
+}
+
+/** How far the split's divider reaches over each app, in dp. */
+const val DIVIDER_REACH_DP = 14
+
+/** The narrowest an app of a split can be dragged to, in dp. */
+const val MIN_PANE_DP = 160
+
+/**
+ * The driver's share of a split whose divider is dragged to the car's [x]: each app keeps at least
+ * [MIN_PANE_DP] (the split then barely changes where that is all there is).
+ */
+fun splitShareAt(g: Geometry, x: Int): Float {
+    val a = g.appArea
+    val width = a.width - g.gapPx
+    if (width <= 0) return 0.5f
+    val driverWidth = if (g.side == Side.LEFT) x - a.left - g.gapPx / 2 else a.right - x - g.gapPx / 2
+    val least = minOf(g.dp(MIN_PANE_DP), width / 2)
+    return driverWidth.coerceIn(least, width - least).toFloat() / width
 }
 
 /** Where a new floating window goes: the driver's side, at the bottom. */
@@ -182,7 +208,7 @@ class TouchRouter {
         }
         val t = target ?: return null
         if (touch.kind == TouchKind.Up) target = null
-        if (t == Target.Handle) return Routed(t, touch)
+        if (t == Target.Handle || t == Target.Divider) return Routed(t, touch)
         val box = layers.firstOrNull { it.target == t }?.box ?: return null
         val local = touch.pointers.map {
             it.copy(x = (it.x - box.left).coerceIn(0, box.width - 1), y = (it.y - box.top).coerceIn(0, box.height - 1))
