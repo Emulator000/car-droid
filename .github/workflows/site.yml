@@ -18,13 +18,17 @@ on:
       - MANUAL.md
       - apps/companion/core/src/main/resources/streaming-sites.tsv
       - .github/workflows/site.yml
+  # Not on edits: the site reads a release's files and version, never its notes.
   release:
-    types: [published, edited, deleted]
+    types: [published, deleted]
   workflow_dispatch:
 
+# One deploy at a time, a newer one waiting for the running one rather than cancelling it: a
+# release right after a push deploys twice in a row, and no run ends cancelled (a cancelled check
+# marks the commit red).
 concurrency:
   group: site
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
