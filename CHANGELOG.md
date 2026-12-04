@@ -2,6 +2,19 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.4
+
+- **The rail scrolls.** On a short screen, or with many apps open, the rail lists every app you
+  opened and keeps its buttons: an arrow at its end shows there is more, and a tap on it scrolls.
+- **Move the floating window with a tap**, inside Android Auto too: tap the bar above it to send
+  it to the next corner, your side at the bottom and at the top, then the other side.
+- **The floating window stays over a full-screen video**, for navigation over a passenger's
+  film, and comes back where you left it when the video leaves full screen.
+- **Halves in one tap.** The grip between two apps is easier to see, and each tap moves it one
+  step the same way, turning back at the end: from two thirds, the first tap gives halves.
+- **A video's own full-screen button fills the car's screen on Android 13 too**, and in apps that
+  ask for full screen the older way.
+
 ## 0.1.3
 
 - **Updates from GitHub.** Car Droid looks for its newer releases (twice a day at most; you can turn

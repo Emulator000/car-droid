@@ -3,6 +3,7 @@ package app.cardroid.core.shell
 
 import app.cardroid.core.side.SideMsg
 import app.cardroid.core.side.TouchKind
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** A rectangle in the car screen's pixels, right and bottom exclusive. */
@@ -44,7 +45,8 @@ data class Geometry(
     val railAtBottom get() = bottomRailPx > 0
     val railPx get() = if (railAtBottom) bottomRailPx else dp(railDp)
     val gapPx get() = dp(8)
-    val handlePx get() = dp(24)
+    // A finger on the move hits it: the floating window's handle, dragged or tapped (to the next corner).
+    val handlePx get() = dp(32)
 
     val rail
         get() = when {
@@ -93,9 +95,20 @@ sealed interface Area {
     /** [floating] drawn small over [base], its top-left corner at [x], [y]. */
     data class Floating(val base: Int, val floating: Int, val x: Int, val y: Int) : Area
 
-    /** One app over the whole car screen, the sidebar hidden (a full-screen video). */
-    data class Fullscreen(val app: Int) : Area
+    /**
+     * One app over the whole car screen, the sidebar hidden (a full-screen video), with the
+     * window that floated over it still floating ([floating] at [x], [y]; navigation over a film).
+     */
+    data class Fullscreen(val app: Int, val floating: Int? = null, val x: Int = 0, val y: Int = 0) : Area
 }
+
+/** The app in a floating window in [this] area, over another or over a full-screen one. */
+val Area.floatingSlot: Int?
+    get() = when (this) {
+        is Area.Floating -> floating
+        is Area.Fullscreen -> floating
+        else -> null
+    }
 
 /**
  * Whether the app on [slot] has a small window in [area]: half of a split, or the floating
@@ -104,7 +117,8 @@ sealed interface Area {
 fun smallWindow(area: Area, slot: Int): Boolean = when (area) {
     is Area.Split -> slot == area.driver || slot == area.other
     is Area.Floating -> slot == area.floating
-    Area.Launcher, is Area.Single, is Area.Fullscreen -> false
+    is Area.Fullscreen -> slot == area.floating
+    Area.Launcher, is Area.Single -> false
 }
 
 /** What a layer of the car picture shows: the shell (sidebar and launcher), an app, or the floating window's handle. */
@@ -127,7 +141,10 @@ fun layers(g: Geometry, area: Area): List<Layer> {
     val a = g.appArea
     when (area) {
         Area.Launcher -> Unit
-        is Area.Fullscreen -> out += Layer(Target.App(area.app), Box(0, 0, g.width, g.height))
+        is Area.Fullscreen -> {
+            out += Layer(Target.App(area.app), Box(0, 0, g.width, g.height))
+            area.floating?.let { floatingLayers(g, it, area.x, area.y, out) }
+        }
         is Area.Single -> out += Layer(Target.App(area.app), a)
         is Area.Split -> {
             val driverWidth = ((a.width - g.gapPx) * area.share).roundToInt()
@@ -149,13 +166,41 @@ fun layers(g: Geometry, area: Area): List<Layer> {
         }
         is Area.Floating -> {
             out += Layer(Target.App(area.base), a)
-            val (x, y) = clampFloating(g, area.x, area.y)
-            val box = Box(x, y, x + g.floatingWidth, y + g.floatingHeight)
-            out += Layer(Target.App(area.floating), box)
-            out += Layer(Target.Handle, Box(box.left, box.top - g.handlePx, box.right, box.top))
+            floatingLayers(g, area.floating, area.x, area.y, out)
         }
     }
     return out
+}
+
+/** A floating window and its handle above it, kept inside the app area. */
+private fun floatingLayers(g: Geometry, slot: Int, x0: Int, y0: Int, out: MutableList<Layer>) {
+    val (x, y) = clampFloating(g, x0, y0)
+    val box = Box(x, y, x + g.floatingWidth, y + g.floatingHeight)
+    out += Layer(Target.App(slot), box)
+    out += Layer(Target.Handle, Box(box.left, box.top - g.handlePx, box.right, box.top))
+}
+
+/**
+ * The floating window's four places, in the order a tap on its handle goes through them: the
+ * driver's side at the bottom (where it starts) and at the top, then the other side at the top
+ * and at the bottom. Inside Android Auto a drag reaches Car Droid without its starting point, so
+ * the window moves by taps there.
+ */
+fun floatingCorners(g: Geometry): List<Pair<Int, Int>> {
+    val a = g.appArea
+    val driverX = if (g.side == Side.LEFT) a.left + g.gapPx else a.right - g.floatingWidth - g.gapPx
+    val otherX = if (g.side == Side.LEFT) a.right - g.floatingWidth - g.gapPx else a.left + g.gapPx
+    val bottom = a.bottom - g.floatingHeight - g.gapPx
+    val top = a.top + g.handlePx + g.gapPx
+    return listOf(driverX to bottom, driverX to top, otherX to top, otherX to bottom).map { (x, y) -> clampFloating(g, x, y) }
+}
+
+/** The corner after the one nearest the floating window at [x], [y]. */
+fun nextFloatingCorner(g: Geometry, x: Int, y: Int): Pair<Int, Int> {
+    val corners = floatingCorners(g)
+    val (cx, cy) = clampFloating(g, x, y)
+    val nearest = corners.indices.minBy { i -> val (px, py) = corners[i]; abs(px - cx).toLong() + abs(py - cy) }
+    return corners[(nearest + 1) % corners.size]
 }
 
 /**
@@ -184,11 +229,17 @@ fun splitShareAt(g: Geometry, x: Int): Float {
 val SPLIT_STEPS = listOf(0.34f, 0.5f, 0.66f)
 
 /**
- * The next size after [share] for a tap on the divider: the next larger step, after the largest
- * the smallest. Inside Android Auto a drag reaches Car Droid without its starting point (it starts
- * at the last tap), so the divider is tapped there rather than dragged.
+ * The split's size after [share] for a tap on its grip, and whether it grew: each tap moves the
+ * grip one step of [SPLIT_STEPS] the same way ([growing], the driver's side larger), turning back
+ * at either end, so halves are one tap from navigation's two thirds and from its third. Inside
+ * Android Auto a drag reaches Car Droid without its starting point (it starts at the last tap), so
+ * the grip is tapped there rather than dragged.
  */
-fun nextSplitShare(share: Float): Float = SPLIT_STEPS.firstOrNull { it > share + 0.01f } ?: SPLIT_STEPS.first()
+fun nextSplitShare(share: Float, growing: Boolean): Pair<Float, Boolean> {
+    fun beyond(up: Boolean) = if (up) SPLIT_STEPS.firstOrNull { it > share + 0.01f } else SPLIT_STEPS.lastOrNull { it < share - 0.01f }
+    beyond(growing)?.let { return it to growing }
+    return (beyond(!growing) ?: SPLIT_STEPS[SPLIT_STEPS.size / 2]) to !growing
+}
 
 /** Where a new floating window goes: the driver's side, at the bottom. */
 fun floatingStart(g: Geometry): Pair<Int, Int> {

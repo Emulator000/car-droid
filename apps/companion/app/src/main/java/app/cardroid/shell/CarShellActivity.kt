@@ -33,6 +33,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.rotate
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -183,6 +190,9 @@ class CarShellActivity : ComponentActivity() {
  * about half the width (so about 490 dp wide), centred and cut by the launcher's edges.
  */
 private val MARK_SIZE = 1000.dp
+
+/** How much of its visible length a tap on a rail arrow scrolls. */
+private const val RAIL_SCROLL_SHARE = 0.7f
 private const val MARK_ALPHA = 0.05f
 
 private fun iconPx(context: Context) = (64 * context.resources.displayMetrics.density).toInt().coerceAtLeast(48)
@@ -233,21 +243,90 @@ private fun Sidebar(ui: ShellUi, icons: Map<String, ImageBitmap>) {
         }
         RailButton(R.drawable.ic_rail_home, "Home", selected = ui.launcher) { a?.home() }
         RailButton(R.drawable.ic_rail_back, "Back") { a?.back() }
-        if (ui.apps.isNotEmpty()) {
-            Box(Modifier.padding(vertical = 4.dp).width(36.dp).height(1.dp).background(LocalBrand.current.onFieldVariant.copy(alpha = 0.3f)))
-            for (app in ui.apps.take(4)) {
-                val glyph = if (app.pkg == CarShell.DESKTOP) R.drawable.ic_rail_desktop else null
-                RailApp(icons[app.pkg.removePrefix(CarShell.CAR_SCREEN)], glyph, selected = app.visible) { a?.bringBack(app.slot) }
+        ScrollingRail(
+            Modifier.weight(1f).fillMaxWidth(),
+            vertical = true,
+            start = {
+                if (ui.apps.isNotEmpty()) {
+                    Box(Modifier.padding(vertical = 4.dp).width(36.dp).height(1.dp).background(LocalBrand.current.onFieldVariant.copy(alpha = 0.3f)))
+                    for (app in ui.apps) {
+                        val glyph = if (app.pkg == CarShell.DESKTOP) R.drawable.ic_rail_desktop else null
+                        RailApp(icons[app.pkg.removePrefix(CarShell.CAR_SCREEN)], glyph, selected = app.visible) { a?.bringBack(app.slot) }
+                    }
+                }
+            },
+            end = {
+                if (ui.canSplit) RailButton(R.drawable.ic_rail_split, "Split screen", selected = ui.split) { a?.toggleSplit() }
+                if (ui.canFloat) RailButton(R.drawable.ic_rail_float, "Floating window", selected = ui.floating) { a?.toggleFloat() }
+                if (ui.canFullscreen) RailButton(R.drawable.ic_rail_fullscreen, "Full screen (Back leaves it)") { a?.fullscreenFromSidebar() }
+                // Inside Android Auto its own rail is right there: no button back to it.
+                if (!ui.insideAndroidAuto) AndroidAutoButton { a?.androidAuto() }
+                if (compact) {
+                    Spacer(Modifier.height(6.dp))
+                    PhoneButtons(stacked = true)
+                }
+            },
+        )
+        if (!compact) StatusCluster(rememberPhoneState())
+    }
+}
+
+/**
+ * The rail's part that scrolls where the car screen is too short (or narrow) for all of it:
+ * Android Auto gives Car Droid 400 dp of height, and every app opened adds a button. [start] sits
+ * at the start (the top, or the left), [end] at the end, the free space between them. An arrow at
+ * either end, there only while there is more that way, scrolls it by a tap: inside Android Auto a
+ * drag starts at the last tap, not on the rail. Where the car's touches come whole a drag does too.
+ */
+@Composable
+private fun ScrollingRail(modifier: Modifier, vertical: Boolean, start: @Composable () -> Unit, end: @Composable () -> Unit) {
+    val state = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    BoxWithConstraints(modifier) {
+        val step = (if (vertical) constraints.maxHeight else constraints.maxWidth) * RAIL_SCROLL_SHARE
+        if (vertical) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(state).heightIn(min = maxHeight),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) { start() }
+                Column(Modifier.padding(top = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) { end() }
+            }
+        } else {
+            Row(
+                Modifier.fillMaxHeight().horizontalScroll(state).widthIn(min = maxWidth),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) { start() }
+                Row(Modifier.padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) { end() }
             }
         }
-        Spacer(Modifier.weight(1f))
-        if (ui.canSplit) RailButton(R.drawable.ic_rail_split, "Split screen", selected = ui.split) { a?.toggleSplit() }
-        if (ui.canFloat) RailButton(R.drawable.ic_rail_float, "Floating window", selected = ui.floating) { a?.toggleFloat() }
-        if (ui.canFullscreen) RailButton(R.drawable.ic_rail_fullscreen, "Full screen (Back leaves it)") { a?.fullscreenFromSidebar() }
-        // Inside Android Auto its own rail is right there: no button back to it.
-        if (!ui.insideAndroidAuto) AndroidAutoButton { a?.androidAuto() }
-        Spacer(Modifier.height(6.dp))
-        if (compact) PhoneButtons(stacked = true) else StatusCluster(rememberPhoneState())
+        if (state.canScrollBackward) {
+            RailArrow(R.drawable.ic_rail_up, if (vertical) 0f else -90f, vertical, Modifier.align(if (vertical) Alignment.TopCenter else Alignment.CenterStart)) {
+                scope.launch { state.animateScrollBy(-step) }
+            }
+        }
+        if (state.canScrollForward) {
+            RailArrow(R.drawable.ic_rail_down, if (vertical) 0f else -90f, vertical, Modifier.align(if (vertical) Alignment.BottomCenter else Alignment.CenterEnd)) {
+                scope.launch { state.animateScrollBy(step) }
+            }
+        }
+    }
+}
+
+/** An arrow over the end of the rail's scrolling part, on the rail's own colour: more is that way. */
+@Composable
+private fun RailArrow(icon: Int, rotation: Float, vertical: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val brand = LocalBrand.current
+    Box(
+        modifier.then(if (vertical) Modifier.fillMaxWidth().height(36.dp) else Modifier.fillMaxHeight().width(36.dp))
+            .background(brand.field)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(icon), contentDescription = "More", tint = brand.onField, modifier = Modifier.size(28.dp).rotate(rotation))
     }
 }
 
@@ -267,18 +346,25 @@ private fun BottomRail(ui: ShellUi, icons: Map<String, ImageBitmap>, height: and
     ) {
         RailButton(R.drawable.ic_rail_home, "Home", selected = ui.launcher) { a?.home() }
         RailButton(R.drawable.ic_rail_back, "Back") { a?.back() }
-        if (ui.apps.isNotEmpty()) {
-            Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(36.dp).background(brand.onFieldVariant.copy(alpha = 0.3f)))
-            for (app in ui.apps.take(3)) {
-                val glyph = if (app.pkg == CarShell.DESKTOP) R.drawable.ic_rail_desktop else null
-                RailApp(icons[app.pkg.removePrefix(CarShell.CAR_SCREEN)], glyph, selected = app.visible) { a?.bringBack(app.slot) }
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        if (ui.canSplit) RailButton(R.drawable.ic_rail_split, "Split screen", selected = ui.split) { a?.toggleSplit() }
-        if (ui.canFloat) RailButton(R.drawable.ic_rail_float, "Floating window", selected = ui.floating) { a?.toggleFloat() }
-        if (ui.canFullscreen) RailButton(R.drawable.ic_rail_fullscreen, "Full screen (Back leaves it)") { a?.fullscreenFromSidebar() }
-        if (!ui.insideAndroidAuto) AndroidAutoButton { a?.androidAuto() }
+        ScrollingRail(
+            Modifier.weight(1f).fillMaxHeight(),
+            vertical = false,
+            start = {
+                if (ui.apps.isNotEmpty()) {
+                    Box(Modifier.padding(horizontal = 4.dp).width(1.dp).height(36.dp).background(brand.onFieldVariant.copy(alpha = 0.3f)))
+                    for (app in ui.apps) {
+                        val glyph = if (app.pkg == CarShell.DESKTOP) R.drawable.ic_rail_desktop else null
+                        RailApp(icons[app.pkg.removePrefix(CarShell.CAR_SCREEN)], glyph, selected = app.visible) { a?.bringBack(app.slot) }
+                    }
+                }
+            },
+            end = {
+                if (ui.canSplit) RailButton(R.drawable.ic_rail_split, "Split screen", selected = ui.split) { a?.toggleSplit() }
+                if (ui.canFloat) RailButton(R.drawable.ic_rail_float, "Floating window", selected = ui.floating) { a?.toggleFloat() }
+                if (ui.canFullscreen) RailButton(R.drawable.ic_rail_fullscreen, "Full screen (Back leaves it)") { a?.fullscreenFromSidebar() }
+                if (!ui.insideAndroidAuto) AndroidAutoButton { a?.androidAuto() }
+            },
+        )
         Spacer(Modifier.width(6.dp))
         PhoneButtons(stacked = false)
         Spacer(Modifier.width(6.dp))

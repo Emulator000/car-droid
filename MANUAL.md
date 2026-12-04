@@ -111,11 +111,18 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
   like 800x480, on the driver's side on wide ones. It has **Home**, **Back**, the apps you opened
   (tap to bring one back), **split screen** (two apps side by side), **floating window**, **full
   screen**, the phone's **recent calls**, and the phone's **settings**. Apps fill the rest of the
-  screen.
-- **Split screen sizes**: tap the grip between the two apps to step through three sizes (a third,
-  half, two thirds), or drag it with a Car Droid key (inside Android Auto a drag does not reach Car
-  Droid with its starting point, so there you tap). Car Droid remembers the size for your next
-  splits; tapping the other app on the rail swaps the sides, and each app keeps its width.
+  screen. When they do not all fit (a short screen, many apps open), an arrow at the end of the
+  rail shows there is more: tap it to scroll.
+- **Split screen sizes**: tap the grip between the two apps to move it a step (a third, half, two
+  thirds), each tap the same way until it turns back at the end, or drag it with a Car Droid key
+  (inside Android Auto a drag does not reach Car Droid with its starting point, so there you tap).
+  Car Droid remembers the size for your next splits; tapping the other app on the rail swaps the
+  sides, and each app keeps its width.
+- **The floating window**: tap the bar above it to move it to the next corner (your side at the
+  bottom and at the top, then the other side), or drag it with a Car Droid key. The rail's
+  floating window button puts it back beside the other app. When the app under it goes full
+  screen (a video's own full-screen button, or the rail's), the floating window stays over it,
+  for navigation over a passenger's film.
 - **Android Auto's map** (with *Android Auto's map in the launcher* on): alone it is Android Auto's
   full map, at its own size. Beside another app or floating, it is Android Auto's small card, as
   in Android Auto's own split: it does not drag, and a touch opens the full map. The split button

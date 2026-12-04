@@ -346,4 +346,69 @@ class ShellPolicyTest {
         assertEquals(Area.Single(alone), r.area)
         assertEquals(null, r.savedShare)
     }
+
+    @Test
+    fun a_full_screen_app_keeps_the_window_floating_over_it() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        p.toggleFloat()
+        val floating = p.area as Area.Floating
+        assertEquals(y to m, floating.base to floating.floating)
+        // YouTube's own full screen (a film): the map stays floating over it.
+        p.fullscreen(y, true)
+        assertEquals(Area.Fullscreen(y, m, floating.x, floating.y), p.area)
+        assertEquals(listOf(true, true), p.running().map { it.visible })
+        // Moved over the film, it comes back where it was moved to.
+        p.nextFloatingCorner()
+        val moved = p.area as Area.Fullscreen
+        p.fullscreen(y, false)
+        assertEquals(Area.Floating(y, m, moved.x, moved.y), p.area)
+        // The floating app going full screen itself shows alone.
+        p.fullscreen(m, true)
+        assertEquals(Area.Fullscreen(m), p.area)
+    }
+
+    @Test
+    fun a_tap_on_the_handle_takes_the_window_round_its_four_corners() {
+        val p = ShellPolicy(g)
+        p.open(maps, navigation = true)
+        p.open(youtube, navigation = false)
+        p.toggleFloat()
+        val start = (p.area as Area.Floating).let { it.x to it.y }
+        val places = (1..4).map { p.nextFloatingCorner(); (p.area as Area.Floating).let { it.x to it.y } }
+        // Four different places, then back to the start.
+        assertEquals(4, places.toSet().size)
+        assertEquals(start, places.last())
+    }
+
+    @Test
+    fun the_grip_gives_halves_at_the_first_tap_and_is_remembered() {
+        val p = ShellPolicy(g)
+        p.open(maps, navigation = true)
+        p.open(youtube, navigation = false)
+        assertEquals(0.66f, (p.area as Area.Split).share)
+        p.stepSplit()
+        assertEquals(0.5f, (p.area as Area.Split).share)
+        p.stepSplit()
+        assertEquals(0.34f, (p.area as Area.Split).share)
+        p.stepSplit()
+        assertEquals(0.5f, (p.area as Area.Split).share)
+        assertEquals(0.5f, p.savedShare)
+    }
+
+    @Test
+    fun closing_the_window_over_a_full_screen_app_keeps_that_app_full_screen() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        p.toggleFloat()
+        p.fullscreen(y, true)
+        p.closed(m)
+        assertEquals(Area.Fullscreen(y), p.area)
+        // Leaving full screen shows it alone.
+        p.fullscreen(y, false)
+        assertEquals(Area.Single(y), p.area)
+    }
 }
+

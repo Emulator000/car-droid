@@ -171,7 +171,9 @@ drifts). Accepting Android SDK licences is the user's decision, never an agent's
   ANDROID_AUTO_WIDTH, DEBUG_LOG and KEY_LOG.
 - **The car shell without a car**: `adb shell am start -n app.cardroid/.demo.CarDemoActivity --ei
   width 1280 --ei height 720 --ei dpi 160` draws the real car shell on the phone's screen (needs the
-  helper). The website's captures are made this way on the emulator.
+  helper). The website's captures are made this way on the emulator. `--ez insideAndroidAuto true`
+  makes it the shell Android Auto shows (the compact rail); started again with `-f 0x20000000
+  --ei area <width>` it narrows Car Droid's area as Android Auto's own split does (and back).
 - **The debug page**: ten quick taps on the version at the bottom of the app, then ⋮. It shows the
   app's state and live logs of the app and of the key.
 - **Streaming services** open in Chrome's engine as custom tabs on their own display: their players

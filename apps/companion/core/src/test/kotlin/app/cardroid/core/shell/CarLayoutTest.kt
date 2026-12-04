@@ -71,14 +71,19 @@ class CarLayoutTest {
     }
 
     @Test
-    fun a_tap_on_the_divider_steps_through_three_sizes() {
-        assertEquals(0.5f, nextSplitShare(0.34f))
-        assertEquals(0.66f, nextSplitShare(0.5f))
-        assertEquals(0.34f, nextSplitShare(0.66f))
-        // A dragged size goes on to the next step up, past the largest back to the smallest.
-        assertEquals(0.5f, nextSplitShare(0.42f))
-        assertEquals(0.34f, nextSplitShare(0.8f))
-        assertEquals(0.34f, nextSplitShare(0.2f))
+    fun a_tap_on_the_grip_moves_it_a_step_the_same_way_turning_back_at_the_ends() {
+        // From navigation's two thirds, halves first, then a third, then back.
+        var share = 0.66f
+        var growing = true
+        val seen = (1..5).map { nextSplitShare(share, growing).also { (s, g) -> share = s; growing = g }.first }
+        assertEquals(listOf(0.5f, 0.34f, 0.5f, 0.66f, 0.5f), seen)
+        // From a third (navigation on the other side) halves too.
+        assertEquals(0.5f to true, nextSplitShare(0.34f, false))
+        // A dragged size goes on to the next step its way, or turns back past the last one.
+        assertEquals(0.5f to true, nextSplitShare(0.42f, true))
+        assertEquals(0.34f to false, nextSplitShare(0.42f, false))
+        assertEquals(0.66f to false, nextSplitShare(0.8f, true))
+        assertEquals(0.34f to true, nextSplitShare(0.2f, false))
     }
 
     @Test
@@ -93,6 +98,29 @@ class CarLayoutTest {
     }
 
     @Test
+    fun a_full_screen_app_with_a_floating_window_draws_it_and_its_handle_on_top() {
+        val l = layers(left, Area.Fullscreen(1, floating = 2, x = 100, y = 300))
+        assertEquals(listOf(Target.Shell, Target.App(1), Target.App(2), Target.Handle), l.map { it.target })
+        assertEquals(Box(0, 0, 1280, 720), boxOf(l, Target.App(1)))
+        assertEquals(true, smallWindow(Area.Fullscreen(1, floating = 2), 2))
+        assertEquals(false, smallWindow(Area.Fullscreen(1, floating = 2), 1))
+    }
+
+    @Test
+    fun the_floating_corners_go_from_the_drivers_side_to_the_other() {
+        val c = floatingCorners(left)
+        // The driver's side (left) at the bottom first: where a new floating window starts.
+        assertEquals(floatingStart(left), c[0])
+        assertEquals(c[0].first, c[1].first)
+        assertEquals(c[2].first, c[3].first)
+        assertEquals(true, c[2].first > c[0].first)
+        assertEquals(c[1], nextFloatingCorner(left, c[0].first, c[0].second))
+        assertEquals(c[0], nextFloatingCorner(left, c[3].first + 3, c[3].second - 2))
+        // With the rail on the right the driver's side is the right one.
+        assertEquals(true, floatingCorners(right)[0].first > floatingCorners(right)[2].first)
+    }
+
+    @Test
     fun floating_is_a_third_of_the_area_and_stays_inside() {
         val start = floatingStart(left)
         assertEquals(96 to 352, start)
@@ -101,9 +129,9 @@ class CarLayoutTest {
         assertEquals(Box(88, 0, 1280, 720), boxOf(l, Target.App(2)))
         assertEquals(Box(96, 352, 493, 712), boxOf(l, Target.App(1)))
         // Its handle (24 dp) sits on top of it.
-        assertEquals(Box(96, 328, 493, 352), boxOf(l, Target.Handle))
+        assertEquals(Box(96, 320, 493, 352), boxOf(l, Target.Handle))
         // Dragged too far, it stops at the app area's edges (the handle included).
-        assertEquals(883 to 24, clampFloating(left, 5_000, -5_000))
+        assertEquals(883 to 32, clampFloating(left, 5_000, -5_000))
         assertEquals(88 to 360, clampFloating(left, 0, 5_000))
     }
 
@@ -123,7 +151,7 @@ class CarLayoutTest {
         assertEquals(Box(405, 0, 800, 395), boxOf(l, Target.App(2)))
         // The floating window stays above the rail.
         assertEquals(9 to 189, floatingStart(radio800))
-        assertEquals(534 to 26, clampFloating(radio800, 5_000, -5_000))
+        assertEquals(534 to 34, clampFloating(radio800, 5_000, -5_000))
         assertEquals(0 to 198, clampFloating(radio800, -5_000, 5_000))
     }
 

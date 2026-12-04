@@ -19,6 +19,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import app.cardroid.ICarDisplay
 import app.cardroid.core.display.DisplaySpec
+import app.cardroid.core.shell.Box
 import app.cardroid.core.side.Pointer
 import app.cardroid.core.side.SideMsg
 import app.cardroid.core.side.TouchKind
@@ -39,7 +40,9 @@ import app.cardroid.shell.CarShell
  * is the car's picture pixel for pixel (a landscape phone holds 1920x1080). The test hooks of
  * DevControlReceiver (OPEN, SPLIT, FLOAT, HOME) drive it as they drive a real car shell. Started
  * again with `-f 0x20000000 --ez chooser true` it shows the choice a key's welcome brings, with
- * `--ez paused true|false` the card shown while the car moves without passenger use.
+ * `--ez paused true|false` the card shown while the car moves without passenger use, with
+ * `--ei area <width>` Car Droid's area narrowed as Android Auto's own split does (and back).
+ * Started with `--ez insideAndroidAuto true` it is the shell Android Auto shows (its compact rail).
  */
 class CarDemoActivity : ComponentActivity() {
     private val thread = HandlerThread("cardroid-demo").apply { start() }
@@ -47,6 +50,7 @@ class CarDemoActivity : ComponentActivity() {
     private var carW = 1280
     private var carH = 720
     private var dpi = 160
+    private var insideAndroidAuto = false
     private var holder: SurfaceHolder? = null
     private var helper: ICarDisplay? = null
 
@@ -67,6 +71,7 @@ class CarDemoActivity : ComponentActivity() {
         carW = intent.getIntExtra("width", carW)
         carH = intent.getIntExtra("height", carH)
         dpi = intent.getIntExtra("dpi", dpi)
+        insideAndroidAuto = intent.getBooleanExtra("insideAndroidAuto", false)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.setDecorFitsSystemWindows(false)
         window.attributes = window.attributes.apply {
@@ -111,6 +116,7 @@ class CarDemoActivity : ComponentActivity() {
             val s = shell ?: return@post
             if (intent.getBooleanExtra("chooser", false)) s.showChooser()
             if (intent.hasExtra("paused")) s.setPaused(intent.getBooleanExtra("paused", false))
+            if (intent.hasExtra("area")) area(s, intent.getIntExtra("area", carW))
         }
     }
 
@@ -129,7 +135,7 @@ class CarDemoActivity : ComponentActivity() {
         handler.post {
             if (shell != null) return@post
             shell = runCatching {
-                CarShell(this, h, spec, surface, handler, FPS, false, onAndroidAuto = {}, toKey = {}).also {
+                CarShell(this, h, spec, surface, handler, FPS, false, onAndroidAuto = {}, toKey = {}, insideAndroidAuto = insideAndroidAuto).also {
                     it.encode(true)
                     it.goHome()
                 }
@@ -142,6 +148,19 @@ class CarDemoActivity : ComponentActivity() {
             runCatching { shell?.release() }
             shell = null
         }
+    }
+
+    /**
+     * Car Droid's area narrowed to [width] (or widened back), as Android Auto's layout button does:
+     * Android Auto takes its surface away and gives a new one, and the shell resizes in place.
+     */
+    private fun area(s: CarShell, width: Int) {
+        val surface = holder?.surface ?: return
+        val w = width.coerceIn(1, carW)
+        s.setOutput(null, 1, 1)
+        handler.postDelayed({
+            if (shell === s) s.resize(DisplaySpec.tablet(w, carH, dpi), surface, carW to carH, Box(0, 0, w, carH))
+        }, AREA_SWITCH_MS)
     }
 
     /** The screen's touch as the car's: in the car's pixels. */
@@ -169,9 +188,11 @@ class CarDemoActivity : ComponentActivity() {
         }
     }
 
-
     private companion object {
         const val TAG = "cardroid-demo"
         const val FPS = 30
+
+        /** Between Android Auto's surface going and the new one coming, on a layout switch. */
+        const val AREA_SWITCH_MS = 300L
     }
 }

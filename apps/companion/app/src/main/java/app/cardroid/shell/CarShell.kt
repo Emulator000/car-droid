@@ -34,8 +34,8 @@ import app.cardroid.core.shell.ShellPolicy
 import app.cardroid.core.shell.Side
 import app.cardroid.core.shell.Target
 import app.cardroid.core.shell.TouchRouter
+import app.cardroid.core.shell.floatingSlot
 import app.cardroid.core.shell.layers
-import app.cardroid.core.shell.nextSplitShare
 import app.cardroid.core.shell.splitShareAt
 import app.cardroid.core.shell.ANDROID_AUTO_BOTTOM_RAIL_DP
 import app.cardroid.core.shell.androidAutoRailIn
@@ -1212,7 +1212,7 @@ class CarShell(
         for (l in ls) when (val t = l.target) {
             Target.Shell -> out += Draw.Picture(SHELL, l.box, 0f)
             is Target.App -> {
-                val floats = handle != null && (policy.area as? Area.Floating)?.floating == t.slot
+                val floats = handle != null && policy.area.floatingSlot == t.slot
                 val radius = when {
                     floats -> floatingRadius
                     split != null -> splitRadius
@@ -1234,20 +1234,27 @@ class CarShell(
             }
             Target.Handle, Target.Divider -> Unit
         }
-        if (split != null) splitGrip(ls)?.let { out += it }
+        if (split != null) out += splitGrip(ls)
         return out
     }
 
-    /** A short rounded grip in the middle of the gap between a split's two apps. */
-    private fun splitGrip(ls: List<Layer>): Draw? {
+    /**
+     * A rounded grip in the middle of the gap between a split's two apps, on a dark halo so it
+     * reads over a bright app as something to touch (a tap steps the split's sizes).
+     */
+    private fun splitGrip(ls: List<Layer>): List<Draw> {
         val apps = ls.filter { it.target is Target.App }.map { it.box }.sortedBy { it.left }
-        if (apps.size != 2) return null
+        if (apps.size != 2) return emptyList()
         val (left, right) = apps
         val cx = (left.right + right.left) / 2
         val cy = (left.top + left.bottom) / 2
         val half = geometry.dp(SPLIT_GRIP_DP) / 2
-        val w = geometry.dp(2)
-        return Draw.Shape(GRIP, Box(cx - w, cy - half, cx + w, cy + half), w.toFloat())
+        val w = geometry.dp(3)
+        val halo = geometry.dp(4)
+        return listOf(
+            Draw.Shape(SHADOW, Box(cx - w - halo, cy - half - halo, cx + w + halo, cy + half + halo), (w + halo).toFloat()),
+            Draw.Shape(GRIP, Box(cx - w, cy - half, cx + w, cy + half), w.toFloat()),
+        )
     }
 
     private fun publish() {
@@ -1300,8 +1307,8 @@ class CarShell(
                 compositor.show(draws(current))
             }
             TouchKind.Up -> {
-                val split = policy.area as? Area.Split ?: return
-                policy.resizeSplit(if (dividerDragged) splitShareAt(geometry, p.x) else nextSplitShare(split.share))
+                if (policy.area !is Area.Split) return
+                if (dividerDragged) policy.resizeSplit(splitShareAt(geometry, p.x)) else policy.stepSplit()
                 dividerFrom = null
                 SplitSetting.save(context, policy.savedShare)
                 AppLog.i(TAG) { "split ${if (dividerDragged) "dragged" else "stepped"} to ${(policy.area as? Area.Split)?.share}" }
@@ -1315,7 +1322,7 @@ class CarShell(
     private var dividerFrom: Int? = null
     private var dividerDragged = false
 
-    /** The floating window's handle: drag it, or tap it to dock the window back. */
+    /** The floating window's handle: drag it, or tap it to send the window to its next corner. */
     private fun drag(t: SideMsg.Touch) {
         val p = t.pointers.firstOrNull() ?: return
         when (t.kind) {
@@ -1333,8 +1340,11 @@ class CarShell(
             }
             TouchKind.Up -> {
                 dragFrom = null
+                // Tapped: to its next corner. Inside Android Auto a drag starts at the last tap, not
+                // on the handle, so the window moves by taps there; the rail's button docks it.
                 if (dragMoved < geometry.dp(8)) {
-                    policy.toggleFloat()
+                    policy.nextFloatingCorner()
+                    AppLog.i(TAG) { "the floating window to its next corner: ${policy.area}" }
                     layout()
                 }
             }
@@ -1349,7 +1359,7 @@ class CarShell(
         /** How often an app kept on off screen is asked whether it still plays. */
         private const val PLAYING_CHECK_MS = 5_000L
         private const val SPLIT_RADIUS_DP = 12
-        private const val SPLIT_GRIP_DP = 40
+        private const val SPLIT_GRIP_DP = 64
 
         /** How far a press on the divider moves before it drags rather than taps (a tap on the move shakes). */
         private const val DIVIDER_SLOP_DP = 12

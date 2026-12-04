@@ -46,6 +46,9 @@ class ShellPolicy(private var geometry: Geometry) {
     /** What a full-screen app covers, shown again when it leaves full screen. */
     private var underFullscreen: Area? = null
 
+    /** The way the split's grip goes at the next tap ([nextSplitShare]). */
+    private var splitGrowing = true
+
     fun running(): List<Running> {
         val shown = shownSlots()
         val (unordered, hidden) = apps.partition { it.slot in shown }
@@ -95,8 +98,9 @@ class ShellPolicy(private var geometry: Geometry) {
     fun swap(slot: Int): Boolean {
         val a = area as? Area.Split ?: return false
         if (slot != a.driver && slot != a.other) return false
-        // Mirrored: each app keeps its width on its new side.
+        // Mirrored: each app keeps its width on its new side, and the grip its way.
         wanted = Area.Split(a.other, a.driver, mirror(a.share))
+        splitGrowing = !splitGrowing
         return true
     }
 
@@ -117,7 +121,8 @@ class ShellPolicy(private var geometry: Geometry) {
         if (on) {
             if (a is Area.Fullscreen || slot !in shownSlots()) return
             underFullscreen = a
-            wanted = Area.Fullscreen(slot)
+            // The app under a floating window goes full screen with the window still over it.
+            wanted = if (a is Area.Floating && a.base == slot) Area.Fullscreen(slot, a.floating, a.x, a.y) else Area.Fullscreen(slot)
         } else if (a is Area.Fullscreen && a.app == slot) {
             leaveFullscreen()
         }
@@ -145,11 +150,12 @@ class ShellPolicy(private var geometry: Geometry) {
 
     private fun leaveFullscreen() {
         val a = wanted as? Area.Fullscreen ?: return
-        wanted = underFullscreen ?: Area.Single(a.app)
+        // The floating window comes back where it was moved to meanwhile.
+        val under = underFullscreen
+        wanted = if (under is Area.Floating && a.floating == under.floating) under.copy(x = a.x, y = a.y) else under ?: Area.Single(a.app)
         underFullscreen = null
     }
 
-    /** The app on [slot] closed (its display went empty). */
     /** Every app closed: only the launcher, no split waiting. */
     fun closeAll() {
         apps.clear()
@@ -158,8 +164,16 @@ class ShellPolicy(private var geometry: Geometry) {
         wanted = Area.Launcher
     }
 
+    /** The app on [slot] closed (its display went empty). */
     fun closed(slot: Int) {
         apps.removeAll { it.slot == slot }
+        val full = wanted
+        if (full is Area.Fullscreen && full.floating == slot) {
+            // The window over a full-screen app closed: the app stays full screen, alone.
+            wanted = Area.Fullscreen(full.app)
+            underFullscreen = Area.Single(full.app)
+            return
+        }
         leaveFullscreen()
         wanted = when (val a = wanted) {
             is Area.Single -> if (a.app == slot) Area.Launcher else a
@@ -246,11 +260,30 @@ class ShellPolicy(private var geometry: Geometry) {
         savedShare = if (navigationOnlyOther(app(a.driver), app(a.other))) mirror(share) else share
     }
 
+    /** A tap on the split's grip: its next size ([nextSplitShare]), remembered as a drag's is. */
+    fun stepSplit() {
+        val a = wanted as? Area.Split ?: return
+        val (share, growing) = nextSplitShare(a.share, splitGrowing)
+        splitGrowing = growing
+        resizeSplit(share)
+    }
+
     /** Drags the floating window, kept inside the app area. */
     fun moveFloating(dx: Int, dy: Int) {
-        val a = wanted as? Area.Floating ?: return
-        val (x, y) = clampFloating(geometry, a.x + dx, a.y + dy)
-        wanted = a.copy(x = x, y = y)
+        when (val a = wanted) {
+            is Area.Floating -> clampFloating(geometry, a.x + dx, a.y + dy).let { (x, y) -> wanted = a.copy(x = x, y = y) }
+            is Area.Fullscreen -> if (a.floating != null) clampFloating(geometry, a.x + dx, a.y + dy).let { (x, y) -> wanted = a.copy(x = x, y = y) }
+            else -> Unit
+        }
+    }
+
+    /** The floating window to its next corner (a tap on its handle; see [nextFloatingCorner]). */
+    fun nextFloatingCorner() {
+        when (val a = wanted) {
+            is Area.Floating -> nextFloatingCorner(geometry, a.x, a.y).let { (x, y) -> wanted = a.copy(x = x, y = y) }
+            is Area.Fullscreen -> if (a.floating != null) nextFloatingCorner(geometry, a.x, a.y).let { (x, y) -> wanted = a.copy(x = x, y = y) }
+            else -> Unit
+        }
     }
 
     /**
@@ -259,9 +292,11 @@ class ShellPolicy(private var geometry: Geometry) {
      */
     fun resize(g: Geometry) {
         geometry = g
-        val a = wanted as? Area.Floating ?: return
-        val (x, y) = clampFloating(g, a.x, a.y)
-        wanted = a.copy(x = x, y = y)
+        when (val a = wanted) {
+            is Area.Floating -> clampFloating(g, a.x, a.y).let { (x, y) -> wanted = a.copy(x = x, y = y) }
+            is Area.Fullscreen -> if (a.floating != null) clampFloating(g, a.x, a.y).let { (x, y) -> wanted = a.copy(x = x, y = y) }
+            else -> Unit
+        }
     }
 
     private fun app(slot: Int) = apps.first { it.slot == slot }
@@ -299,7 +334,7 @@ class ShellPolicy(private var geometry: Geometry) {
         is Area.Single -> setOf(a.app)
         is Area.Split -> setOf(a.driver, a.other)
         is Area.Floating -> setOf(a.base, a.floating)
-        is Area.Fullscreen -> setOf(a.app)
+        is Area.Fullscreen -> setOfNotNull(a.app, a.floating)
     }
 
     private fun shownApps() = apps.filter { it.slot in shownSlots() }
