@@ -1,0 +1,44 @@
+# Changelog
+
+What changed in each version of Car Droid, as the app shows it the first time a new version opens.
+
+## 0.1.3
+
+- **Updates from GitHub.** Car Droid looks for its newer releases (twice a day at most; you can turn
+  it off in Settings) and offers them on its main screen. The download is checked before Android
+  installs it, and Car Droid stays among Android Auto's apps.
+- **What's new**, this list, the first time a new version opens.
+- **Android Auto's layout button no longer sends Car Droid back to its launcher.** Switching
+  Android Auto between its own split and Car Droid's whole area keeps the apps on screen, at the
+  new size, and a video or music keeps playing. Where Android Auto's half is too narrow for two
+  apps, the one in front shows alone and the split comes back with the whole area.
+- **Split sizes.** Tap the grip between the two apps to step through a third, half and two thirds;
+  with a Car Droid key you can also drag it. Car Droid remembers the size for your next splits,
+  and swapping the two apps keeps each one's width.
+- **Out of the phone's recent apps** while Car Droid is on the car, as Android Auto is, together
+  with the apps it opened on the car: a swipe or *Close all* cannot close them by mistake.
+- **One app, two screens.** Opening on the phone an app that runs on the car, or the other way
+  round, restarts it once on its new screen, so its text and layout fit it.
+- **Show Car Droid in Android Auto** no longer gives up after the app was updated another way (a
+  browser, an app store).
+
+## 0.1.2
+
+- **A playing app keeps playing when it leaves the screen, on Android 17 too.** On Android 17 the
+  check that tells a playing app from a resting one failed, so YouTube still stopped as soon as
+  another app took the screen.
+- **Websites in Continue say so**: a streaming service opened as a website and its app of the same
+  name no longer show as two identical cards.
+- **Desk tools for Linux**: the car emulator, the key tool and the key agent's desk build.
+
+## 0.1.1
+
+- **A playing app keeps playing when it leaves the screen**: a video beside the map no longer
+  pauses when the map takes the whole screen.
+- **A much smaller app**: 13.8 MB instead of 44.6 MB.
+- **Android Auto's map in the launcher is on by default.**
+- **Android 11**: fixed a crash of the car screen's status bar.
+
+## 0.1.0
+
+- The first public release.

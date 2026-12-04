@@ -32,6 +32,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -99,6 +101,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Opened while Car Droid is on the car: this screen's task leaves the recent apps too.
         PhoneRecents.applyNow(this)
+        app.cardroid.update.SelfUpdate.checkIfDue(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -158,12 +161,18 @@ class MainActivity : ComponentActivity() {
                         passengerQuestion = false
                     }
                     var debugUnlocked by remember { mutableStateOf(app.cardroid.debug.DebugSettings.unlocked(context)) }
+                    // This version's news, once after an update, once the terms are out of the way.
+                    var whatsNew by remember { mutableStateOf(app.cardroid.update.WhatsNew.takeNew(context)) }
+                    whatsNew?.takeIf { !terms }?.let { news ->
+                        app.cardroid.update.ChangelogDialog("What's new in Car Droid ${news.version}", listOf(news)) { whatsNew = null }
+                    }
                     Column(
                         Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         if (debugUnlocked) DebugMenu()
                         HeroCard(home) { scope.launch { guideView.bringIntoView() } }
+                        UpdateCard()
                         val optionalLeft = guide.steps.any { it.state == app.cardroid.core.setup.StepState.Optional }
                         if (!guide.complete || optionalLeft) {
                             Box(Modifier.bringIntoViewRequester(guideView)) {
@@ -472,6 +481,61 @@ private fun SoundDelayRow() {
     }
 }
 
+/** A newer Car Droid on GitHub: its version and the button that updates (Android's installer asks once). */
+@Composable
+private fun UpdateCard() {
+    val context = LocalContext.current
+    val state by app.cardroid.update.SelfUpdate.state.collectAsState()
+    val s = state
+    if (s is app.cardroid.update.SelfUpdate.State.None) return
+    ElevatedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            when (s) {
+                is app.cardroid.update.SelfUpdate.State.Available -> {
+                    Text("Car Droid ${s.release.version.removePrefix("v")} is out", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Downloaded from the project's GitHub releases and checked before Android installs it. Car Droid stays among Android Auto's apps.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(onClick = { app.cardroid.update.SelfUpdate.install(context) }) { Text("Update") }
+                }
+                app.cardroid.update.SelfUpdate.State.Downloading -> {
+                    Text("Downloading the update…", style = MaterialTheme.typography.titleMedium)
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+                is app.cardroid.update.SelfUpdate.State.Failed -> {
+                    Text("The update did not install", style = MaterialTheme.typography.titleMedium)
+                    Text(s.why.replaceFirstChar { it.uppercase() } + ".", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedButton(onClick = { app.cardroid.update.SelfUpdate.checkIfDue(context, force = true) }) { Text("Try again") }
+                }
+                app.cardroid.update.SelfUpdate.State.None -> Unit
+            }
+        }
+    }
+}
+
+/** Whether Car Droid looks for its newer releases on GitHub. */
+@Composable
+private fun UpdatesRow() {
+    val context = LocalContext.current
+    var on by remember { mutableStateOf(app.cardroid.update.SelfUpdate.enabled(context)) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Check for updates", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "Twice a day at most, Car Droid asks GitHub for its latest release; nothing about you is sent. A newer version is offered here, never installed without you.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = on, onCheckedChange = {
+            on = it
+            app.cardroid.update.SelfUpdate.setEnabled(context, it)
+        })
+    }
+}
+
 /** Android Auto's map inside the car launcher, opt-in (Android Auto keeps drawing in the background). */
 @Composable
 private fun AndroidAutoMapRow() {
@@ -536,6 +600,7 @@ private fun SafetyCard() {
 private fun DebugMenu() {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
+    var changelog by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         Box {
             TextButton(onClick = { open = true }) { Text("⋮", style = MaterialTheme.typography.titleLarge) }
@@ -547,6 +612,16 @@ private fun DebugMenu() {
                         app.cardroid.debug.openDebugPage(context)
                     },
                 )
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text("Changelog") },
+                    onClick = {
+                        open = false
+                        changelog = true
+                    },
+                )
+            }
+            if (changelog) {
+                app.cardroid.update.ChangelogDialog("Changelog", app.cardroid.update.WhatsNew.sections(context)) { changelog = false }
             }
         }
     }
@@ -612,6 +687,8 @@ private fun AdvancedCard(store: TokenStore) {
                         HorizontalDivider()
                     }
                     AndroidAutoMapRow()
+                    HorizontalDivider()
+                    UpdatesRow()
                     HorizontalDivider()
                     WirelessHelperRow()
                     HorizontalDivider()

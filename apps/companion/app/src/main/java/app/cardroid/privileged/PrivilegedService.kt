@@ -522,10 +522,24 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
      * car display of ours may have the focus), with Google Play named as installer. Only that
      * APK: the address is fixed here, not taken from the caller.
      */
-    override fun startPlayInstall(installer: String): Boolean = am(
+    /**
+     * Android's installer on the app's own APK (or the update it downloaded), Google Play named as
+     * installer. True only when the installer is up: some versions close it at once when the shell
+     * asks ("needs to declare REQUEST_INSTALL_PACKAGES"), and the app then asks it itself.
+     */
+    override fun startPlayInstall(installer: String, apk: String): Boolean {
+        if (!startInstaller(installer, apk)) return false
+        Thread.sleep(INSTALLER_UP_MS)
+        val pkg = installer.substringBefore('/')
+        return runCatching { command("dumpsys", "activity", "activities").lineSequence().any { "ActivityRecord" in it && pkg in it } }.getOrDefault(true)
+    }
+
+    private fun startInstaller(installer: String, apk: String): Boolean = am(
         "start", "--display", "0", "-n", installer,
         "-a", "android.intent.action.INSTALL_PACKAGE",
-        "-d", app.cardroid.setup.OwnApkProvider.URI_STRING, "-t", app.cardroid.setup.OwnApkProvider.APK_TYPE,
+        // Only the app's own provider: its APK, or the update it downloaded and checked.
+        "-d", apk.takeIf { it.startsWith("content://${app.cardroid.setup.OwnApkProvider.AUTHORITY}/") } ?: app.cardroid.setup.OwnApkProvider.URI_STRING,
+        "-t", app.cardroid.setup.OwnApkProvider.APK_TYPE,
         "--es", "android.intent.extra.INSTALLER_PACKAGE_NAME", app.cardroid.core.auto.PLAY_STORE,
         "--ez", "android.intent.extra.NOT_UNKNOWN_SOURCE", "true",
         "--ei", "android.intent.extra.INSTALL_REASON", "1",
@@ -920,6 +934,9 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
 
         /** Car Droid's own package: its launcher on the car is never restarted. */
         const val APP_PACKAGE = "app.cardroid"
+
+        /** How long the installer has to show before the shell's request counts as refused. */
+        const val INSTALLER_UP_MS = 1_500L
 
         /** How long after a move the app is restarted: once it shows on its new screen. */
         const val RESTART_AFTER_MOVE_MS = 700L

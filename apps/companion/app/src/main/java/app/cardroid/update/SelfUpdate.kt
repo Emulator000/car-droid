@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.cardroid.update
+
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.core.content.edit
+import app.cardroid.core.update.AppRelease
+import app.cardroid.core.update.RELEASES_REPO
+import app.cardroid.core.update.appReleaseOf
+import app.cardroid.core.update.checkDue
+import app.cardroid.core.update.gitHubReleaseOf
+import app.cardroid.core.update.isNewer
+import app.cardroid.debug.AppLog
+import app.cardroid.setup.AndroidAutoListing
+import app.cardroid.setup.OwnApkProvider
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import java.util.concurrent.Executors
+
+/**
+ * Car Droid updates itself from its GitHub releases: at most twice a day (the user can turn it
+ * off) it asks GitHub for the latest release and reads its release.json, the list the website
+ * reads too. A newer app is downloaded only when the user asks, checked against the SHA-256 the
+ * release lists and against the certificate this app is signed with, and installed through the
+ * same step that keeps Car Droid among Android Auto's apps (Google Play named as installer): the
+ * user confirms Android's update once. Nothing about the user is sent: GitHub sees an address
+ * asking for a public page.
+ */
+object SelfUpdate {
+    private const val TAG = "cardroid-update"
+    private const val PREFS = "self-update"
+    private const val ENABLED = "enabled"
+    private const val LAST_CHECK = "last-check"
+    private const val AGENT = "Car-Droid-update-check"
+    private const val AVAILABLE = "available"
+
+    /** What the phone screen shows about updates. */
+    sealed interface State {
+        data object None : State
+        data class Available(val release: AppRelease, val apkUrl: String) : State
+        data object Downloading : State
+        data class Failed(val why: String) : State
+    }
+
+    private val flow = MutableStateFlow<State>(State.None)
+    val state: StateFlow<State> = flow
+    private val worker = Executors.newSingleThreadExecutor()
+
+    fun enabled(context: Context) = prefs(context).getBoolean(ENABLED, true)
+
+    fun setEnabled(context: Context, on: Boolean) {
+        prefs(context).edit { putBoolean(ENABLED, on) }
+        if (on) checkIfDue(context, force = true) else flow.value = State.None
+    }
+
+    /** Asks GitHub when it is time (or now, [force]), off the main thread. */
+    fun checkIfDue(context: Context, force: Boolean = false) {
+        val app = context.applicationContext
+        if (!enabled(app)) return
+        val now = System.currentTimeMillis()
+        if (!force && !checkDue(prefs(app).getLong(LAST_CHECK, 0L), now) && flow.value !is State.Failed) {
+            // Not time to ask again: what the last answer offered, after the app restarted.
+            if (flow.value == State.None) restore(app)
+            return
+        }
+        worker.execute {
+            runCatching { check(app) }.onFailure { AppLog.w(TAG, "update check", it) }
+            prefs(app).edit { putLong(LAST_CHECK, now) }
+        }
+    }
+
+    private fun check(context: Context) {
+        val latest = gitHubReleaseOf(get("https://api.github.com/repos/$RELEASES_REPO/releases/latest", json = true)) ?: return
+        val list = latest.assets["release.json"] ?: return
+        val release = appReleaseOf(get(list)) ?: return
+        val apkUrl = latest.assets[release.apk] ?: return
+        val installed = installedVersion(context)
+        AppLog.i(TAG) { "latest release ${release.version}, installed $installed" }
+        val newer = isNewer(release.version, installed)
+        // Up to date: a download left from an update done is not needed any more.
+        if (!newer) OwnApkProvider.updateFile(context).delete()
+        prefs(context).edit {
+            if (newer) putString(AVAILABLE, listOf(release.version, release.apk, release.size, release.sha256, apkUrl).joinToString("\n")) else remove(AVAILABLE)
+        }
+        flow.value = if (newer) State.Available(release, apkUrl) else State.None
+    }
+
+    /** The update the last answer offered, while it is still newer than the app installed. */
+    private fun restore(context: Context) {
+        val p = prefs(context).getString(AVAILABLE, null)?.split("\n")?.takeIf { it.size == 5 } ?: return
+        val release = AppRelease(p[0], p[1], p[2].toLongOrNull() ?: return, p[3])
+        if (isNewer(release.version, installedVersion(context))) flow.value = State.Available(release, p[4])
+    }
+
+    /** Downloads the update, checks it, and starts Android's installer on it (the user confirms there). */
+    fun install(context: Context) {
+        val app = context.applicationContext
+        val available = flow.value as? State.Available ?: return
+        flow.value = State.Downloading
+        worker.execute {
+            val result = runCatching {
+                val file = OwnApkProvider.updateFile(app)
+                download(available.apkUrl, file, available.release)
+                check(sameSigner(app, file)) { "the download is not signed as Car Droid is" }
+                AndroidAutoListing.start(app, OwnApkProvider.UPDATE_URI)
+            }
+            result.onFailure { AppLog.w(TAG, "update", it) }
+            flow.value = when (val start = result.getOrNull()) {
+                AndroidAutoListing.Start.Started -> available
+                null -> State.Failed(result.exceptionOrNull()?.message ?: "the download failed")
+                else -> State.Failed("Android's installer did not start ($start)")
+            }
+        }
+    }
+
+    private fun download(url: String, file: File, release: AppRelease) {
+        file.parentFile?.mkdirs()
+        val part = File(file.path + ".part")
+        val digest = MessageDigest.getInstance("SHA-256")
+        open(url).inputStream.use { input ->
+            part.outputStream().use { out ->
+                val buf = ByteArray(64 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    digest.update(buf, 0, n)
+                    out.write(buf, 0, n)
+                }
+            }
+        }
+        val sum = digest.digest().joinToString("") { "%02x".format(it) }
+        if (part.length() != release.size || sum != release.sha256) {
+            part.delete()
+            error("the download does not match the release's checksum")
+        }
+        check(part.renameTo(file)) { "could not keep the download" }
+    }
+
+    /** The downloaded APK is signed with the certificate this app is signed with (Android checks it again). */
+    private fun sameSigner(context: Context, apk: File): Boolean {
+        val pm = context.packageManager
+        // An APK file's signing info comes back empty on some versions without the older flag too.
+        @Suppress("DEPRECATION")
+        val flags = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
+        val archive = signers(pm.getPackageArchiveInfo(apk.path, flags))
+        val own = signers(pm.getPackageInfo(context.packageName, flags))
+        if (archive.none { it in own }) android.util.Log.w(TAG, "signers: download ${archive.size}, app ${own.size}, none shared")
+        return archive.any { it in own }
+    }
+
+    /** The SHA-256 of each certificate an app is signed with (its history included). */
+    @Suppress("DEPRECATION")
+    private fun signers(info: android.content.pm.PackageInfo?): Set<List<Byte>> {
+        val s = info?.signingInfo
+        val certs = when {
+            s != null && s.hasMultipleSigners() -> s.apkContentsSigners
+            s != null && s.signingCertificateHistory != null -> s.signingCertificateHistory
+            else -> info?.signatures
+        } ?: return emptySet()
+        return certs.map { MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).toList() }.toSet()
+    }
+
+    private fun installedVersion(context: Context) =
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "0"
+
+    private fun open(url: String, json: Boolean = false): HttpURLConnection =
+        (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 30_000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", AGENT)
+            if (json) setRequestProperty("Accept", "application/vnd.github+json")
+            if (responseCode !in 200..299) error("GitHub answered $responseCode")
+        }
+
+    private fun get(url: String, json: Boolean = false): String = open(url, json).inputStream.bufferedReader().use { it.readText() }
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+}

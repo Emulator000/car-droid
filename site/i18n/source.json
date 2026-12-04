@@ -146,7 +146,7 @@
  "No. Car Droid uses Android’s own wireless debugging to start a small helper with the rights of the debugging shell, the rights a computer has over adb. The phone’s system is not modified, and turning developer options off stops the helper.",
  "No. Google Play accepts Android Auto apps only in set categories, such as navigation, media and messaging, and a launcher that opens any app on the car’s screen is not one of them. Car Droid is distributed outside Google Play, as an APK from the project’s GitHub releases, with a checksum for every file.",
  "No. Inside Android Auto, the app is all you need, on any car with Android Auto and a touchscreen, by cable or wireless. A Car Droid key, a supported wireless adapter flashed once, is only for full screen.",
- "No. The app has no account and sends no analytics or advertising data. It talks to the key or to Android Auto, and to the websites you open. To draw the streaming services’ icons it asks Google’s public icon service, which sees your IP address and the service’s web address.",
+ "No. The app has no account and sends no analytics or advertising data. It talks to the key or to Android Auto, and to the websites you open. To draw the streaming services’ icons it asks Google’s public icon service, which sees your IP address and the service’s web address. To look for its own updates (you can turn this off) it asks GitHub for its latest release, twice a day at most.",
  "No. The driver must never watch the screen while driving. Car Droid pauses video while the car moves. Passenger mode keeps it playing for passengers only; it is off by default and you turn it on yourself, where the law allows it.",
  "None",
  "Not applicable",

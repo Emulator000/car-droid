@@ -141,6 +141,11 @@ copied to the key over MTP.
 
 ## Releases
 
+Before tagging, write the version's section of `CHANGELOG.md`: the app shows it once after an
+update (and the whole file from the debug menu), and the release notes start from it. The app
+updates itself from the latest GitHub release's `release.json`; to try that, build an APK that
+claims an older version with `-Pcardroid.versionName=0.1.0 -Pcardroid.versionCode=2000`.
+
 `contrib/release/build.sh` (`all`, `desktop`, `android`, `linux-x86_64`, `windows-x86_64`,
 `macos-arm64`, `macos-x86_64`) builds into `dist/`: the app (APK and App Bundle, signed with the
 upload key from `contrib/release/new-upload-key.sh`, kept in `local/signing/` and never committed),

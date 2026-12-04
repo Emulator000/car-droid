@@ -148,6 +148,7 @@ Open Car Droid on the phone, then **Settings → Show**.
 | **Car Droid in Android Auto's apps** | Puts Car Droid among Android Auto's apps (Way 2). |
 | **Inside Android Auto, also with a Car Droid key** | With a key, open Car Droid inside Android Auto instead of full screen. |
 | **Android Auto's map in the launcher** | Shows Android Auto's map beside your apps (on by default; uses more battery). |
+| **Check for updates** | Twice a day at most, asks GitHub for Car Droid's latest release and offers a newer one on the main screen; **Update** downloads it, checks it and opens Android's installer, and Car Droid stays among Android Auto's apps (on by default). |
 | **Start the helper without a PC** | Pairs wireless debugging again, if the helper stopped working. |
 
 ## Before a drive

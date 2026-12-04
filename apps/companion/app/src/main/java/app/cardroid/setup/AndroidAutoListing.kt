@@ -101,8 +101,11 @@ object AndroidAutoListing {
         AppLog.i(TAG) { "install by $tried: ${if (listed(context)) "kept" else "lost"} Google Play's name" }
     }
 
-    /** Starts Android's installer on Car Droid's own APK, the way this phone keeps the name. */
-    fun start(context: Context): Start {
+    /**
+     * Starts Android's installer on Car Droid's own APK (or on [apk], an update it downloaded and
+     * checked), the way this phone keeps Google Play's name.
+     */
+    fun start(context: Context, apk: Uri = OwnApkProvider.URI): Start {
         val helper = Helper.service
         val launch = nextLaunch(worked(context), lost(context), helperRunning = helper != null) ?: return Start.Unavailable
         val installer = installer(context) ?: return Start.Failed
@@ -121,10 +124,17 @@ object AndroidAutoListing {
             .putLong(PENDING_AT, System.currentTimeMillis())
             .apply()
         val ok = when (launch) {
-            InstallerLaunch.Shell -> runCatching { helper?.startPlayInstall(installer.flattenToString()) == true }.getOrDefault(false)
-            InstallerLaunch.App -> runCatching { context.startActivity(installIntent().setComponent(installer).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+            InstallerLaunch.Shell -> runCatching { helper?.startPlayInstall(installer.flattenToString(), apk.toString()) == true }.getOrDefault(false)
+            InstallerLaunch.App -> runCatching {
+                context.startActivity(installIntent(apk).setComponent(installer).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            }.isSuccess
         }
         AppLog.i(TAG) { "installer started by $launch: $ok" }
+        if (!ok && launch == InstallerLaunch.Shell) {
+            // Refused for the shell on this phone: never this way again, the app's own way now.
+            prefs(context).edit().putStringSet(LOST, lost(context).map { it.name }.toSet() + launch.name).remove(PENDING).apply()
+            return start(context, apk)
+        }
         return if (ok) Start.Started else Start.Failed
     }
 
@@ -197,8 +207,8 @@ object AndroidAutoListing {
         prefs(context).getString(WORKED, null)?.let { runCatching { InstallerLaunch.valueOf(it) }.getOrNull() }
 
     /** The same request as the helper's (PrivilegedService.startPlayInstall), from the app. */
-    private fun installIntent() = Intent(Intent.ACTION_INSTALL_PACKAGE)
-        .setDataAndType(OwnApkProvider.URI, OwnApkProvider.APK_TYPE)
+    private fun installIntent(apk: Uri = OwnApkProvider.URI) = Intent(Intent.ACTION_INSTALL_PACKAGE)
+        .setDataAndType(apk, OwnApkProvider.APK_TYPE)
         .putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, PLAY_STORE)
         .putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
         .putExtra("android.intent.extra.INSTALL_REASON", 1)

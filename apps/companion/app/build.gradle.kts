@@ -39,6 +39,13 @@ val brandLicences = tasks.register<BrandFiles>("brandLicences") {
     asResources.set(false)
 }
 
+// The changelog the app shows (What's new, the debug menu's Changelog): the repository's own.
+val changelog = tasks.register<BrandFiles>("changelog") {
+    files.from(rootProject.file("../../CHANGELOG.md"))
+    subdir.set("")
+    asResources.set(false)
+}
+
 // The version from git: the name from `git describe`, the code from the commit count, which grows
 // with every commit as the Play Store requires of every upload.
 fun git(vararg args: String): String? = runCatching {
@@ -68,9 +75,10 @@ android {
         targetSdk = 37
         // Kept above the codes of earlier test builds (commits + 1000): the version code only has
         // to keep rising.
-        versionCode = commits + 2000
+        // -Pcardroid.versionCode / -Pcardroid.versionName: a test build that claims another version (self-update).
+        versionCode = (findProperty("cardroid.versionCode") as String?)?.toInt() ?: (commits + 2000)
         // From the tag: "0.1.1" at the tag v0.1.1, "0.1.1-4-gabc1234" four commits later.
-        versionName = described.removePrefix("v")
+        versionName = (findProperty("cardroid.versionName") as String?) ?: described.removePrefix("v")
     }
 
     signingConfigs {
@@ -142,6 +150,7 @@ androidComponents {
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(brandFonts, BrandFiles::outputDir)
         variant.sources.assets?.addGeneratedSourceDirectory(brandLicences, BrandFiles::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(changelog, BrandFiles::outputDir)
         if (variant.buildType == "release" && project.hasProperty("playStore")) {
             val strip = project.tasks.register<WithoutAndroidAutoApp>("strip${variant.name.replaceFirstChar { it.uppercase() }}AndroidAutoApp")
             variant.artifacts.use(strip)

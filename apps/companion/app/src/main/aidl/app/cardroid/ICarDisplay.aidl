@@ -71,7 +71,7 @@ interface ICarDisplay {
     // Starts Android's installer (`installer`, package/class) on the phone's own screen on Car
     // Droid's own APK, with Google Play named as installer: Android Auto lists Car Droid's car
     // app only then. The user confirms the update there.
-    boolean startPlayInstall(String installer) = 30;
+    boolean startPlayInstall(String installer, String apk) = 30;
     // Every app icon along Android Auto's rail: count, then for each its middle (x, y) in the
     // rail's pixels and its picture as a `grid` x `grid` of average colours (ARGB, row by row).
     int[] androidAutoRailIcons(int grid) = 31;
