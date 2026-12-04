@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="car_rail_home">主页</string>
+    <string name="car_rail_back">返回</string>
+    <string name="car_rail_more">更多</string>
+    <string name="car_rail_split">分屏</string>
+    <string name="car_rail_float">悬浮窗</string>
+    <string name="car_rail_fullscreen">全屏（按返回键退出）</string>
+    <string name="car_rail_recent_calls">最近通话</string>
+    <string name="car_rail_phone_settings">手机设置</string>
+    <string name="car_battery_percent">%1$d%%</string>
+
+    <string name="car_chooser_title">选择汽车上显示的内容</string>
+    <string name="car_chooser_android_auto_line">地图、通话和音乐</string>
+    <string name="car_chooser_car_droid_line">来自手机的应用、网页和视频</string>
+    <plurals name="car_chooser_countdown">
+        <item quantity="other">Android Auto 将在 %1$d 秒后自动打开</item>
+    </plurals>
+
+    <string name="car_paused_title">车辆行驶中，已暂停</string>
+    <string name="car_paused_text">声音继续播放。可以在手机上的 Car Droid 中允许供乘客使用。</string>
+
+    <string name="car_greeting_morning">早上好</string>
+    <string name="car_greeting_afternoon">下午好</string>
+    <string name="car_greeting_evening">晚上好</string>
+    <string name="car_search_hint">搜索应用和服务</string>
+    <string name="car_search_clear">清除</string>
+    <string name="car_desktop">桌面模式</string>
+
+    <string name="car_section_continue">继续使用</string>
+    <string name="car_close_all">全部关闭</string>
+    <string name="car_continue_card">继续</string>
+    <string name="car_continue_card_website">网站</string>
+    <string name="car_navigation_card">Android Auto 地图</string>
+    <string name="car_section_your_apps">你的应用</string>
+    <string name="car_apps_matching">与“%1$s”匹配的应用</string>
+    <string name="car_nothing_called">没有找到“%1$s”</string>
+
+    <string name="car_watch_title">影视</string>
+    <string name="car_watch_badge">仅供乘客使用，请安全驾驶！</string>
+    <string name="car_watch_arrange_hint">长按并拖动可调整顺序</string>
+    <plurals name="car_watch_show_hidden">
+        <item quantity="other">显示 %1$d 个已隐藏项</item>
+    </plurals>
+    <string name="car_watch_empty">长按一个应用并拖到这里，即可从此面板观看。</string>
+    <string name="car_watch_remove_zone">拖到这里即可从影视中移除</string>
+    <string name="car_watch_note_app_only">网站可能要求使用其应用</string>
+    <string name="car_watch_note_account">你的账号</string>
+    <string name="car_watch_note_website">网站</string>
+    <string name="car_watch_note_app">应用</string>
+
+    <string name="car_browser_label">车载浏览器</string>
+    <string name="car_sign_in_label">为汽车登录</string>
+    <string name="car_browser_sign_in_title">为汽车登录：%1$s</string>
+    <string name="car_browser_reload">重新加载</string>
+    <string name="car_browser_desktop_site">桌面版网站</string>
+
+    <string name="car_phone_apps">手机应用</string>
+    <string name="car_phone_apps_opening">正在此屏幕上打开你的手机应用…</string>
+    <string name="car_phone_apps_open_again">重新打开</string>
+
+    <string name="car_auto_key_full_screen">Car Droid 正在使用这辆车的整个屏幕。如需 Android Auto 的地图，请在下方选择“地图”。</string>
+    <string name="car_auto_full_screen">全屏</string>
+    <string name="car_auto_needs_helper">Car Droid 的辅助程序尚未运行。一旦手机连上家里的 Wi-Fi 或 Car Droid 适配器的 Wi-Fi，它就会自行启动。</string>
+    <string name="car_auto_no_touchscreen">Car Droid 需要配有触摸屏的汽车。</string>
+    <string name="car_auto_starting">正在启动…</string>
+
+    <string name="car_notification_channel">车载显示</string>
+    <string name="car_notification_ready">已准备好上车</string>
+    <string name="car_notification_connected">已连接到%1$s</string>
+    <string name="car_notification_stop">停止</string>
+
+    <string name="car_where_agent">位于 %1$s 的代理程序</string>
+    <string name="car_where_key">此 Wi-Fi 上的适配器</string>
+
+    <string name="car_not_nearby_helper">Car Droid 的辅助程序尚未运行。</string>
+    <string name="car_not_nearby_no_key">附近没有 Car Droid 适配器（适配器是可选的）。</string>
+    <string name="car_cannot_reach">无法连接%1$s（端口 %2$d）：%3$s</string>
+    <string name="car_cannot_reach_blocked">无法连接%1$s（端口 %2$d）：%3$s（Android 阻止了连接：请允许应用查找本地网络上的设备）</string>
+
+    <string name="car_problem_no_helper">辅助程序未运行：车载显示需要它来显示应用并接收汽车上的触摸操作。</string>
+    <string name="car_problem_key_refused">适配器拒绝了应用：%1$s</string>
+    <string name="car_problem_create_display">无法创建车载显示：%1$s</string>
+    <string name="car_problem_release_display">无法释放车载显示：%1$s</string>
+    <string name="car_problem_encoder">无法控制视频编码器：%1$s</string>
+    <string name="car_problem_touch">无法传递汽车上的触摸操作：%1$s</string>
+    <string name="car_problem_panel">无法切换手机屏幕：%1$s</string>
+    <string name="car_problem_launcher">无法显示车载启动器：%1$s</string>
+    <string name="car_problem_chooser">无法在车上显示选择界面：%1$s</string>
+    <string name="car_problem_key">无法与适配器通信：%1$s</string>
+    <string name="car_error_helper_not_running">辅助程序未运行</string>
+    <string name="car_error_display_refused">Android 拒绝了车载显示</string>
+</resources>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="car_rail_home">ホーム</string>
+    <string name="car_rail_back">戻る</string>
+    <string name="car_rail_more">その他</string>
+    <string name="car_rail_split">分割画面</string>
+    <string name="car_rail_float">フローティングウィンドウ</string>
+    <string name="car_rail_fullscreen">全画面（「戻る」で解除）</string>
+    <string name="car_rail_recent_calls">最近の通話</string>
+    <string name="car_rail_phone_settings">スマートフォンの設定</string>
+    <string name="car_battery_percent">%1$d%%</string>
+
+    <string name="car_chooser_title">車に表示するものを選択</string>
+    <string name="car_chooser_android_auto_line">地図、通話、音楽</string>
+    <string name="car_chooser_car_droid_line">スマートフォンのアプリ、ウェブ、動画</string>
+    <plurals name="car_chooser_countdown">
+        <item quantity="other">%1$d 秒後に Android Auto が自動的に開きます</item>
+    </plurals>
+
+    <string name="car_paused_title">走行中のため一時停止中</string>
+    <string name="car_paused_text">音声は再生を続けます。同乗者による利用は、スマートフォンの Car Droid で許可できます。</string>
+
+    <string name="car_greeting_morning">おはようございます</string>
+    <string name="car_greeting_afternoon">こんにちは</string>
+    <string name="car_greeting_evening">こんばんは</string>
+    <string name="car_search_hint">アプリとサービスを検索</string>
+    <string name="car_search_clear">クリア</string>
+    <string name="car_desktop">デスクトップ</string>
+
+    <string name="car_section_continue">続きから</string>
+    <string name="car_close_all">すべて閉じる</string>
+    <string name="car_continue_card">続きから</string>
+    <string name="car_continue_card_website">ウェブサイト</string>
+    <string name="car_navigation_card">Android Auto の地図</string>
+    <string name="car_section_your_apps">アプリ</string>
+    <string name="car_apps_matching">「%1$s」に一致するアプリ</string>
+    <string name="car_nothing_called">「%1$s」は見つかりませんでした</string>
+
+    <string name="car_watch_title">Watch</string>
+    <string name="car_watch_badge">同乗者専用。安全運転を。</string>
+    <string name="car_watch_arrange_hint">長押ししてドラッグで並べ替え</string>
+    <plurals name="car_watch_show_hidden">
+        <item quantity="other">非表示の %1$d 件を表示</item>
+    </plurals>
+    <string name="car_watch_empty">アプリを長押ししてここにドラッグすると、このパネルから視聴できます。</string>
+    <string name="car_watch_remove_zone">ここにドロップすると Watch から外します</string>
+    <string name="car_watch_note_app_only">アプリを求められる場合あり</string>
+    <string name="car_watch_note_account">アカウントあり</string>
+    <string name="car_watch_note_website">ウェブサイト</string>
+    <string name="car_watch_note_app">アプリ</string>
+
+    <string name="car_browser_label">車用ブラウザ</string>
+    <string name="car_sign_in_label">車用にログイン</string>
+    <string name="car_browser_sign_in_title">車用にログイン：%1$s</string>
+    <string name="car_browser_reload">再読み込み</string>
+    <string name="car_browser_desktop_site">PC 版サイト</string>
+
+    <string name="car_phone_apps">スマホのアプリ</string>
+    <string name="car_phone_apps_opening">この画面にスマートフォンのアプリを開いています…</string>
+    <string name="car_phone_apps_open_again">もう一度開く</string>
+
+    <string name="car_auto_key_full_screen">Car Droid がこの車の画面全体を使っています。Android Auto の地図を使うには、下の「マップ」を選んでください。</string>
+    <string name="car_auto_full_screen">全画面</string>
+    <string name="car_auto_needs_helper">Car Droid のヘルパーはまだ動作していません。スマートフォンが自宅の Wi-Fi か Car Droid アダプターの Wi-Fi に接続すると、すぐに自動的に起動します。</string>
+    <string name="car_auto_no_touchscreen">Car Droid を使うには、タッチスクリーン付きの車が必要です。</string>
+    <string name="car_auto_starting">起動しています…</string>
+
+    <string name="car_notification_channel">車用ディスプレイ</string>
+    <string name="car_notification_ready">車で使う準備ができました</string>
+    <string name="car_notification_connected">%1$s に接続しています</string>
+    <string name="car_notification_stop">停止</string>
+
+    <string name="car_where_agent">%1$s のエージェント</string>
+    <string name="car_where_key">この Wi-Fi 上のアダプター</string>
+
+    <string name="car_not_nearby_helper">Car Droid のヘルパーはまだ動作していません。</string>
+    <string name="car_not_nearby_no_key">近くに Car Droid アダプターが見つかりません（アダプターは任意です）。</string>
+    <string name="car_cannot_reach">%1$s（ポート %2$d）に接続できません：%3$s</string>
+    <string name="car_cannot_reach_blocked">%1$s（ポート %2$d）に接続できません：%3$s（Android がブロックしました。ローカル ネットワーク上のデバイスを検出することをアプリに許可してください）</string>
+
+    <string name="car_problem_no_helper">ヘルパーが動作していません。車用ディスプレイがアプリを表示し、車の画面でのタッチを受け取るには、ヘルパーが必要です。</string>
+    <string name="car_problem_key_refused">アダプターがアプリを拒否しました：%1$s</string>
+    <string name="car_problem_create_display">車用ディスプレイを作成できませんでした：%1$s</string>
+    <string name="car_problem_release_display">車用ディスプレイを解放できませんでした：%1$s</string>
+    <string name="car_problem_encoder">動画エンコーダーを動かせませんでした：%1$s</string>
+    <string name="car_problem_touch">車の画面でのタッチを伝えられませんでした：%1$s</string>
+    <string name="car_problem_panel">スマートフォンの画面を切り替えられませんでした：%1$s</string>
+    <string name="car_problem_launcher">車のランチャーを表示できませんでした：%1$s</string>
+    <string name="car_problem_chooser">車に選択画面を表示できませんでした：%1$s</string>
+    <string name="car_problem_key">アダプターと通信できませんでした：%1$s</string>
+    <string name="car_error_helper_not_running">ヘルパーが動作していません</string>
+    <string name="car_error_display_refused">Android が車用ディスプレイを拒否しました</string>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_finish_setup">Conclua a configuração</string>
+    <string name="home_helper_not_running">O helper do app não está rodando. É ele que permite que a tela do carro mostre seus apps e receba os toques do carro.</string>
+    <string name="home_off">O Car Droid está desligado</string>
+    <string name="home_turn_on_hint">Ligue-o: ele mantém o helper rodando para o carro, dentro do Android Auto ou com uma chave Car Droid.</string>
+    <string name="home_key_refused">A chave recusou o app</string>
+    <string name="home_check_key">Verifique a chave e tente de novo.</string>
+    <string name="home_on_car">No carro</string>
+    <string name="home_shows_inside_android_auto">O Car Droid aparece dentro do Android Auto.</string>
+    <string name="home_apps_on_car">Seus apps aparecem na tela do carro. Mantenha pressionado o canto dela para voltar ao Android Auto.</string>
+    <string name="home_paused_driving">Pausado ao dirigir</string>
+    <string name="home_car_moving">O carro está em movimento: o vídeo espera até ele parar.</string>
+    <string name="home_ready">Pronto</string>
+    <string name="home_connected_open_inside">Conectado com %1$s. O Car Droid abre dentro do Android Auto: toque nele entre os apps do Android Auto.</string>
+    <string name="home_connected_show_on_car">Conectado com %1$s. Mostre seus apps no carro ou mantenha pressionado o canto da tela do carro.</string>
+    <string name="home_the_key">a chave</string>
+    <string name="home_pairing_with_key">Pareando com a chave…</string>
+    <string name="home_connecting_to_key">Conectando à chave…</string>
+    <string name="home_keep_connected">Mantenha o celular conectado à chave (Android Auto sem fio).</string>
+    <string name="home_ready_for_car">Pronto para o carro</string>
+    <string name="home_open_among_android_auto_apps">No carro, abra o Car Droid entre os apps do Android Auto (USB ou sem fio). Uma chave Car Droid, se você tiver uma, dá a ele a tela inteira.</string>
+
+    <string name="home_key_did_not_switch">A chave não trocou a tela do carro. Mantenha pressionado o canto da tela do carro ou tente de novo.</string>
+    <string name="home_key_did_not_switch_back">A chave não desfez a troca. Mantenha pressionado o canto da tela do carro para voltar ao Android Auto.</string>
+    <string name="home_display_did_not_start">A tela do carro não iniciou. Tente de novo.</string>
+    <string name="home_display_did_not_stop">A tela do carro não desligou. Tente de novo.</string>
+    <string name="home_helper_did_not_start">O helper não iniciou. Faça a configuração de novo.</string>
+
+    <string name="home_action_set_up">Continuar configuração</string>
+    <string name="home_action_turn_on">Ligar</string>
+    <string name="home_action_turn_off">Desligar</string>
+    <string name="home_action_show_on_car">Mostrar no carro</string>
+    <string name="home_action_back_to_android_auto">Voltar ao Android Auto</string>
+    <string name="home_action_try_again">Tentar de novo</string>
+
+    <string name="home_helper_needed">O Car Droid precisa do helper para mostrar seus apps no carro: abra o Car Droid no celular para iniciá-lo.</string>
+    <string name="home_key_refused_because">A chave recusou o app: %1$s</string>
+    <string name="home_helper_stopped">O helper parou, e a tela do carro precisa dele: inicie-o de novo pelo app.</string>
+
+    <string name="home_not_pairing_code">Este não é um código de pareamento do Car Droid.</string>
+    <string name="home_pairing_other_version">Este código de pareamento é de outra versão do software da chave.</string>
+    <string name="home_pairing_no_token">O código de pareamento não traz um token válido.</string>
+    <string name="home_pairing_no_port">O código de pareamento não traz uma porta válida.</string>
+    <string name="home_pairing_empty_address">O endereço do código de pareamento está vazio.</string>
+</resources>

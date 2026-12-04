@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="car_rail_home">الرئيسية</string>
+    <string name="car_rail_back">رجوع</string>
+    <string name="car_rail_more">المزيد</string>
+    <string name="car_rail_split">تقسيم الشاشة</string>
+    <string name="car_rail_float">نافذة عائمة</string>
+    <string name="car_rail_fullscreen">ملء الشاشة (زر الرجوع للخروج)</string>
+    <string name="car_rail_recent_calls">المكالمات الأخيرة</string>
+    <string name="car_rail_phone_settings">إعدادات الهاتف</string>
+    <string name="car_battery_percent">%1$d%%</string>
+
+    <string name="car_chooser_title">اختر ما تعرضه السيارة</string>
+    <string name="car_chooser_android_auto_line">الخرائط والمكالمات والموسيقى</string>
+    <string name="car_chooser_car_droid_line">التطبيقات والويب والفيديو من هاتفك</string>
+    <plurals name="car_chooser_countdown">
+        <item quantity="zero">يُفتح Android Auto تلقائيًا خلال %1$d ثانية</item>
+        <item quantity="one">يُفتح Android Auto تلقائيًا خلال ثانية واحدة</item>
+        <item quantity="two">يُفتح Android Auto تلقائيًا خلال ثانيتين</item>
+        <item quantity="few">يُفتح Android Auto تلقائيًا خلال %1$d ثوانٍ</item>
+        <item quantity="many">يُفتح Android Auto تلقائيًا خلال %1$d ثانية</item>
+        <item quantity="other">يُفتح Android Auto تلقائيًا خلال %1$d ثانية</item>
+    </plurals>
+
+    <string name="car_paused_title">متوقف مؤقتًا أثناء سير السيارة</string>
+    <string name="car_paused_text">يستمر تشغيل الصوت. يمكن السماح بالاستخدام من قِبل الركّاب في Car Droid على الهاتف.</string>
+
+    <string name="car_greeting_morning">صباح الخير</string>
+    <string name="car_greeting_afternoon">طاب نهارك</string>
+    <string name="car_greeting_evening">مساء الخير</string>
+    <string name="car_search_hint">ابحث في التطبيقات والخدمات</string>
+    <string name="car_search_clear">مسح</string>
+    <string name="car_desktop">سطح المكتب</string>
+
+    <string name="car_section_continue">متابعة</string>
+    <string name="car_close_all">إغلاق الكل</string>
+    <string name="car_continue_card">متابعة</string>
+    <string name="car_continue_card_website">موقع ويب</string>
+    <string name="car_navigation_card">خريطة Android Auto</string>
+    <string name="car_section_your_apps">تطبيقاتك</string>
+    <string name="car_apps_matching">تطبيقات تطابق «%1$s»</string>
+    <string name="car_nothing_called">لا شيء باسم «%1$s»</string>
+
+    <string name="car_watch_title">مشاهدة</string>
+    <string name="car_watch_badge">للركّاب فقط، قُد بأمان!</string>
+    <string name="car_watch_arrange_hint">اضغط مطوّلًا واسحب للترتيب</string>
+    <plurals name="car_watch_show_hidden">
+        <item quantity="zero">إظهار المخفية (%1$d)</item>
+        <item quantity="one">إظهار المخفية (%1$d)</item>
+        <item quantity="two">إظهار المخفية (%1$d)</item>
+        <item quantity="few">إظهار المخفية (%1$d)</item>
+        <item quantity="many">إظهار المخفية (%1$d)</item>
+        <item quantity="other">إظهار المخفية (%1$d)</item>
+    </plurals>
+    <string name="car_watch_empty">اضغط مطوّلًا على تطبيق واسحبه إلى هنا لمشاهدته من هذه اللوحة.</string>
+    <string name="car_watch_remove_zone">أفلِته هنا لإزالته من «مشاهدة»</string>
+    <string name="car_watch_note_app_only">قد يطلب الموقع تطبيقه</string>
+    <string name="car_watch_note_account">حسابك</string>
+    <string name="car_watch_note_website">موقع ويب</string>
+    <string name="car_watch_note_app">تطبيق</string>
+
+    <string name="car_browser_label">متصفح السيارة</string>
+    <string name="car_sign_in_label">تسجيل الدخول للسيارة</string>
+    <string name="car_browser_sign_in_title">تسجيل الدخول للسيارة: %1$s</string>
+    <string name="car_browser_reload">إعادة التحميل</string>
+    <string name="car_browser_desktop_site">موقع سطح المكتب</string>
+
+    <string name="car_phone_apps">تطبيقات الهاتف</string>
+    <string name="car_phone_apps_opening">جارٍ فتح تطبيقات هاتفك على هذه الشاشة…</string>
+    <string name="car_phone_apps_open_again">فتح مجددًا</string>
+
+    <string name="car_auto_key_full_screen">يستخدم Car Droid شاشة هذه السيارة كلها. لخريطة Android Auto، اختر «الخرائط» أدناه.</string>
+    <string name="car_auto_full_screen">ملء الشاشة</string>
+    <string name="car_auto_needs_helper">البرنامج المساعد لـ Car Droid لا يعمل بعد. سيبدأ تلقائيًا بمجرد اتصال الهاتف بشبكة Wi-Fi في منزلك أو بشبكة Wi-Fi الخاصة بمحوّل Car Droid.</string>
+    <string name="car_auto_no_touchscreen">يحتاج Car Droid إلى سيارة مزوّدة بشاشة لمس.</string>
+    <string name="car_auto_starting">جارٍ البدء…</string>
+
+    <string name="car_notification_channel">عرض السيارة</string>
+    <string name="car_notification_ready">جاهز للسيارة</string>
+    <string name="car_notification_connected">متصل مع %1$s</string>
+    <string name="car_notification_stop">إيقاف</string>
+
+    <string name="car_where_agent">الوكيل على العنوان %1$s</string>
+    <string name="car_where_key">المحوّل على شبكة Wi-Fi هذه</string>
+
+    <string name="car_not_nearby_helper">البرنامج المساعد لـ Car Droid لا يعمل بعد.</string>
+    <string name="car_not_nearby_no_key">لا يوجد محوّل Car Droid في النطاق (المحوّل اختياري).</string>
+    <string name="car_cannot_reach">تعذّر الوصول إلى %1$s (المنفذ %2$d): %3$s</string>
+    <string name="car_cannot_reach_blocked">تعذّر الوصول إلى %1$s (المنفذ %2$d): %3$s (حظره Android: اسمح للتطبيق بالعثور على الأجهزة في الشبكة المحلية)</string>
+
+    <string name="car_problem_no_helper">البرنامج المساعد لا يعمل: يحتاج إليه عرض السيارة لإظهار التطبيقات واستقبال لمسات السيارة.</string>
+    <string name="car_problem_key_refused">رفض المحوّل التطبيق: %1$s</string>
+    <string name="car_problem_create_display">تعذّر إنشاء عرض السيارة: %1$s</string>
+    <string name="car_problem_release_display">تعذّر تحرير عرض السيارة: %1$s</string>
+    <string name="car_problem_encoder">تعذّر تشغيل مرمّز الفيديو: %1$s</string>
+    <string name="car_problem_touch">تعذّر تمرير لمسة السيارة: %1$s</string>
+    <string name="car_problem_panel">تعذّر تبديل شاشة الهاتف: %1$s</string>
+    <string name="car_problem_launcher">تعذّر عرض واجهة تطبيقات السيارة: %1$s</string>
+    <string name="car_problem_chooser">تعذّر عرض الاختيار على السيارة: %1$s</string>
+    <string name="car_problem_key">تعذّر التواصل مع المحوّل: %1$s</string>
+    <string name="car_error_helper_not_running">البرنامج المساعد لا يعمل</string>
+    <string name="car_error_display_refused">رفض Android عرض السيارة</string>
+</resources>

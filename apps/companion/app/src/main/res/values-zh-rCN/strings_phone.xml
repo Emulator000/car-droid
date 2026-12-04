@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <string name="phone_whats_new_title">Car Droid %1$s 更新内容</string>
+    <string name="phone_changelog_ok">确定</string>
+
+    <string name="phone_phase_setup">需要设置</string>
+    <string name="phone_phase_off">车载显示已关闭</string>
+    <string name="phone_phase_looking">车载显示已开启</string>
+    <string name="phone_phase_ready">已连接</string>
+    <string name="phone_phase_on_car">在车上</string>
+    <string name="phone_phase_paused">已暂停</string>
+    <string name="phone_phase_problem">出现问题</string>
+
+    <string name="phone_details_title">详细信息</string>
+    <string name="phone_details_helper">辅助程序</string>
+    <string name="phone_details_helper_running">运行中</string>
+    <string name="phone_details_helper_not_running">未运行</string>
+    <string name="phone_details_key">适配器</string>
+    <string name="phone_details_key_connected">已连接：%1$s</string>
+    <string name="phone_details_key_not_looked_for">尚未查找</string>
+    <string name="phone_details_car_display">车载显示</string>
+    <string name="phone_details_car_display_none">尚未创建</string>
+
+    <string name="phone_passenger_allowed">供乘客使用：已允许</string>
+    <string name="phone_passenger_not_allowed">供乘客使用：不允许</string>
+    <string name="phone_passenger_allowed_summary">Android Auto 内的 Car Droid：车辆行驶时画面继续显示，仅供乘客观看。</string>
+    <string name="phone_passenger_not_allowed_summary">Android Auto 内的 Car Droid：车辆行驶时画面暂停。</string>
+    <string name="phone_passenger_change">更改</string>
+
+    <string name="phone_aa_listing_title">Android Auto 应用中的 Car Droid</string>
+    <string name="phone_aa_listing_listed">Android Auto 已列出 Car Droid。如果那里没有它，请重启一次手机。</string>
+    <string name="phone_aa_listing_not_listed">Android Auto 只列出从 Google Play 安装的应用。Car Droid 会重新安装自己一次，并注明来源为 Google Play：Android 询问时，请点按“更新”。</string>
+    <string name="phone_aa_listing_started">请点按“更新”。Car Droid 会重新启动；再次打开即可查看结果。</string>
+    <string name="phone_aa_listing_needs_permission">请允许 Car Droid 安装应用，然后返回并再次点按“开始设置”。</string>
+    <string name="phone_aa_listing_unavailable">这部手机两种方式都没有保留 Google Play 作为来源。点按“开始设置”从头再试一次。</string>
+    <string name="phone_aa_listing_failed">无法启动 Android 的安装程序。辅助程序是否正在运行？</string>
+    <string name="phone_aa_listing_set_up">开始设置</string>
+
+    <string name="phone_inside_aa_title">有 Car Droid 适配器时也在 Android Auto 内打开</string>
+    <string name="phone_inside_aa_on">即使车上有 Car Droid 适配器，Car Droid 也会在 Android Auto 内、在其应用之中打开。不使用全屏。</string>
+    <string name="phone_inside_aa_off">车上有 Car Droid 适配器时，Car Droid 会占满整个屏幕。开启后：改为在 Android Auto 内打开。</string>
+
+    <string name="phone_performance_title">性能模式</string>
+    <string name="phone_performance_summary">使用汽车的完整帧率和画质（大多数汽车为 60 fps），并以手机所能达到的最快速度捕获 Android Auto 的地图。耗电量会明显增加，手机也会发热。</string>
+
+    <string name="phone_sound_delay_title">音画同步</string>
+    <string name="phone_sound_delay_summary">播放内容时，画面会等待声音 %1$d 毫秒。如果车上的声音比画面晚，请调高；如果声音比画面早，请调低。</string>
+
+    <string name="phone_update_available_title">Car Droid %1$s 已发布</string>
+    <string name="phone_update_available_summary">从本项目的 GitHub 发布页下载，并在 Android 安装前进行校验。Car Droid 会继续保留在 Android Auto 的应用中。</string>
+    <string name="phone_update_button">更新</string>
+    <string name="phone_update_downloading">正在下载更新…</string>
+    <string name="phone_update_failed_title">更新未能安装</string>
+    <string name="phone_update_try_again">重试</string>
+
+    <string name="phone_update_failed_signer">下载的文件与 Car Droid 的签名不一致。</string>
+    <string name="phone_update_failed_checksum">下载的文件与发布版本的校验和不符。</string>
+    <string name="phone_update_failed_keep">无法保存下载的文件。</string>
+    <string name="phone_update_failed_download">下载失败。</string>
+    <string name="phone_update_failed_github">GitHub 返回了 %1$s。</string>
+    <string name="phone_update_failed_installer">Android 的安装程序未能启动（%1$s）。</string>
+    <string name="phone_update_failed_other">%1$s。</string>
+
+    <string name="phone_updates_title">检查更新</string>
+    <string name="phone_updates_summary">每次 Car Droid 启动时，以及运行期间最多每 15 分钟一次，它会向 GitHub 查询最新的发布版本；不会发送任何关于你的信息。有新版本时会显示在此屏幕顶部，未经你同意绝不会安装。</string>
+    <string name="phone_updates_check_now">立即检查</string>
+    <string name="phone_updates_asking">正在查询 GitHub…</string>
+    <string name="phone_updates_latest">Car Droid %1$s 已是最新版本。</string>
+    <string name="phone_updates_newer">Car Droid %1$s 已发布：“更新”按钮在顶部。</string>
+    <string name="phone_updates_failed">无法连接 GitHub。请稍后重试。</string>
+
+    <string name="phone_aa_map_title">启动器中的 Android Auto 地图</string>
+    <string name="phone_aa_map_summary">让 Android Auto 在后台持续绘制，使其地图显示在你的应用旁边；会更耗电。关闭时：“地图”磁贴会打开 Android Auto。</string>
+
+    <string name="phone_wireless_helper_title">无需电脑即可启动辅助程序</string>
+    <string name="phone_wireless_helper_paired">已通过无线调试配对。</string>
+    <string name="phone_wireless_helper_unpaired">只需配对一次：在“无线调试”中，点按“使用配对码配对设备”，然后在我们的通知中输入配对码。</string>
+    <string name="phone_wireless_helper_pair">配对</string>
+    <string name="phone_wireless_helper_pair_again">重新配对</string>
+
+    <string name="phone_settings_title">设置</string>
+    <string name="phone_card_show">展开</string>
+    <string name="phone_card_hide">收起</string>
+
+    <string name="phone_debug_page_on">调试页面已开启：在顶部的 ⋮ 中</string>
+    <string name="phone_debug_page_off">调试页面已关闭</string>
+    <plurals name="phone_debug_taps_to_turn_on">
+        <item quantity="other">再点按 %1$d 次即可开启调试页面</item>
+    </plurals>
+    <plurals name="phone_debug_taps_to_turn_off">
+        <item quantity="other">再点按 %1$d 次即可关闭调试页面</item>
+    </plurals>
+
+    <string name="phone_accounts_title">流媒体账号</string>
+    <string name="phone_accounts_summary">在这部手机的 Chrome 中登录，就等于在车上登录。在这里登录一次即可。</string>
+    <string name="phone_accounts_app_installed">这部手机上装有它的应用</string>
+    <string name="phone_accounts_sign_in">登录</string>
+
+    <string name="phone_pairing_title">与电脑端代理程序配对</string>
+    <string name="phone_pairing_none">适配器会自动配对。如需连接电脑上的代理程序，请扫描 <xliff:g id="command">cardroid-key pairing-qr</xliff:g> 显示的二维码。</string>
+    <string name="phone_pairing_agent">已与位于 %1$s 的代理程序配对，端口 %2$s。</string>
+    <string name="phone_pairing_key">已与此 Wi-Fi 上的适配器配对，端口 %1$s。</string>
+    <string name="phone_pairing_scan_prompt">将相机对准 <xliff:g id="command">cardroid-key pairing-qr</xliff:g> 显示的二维码</string>
+    <string name="phone_pairing_scan">扫描二维码</string>
+    <string name="phone_pairing_scan_again">重新扫描</string>
+    <string name="phone_pairing_forget">忘记此适配器</string>
+</resources>

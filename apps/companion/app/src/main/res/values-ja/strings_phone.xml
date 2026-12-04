@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <string name="phone_whats_new_title">Car Droid %1$s の変更点</string>
+    <string name="phone_changelog_ok">OK</string>
+
+    <string name="phone_phase_setup">セットアップが必要</string>
+    <string name="phone_phase_off">車用ディスプレイ オフ</string>
+    <string name="phone_phase_looking">車用ディスプレイ オン</string>
+    <string name="phone_phase_ready">接続済み</string>
+    <string name="phone_phase_on_car">車に表示中</string>
+    <string name="phone_phase_paused">一時停止中</string>
+    <string name="phone_phase_problem">問題あり</string>
+
+    <string name="phone_details_title">詳細</string>
+    <string name="phone_details_helper">ヘルパー</string>
+    <string name="phone_details_helper_running">動作中</string>
+    <string name="phone_details_helper_not_running">停止中</string>
+    <string name="phone_details_key">アダプター</string>
+    <string name="phone_details_key_connected">接続済み：%1$s</string>
+    <string name="phone_details_key_not_looked_for">まだ検索していません</string>
+    <string name="phone_details_car_display">車用ディスプレイ</string>
+    <string name="phone_details_car_display_none">未作成</string>
+
+    <string name="phone_passenger_allowed">同乗者による利用：許可</string>
+    <string name="phone_passenger_not_allowed">同乗者による利用：許可しない</string>
+    <string name="phone_passenger_allowed_summary">Android Auto の中の Car Droid：車が動いている間も画面を表示し続けます。同乗者専用です。</string>
+    <string name="phone_passenger_not_allowed_summary">Android Auto の中の Car Droid：車が動いている間は画面を一時停止します。</string>
+    <string name="phone_passenger_change">変更</string>
+
+    <string name="phone_aa_listing_title">Android Auto のアプリ一覧の Car Droid</string>
+    <string name="phone_aa_listing_listed">Android Auto に Car Droid が表示されます。表示されない場合は、スマートフォンを一度再起動してください。</string>
+    <string name="phone_aa_listing_not_listed">Android Auto に表示されるのは、Google Play からインストールされたアプリだけです。Car Droid は、Google Play からのインストールとして一度だけ自分自身をインストールし直します。Android に求められたら「更新」をタップしてください。</string>
+    <string name="phone_aa_listing_started">「更新」をタップしてください。Car Droid が再起動するので、もう一度開いて結果を確認してください。</string>
+    <string name="phone_aa_listing_needs_permission">Car Droid にアプリのインストールを許可してから戻り、もう一度「設定する」をタップしてください。</string>
+    <string name="phone_aa_listing_unavailable">このスマートフォンでは、どちらの方法でも Google Play の名前が消えてしまいました。「設定する」をタップして、最初からやり直してください。</string>
+    <string name="phone_aa_listing_failed">Android のインストーラーを起動できませんでした。ヘルパーは動作していますか？</string>
+    <string name="phone_aa_listing_set_up">設定する</string>
+
+    <string name="phone_inside_aa_title">Car Droid アダプターがあっても Android Auto の中で使う</string>
+    <string name="phone_inside_aa_on">車に Car Droid アダプターがあっても、Car Droid は Android Auto の中で、アプリのひとつとして開きます。全画面にはなりません。</string>
+    <string name="phone_inside_aa_off">車に Car Droid アダプターがあると、Car Droid は画面全体を使います。オンにすると、代わりに Android Auto の中で開きます。</string>
+
+    <string name="phone_performance_title">パフォーマンスモード</string>
+    <string name="phone_performance_summary">車の最大フレームレートと画質（ほとんどの車で 60 fps）で表示し、Android Auto の地図もスマートフォンがキャプチャできる最高の速さで表示します。バッテリーの消費がかなり増え、スマートフォンが熱くなります。</string>
+
+    <string name="phone_sound_delay_title">音声と映像</string>
+    <string name="phone_sound_delay_summary">再生中は、映像が音声を %1$d ms 待ちます。車で音声が映像より遅れる場合は値を上げ、早い場合は下げてください。</string>
+
+    <string name="phone_update_available_title">Car Droid %1$s が公開されました</string>
+    <string name="phone_update_available_summary">プロジェクトの GitHub リリースからダウンロードし、Android がインストールする前に確認します。Car Droid は Android Auto のアプリ一覧に残ります。</string>
+    <string name="phone_update_button">更新</string>
+    <string name="phone_update_downloading">アップデートをダウンロードしています…</string>
+    <string name="phone_update_failed_title">アップデートをインストールできませんでした</string>
+    <string name="phone_update_try_again">再試行</string>
+
+    <string name="phone_update_failed_signer">ダウンロードしたファイルは Car Droid と同じ署名ではありません。</string>
+    <string name="phone_update_failed_checksum">ダウンロードしたファイルがリリースのチェックサムと一致しません。</string>
+    <string name="phone_update_failed_keep">ダウンロードしたファイルを保存できませんでした。</string>
+    <string name="phone_update_failed_download">ダウンロードに失敗しました。</string>
+    <string name="phone_update_failed_github">GitHub からの応答：%1$s。</string>
+    <string name="phone_update_failed_installer">Android のインストーラーが起動しませんでした（%1$s）。</string>
+    <string name="phone_update_failed_other">%1$s。</string>
+
+    <string name="phone_updates_title">アップデートを確認</string>
+    <string name="phone_updates_summary">Car Droid は起動するたびに、また動作中も最大 15 分に 1 回、GitHub に最新リリースを問い合わせます。あなたに関する情報は送信されません。新しいバージョンはこの画面の上部に表示され、あなたの操作なしにインストールされることはありません。</string>
+    <string name="phone_updates_check_now">今すぐ確認</string>
+    <string name="phone_updates_asking">GitHub に問い合わせています…</string>
+    <string name="phone_updates_latest">Car Droid %1$s は最新です。</string>
+    <string name="phone_updates_newer">Car Droid %1$s が公開されました。上部の「更新」から更新できます。</string>
+    <string name="phone_updates_failed">GitHub に接続できませんでした。しばらくしてからもう一度お試しください。</string>
+
+    <string name="phone_aa_map_title">ランチャーに Android Auto の地図を表示</string>
+    <string name="phone_aa_map_summary">Android Auto にバックグラウンドで描画を続けさせ、その地図をアプリの横に置けるようにします。バッテリーの消費が増えます。オフの場合、「マップ」タイルは Android Auto を開きます。</string>
+
+    <string name="phone_wireless_helper_title">パソコンなしでヘルパーを起動</string>
+    <string name="phone_wireless_helper_paired">ワイヤレス デバッグでペア設定済みです。</string>
+    <string name="phone_wireless_helper_unpaired">一度だけペア設定してください。「ワイヤレス デバッグ」で「ペア設定コードによるデバイスのペア設定」をタップし、Car Droid の通知にコードを入力します。</string>
+    <string name="phone_wireless_helper_pair">ペア設定</string>
+    <string name="phone_wireless_helper_pair_again">再度ペア設定</string>
+
+    <string name="phone_settings_title">設定</string>
+    <string name="phone_card_show">表示</string>
+    <string name="phone_card_hide">非表示</string>
+
+    <string name="phone_debug_page_on">デバッグページ オン：上部の ⋮ から開けます</string>
+    <string name="phone_debug_page_off">デバッグページ オフ</string>
+    <plurals name="phone_debug_taps_to_turn_on">
+        <item quantity="other">あと %1$d 回タップするとデバッグページがオンになります</item>
+    </plurals>
+    <plurals name="phone_debug_taps_to_turn_off">
+        <item quantity="other">あと %1$d 回タップするとデバッグページがオフになります</item>
+    </plurals>
+
+    <string name="phone_accounts_title">ストリーミングのアカウント</string>
+    <string name="phone_accounts_summary">このスマートフォンの Chrome でログインしていれば、車でもログインした状態になります。ここで一度ログインしてください。</string>
+    <string name="phone_accounts_app_installed">このスマートフォンにアプリがあります</string>
+    <string name="phone_accounts_sign_in">ログイン</string>
+
+    <string name="phone_pairing_title">パソコンのエージェントとペア設定</string>
+    <string name="phone_pairing_none">アダプターは自動でペア設定されます。パソコンのエージェントの場合は、<xliff:g id="command">cardroid-key pairing-qr</xliff:g> が表示するコードをスキャンしてください。</string>
+    <string name="phone_pairing_agent">%1$s（ポート %2$s）のエージェントとペア設定済みです。</string>
+    <string name="phone_pairing_key">この Wi-Fi 上のアダプター（ポート %1$s）とペア設定済みです。</string>
+    <string name="phone_pairing_scan_prompt"><xliff:g id="command">cardroid-key pairing-qr</xliff:g> が表示するコードにカメラを向けてください</string>
+    <string name="phone_pairing_scan">コードをスキャン</string>
+    <string name="phone_pairing_scan_again">もう一度スキャン</string>
+    <string name="phone_pairing_forget">アダプターを削除</string>
+</resources>

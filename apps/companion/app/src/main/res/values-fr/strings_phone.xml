@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <string name="phone_whats_new_title">Nouveautés de Car Droid %1$s</string>
+    <string name="phone_changelog_ok">OK</string>
+
+    <string name="phone_phase_setup">À configurer</string>
+    <string name="phone_phase_off">Écran voiture désactivé</string>
+    <string name="phone_phase_looking">Écran voiture activé</string>
+    <string name="phone_phase_ready">Connecté</string>
+    <string name="phone_phase_on_car">Sur la voiture</string>
+    <string name="phone_phase_paused">En pause</string>
+    <string name="phone_phase_problem">Problème</string>
+
+    <string name="phone_details_title">Détails</string>
+    <string name="phone_details_helper">Helper</string>
+    <string name="phone_details_helper_running">en marche</string>
+    <string name="phone_details_helper_not_running">arrêté</string>
+    <string name="phone_details_key">Clé</string>
+    <string name="phone_details_key_connected">connectée : %1$s</string>
+    <string name="phone_details_key_not_looked_for">pas encore recherchée</string>
+    <string name="phone_details_car_display">Écran voiture</string>
+    <string name="phone_details_car_display_none">pas encore créé</string>
+
+    <string name="phone_passenger_allowed">Usage par les passagers : autorisé</string>
+    <string name="phone_passenger_not_allowed">Usage par les passagers : non autorisé</string>
+    <string name="phone_passenger_allowed_summary">Car Droid dans Android Auto : l’image reste affichée quand la voiture roule, pour les passagers uniquement.</string>
+    <string name="phone_passenger_not_allowed_summary">Car Droid dans Android Auto : l’image se met en pause quand la voiture roule.</string>
+    <string name="phone_passenger_change">Modifier</string>
+
+    <string name="phone_aa_listing_title">Car Droid parmi les applications d’Android Auto</string>
+    <string name="phone_aa_listing_listed">Android Auto affiche Car Droid. S’il n’y apparaît pas, redémarrez le téléphone une fois.</string>
+    <string name="phone_aa_listing_not_listed">Android Auto n’affiche que les applications installées depuis Google Play. Car Droid se réinstalle une fois en indiquant Google Play comme source : appuyez sur Mettre à jour quand Android le demande.</string>
+    <string name="phone_aa_listing_started">Appuyez sur Mettre à jour. Car Droid redémarre ; rouvrez-le pour voir le résultat.</string>
+    <string name="phone_aa_listing_needs_permission">Autorisez Car Droid à installer des applications, revenez ici et appuyez de nouveau sur Configurer.</string>
+    <string name="phone_aa_listing_unavailable">Ce téléphone a écarté le nom de Google Play par les deux méthodes. Appuyez sur Configurer pour tout recommencer depuis le début.</string>
+    <string name="phone_aa_listing_failed">Impossible de lancer le programme d’installation d’Android. Le helper est-il en marche ?</string>
+    <string name="phone_aa_listing_set_up">Configurer</string>
+
+    <string name="phone_inside_aa_title">Dans Android Auto, même avec une clé Car Droid</string>
+    <string name="phone_inside_aa_on">Car Droid s’ouvre dans Android Auto, parmi ses applications, même avec une clé Car Droid dans la voiture. Pas de plein écran.</string>
+    <string name="phone_inside_aa_off">Avec une clé Car Droid dans la voiture, Car Droid prend tout l’écran. Activé : il s’ouvre plutôt dans Android Auto.</string>
+
+    <string name="phone_performance_title">Mode performance</string>
+    <string name="phone_performance_summary">La fréquence d’images et la qualité d’image maximales de la voiture (60 fps sur la plupart des voitures), et la carte d’Android Auto aussi fluide que le téléphone peut la capturer. Consomme beaucoup plus de batterie et fait chauffer le téléphone.</string>
+
+    <string name="phone_sound_delay_title">Son et image</string>
+    <string name="phone_sound_delay_summary">L’image attend le son %1$d ms pendant la lecture. Augmentez la valeur si, dans votre voiture, le son arrive après l’image ; baissez-la s’il arrive avant.</string>
+
+    <string name="phone_update_available_title">Car Droid %1$s est disponible</string>
+    <string name="phone_update_available_summary">La mise à jour est téléchargée depuis les versions GitHub du projet et vérifiée avant qu’Android ne l’installe. Car Droid reste parmi les applications d’Android Auto.</string>
+    <string name="phone_update_button">Mettre à jour</string>
+    <string name="phone_update_downloading">Téléchargement de la mise à jour…</string>
+    <string name="phone_update_failed_title">La mise à jour ne s’est pas installée</string>
+    <string name="phone_update_try_again">Réessayer</string>
+
+    <string name="phone_update_failed_signer">Le fichier téléchargé n’est pas signé comme Car Droid.</string>
+    <string name="phone_update_failed_checksum">Le fichier téléchargé ne correspond pas à la somme de contrôle de la version.</string>
+    <string name="phone_update_failed_keep">Impossible d’enregistrer le fichier téléchargé.</string>
+    <string name="phone_update_failed_download">Le téléchargement a échoué.</string>
+    <string name="phone_update_failed_github">GitHub a répondu %1$s.</string>
+    <string name="phone_update_failed_installer">Le programme d’installation d’Android n’a pas démarré (%1$s).</string>
+    <string name="phone_update_failed_other">%1$s.</string>
+
+    <string name="phone_updates_title">Rechercher les mises à jour</string>
+    <string name="phone_updates_summary">À chaque démarrage, puis au plus une fois toutes les 15 minutes pendant qu’il tourne, Car Droid demande à GitHub sa dernière version ; rien vous concernant n’est envoyé. Une version plus récente vous est proposée en haut de cet écran, et n’est jamais installée sans vous.</string>
+    <string name="phone_updates_check_now">Vérifier maintenant</string>
+    <string name="phone_updates_asking">Interrogation de GitHub…</string>
+    <string name="phone_updates_latest">Car Droid %1$s est la dernière version.</string>
+    <string name="phone_updates_newer">Car Droid %1$s est disponible : le bouton Mettre à jour est en haut.</string>
+    <string name="phone_updates_failed">Impossible de joindre GitHub. Réessayez plus tard.</string>
+
+    <string name="phone_aa_map_title">La carte d’Android Auto dans le launcher</string>
+    <string name="phone_aa_map_summary">Android Auto continue de dessiner en arrière-plan pour que sa carte reste à côté de vos applications ; consomme plus de batterie. Désactivé : la vignette Maps ouvre Android Auto.</string>
+
+    <string name="phone_wireless_helper_title">Démarrer le helper sans PC</string>
+    <string name="phone_wireless_helper_paired">Appairé avec le débogage sans fil.</string>
+    <string name="phone_wireless_helper_unpaired">Appairez une fois : dans Débogage sans fil, appuyez sur « Associer l’appareil avec un code d’association » et saisissez le code dans notre notification.</string>
+    <string name="phone_wireless_helper_pair">Appairer</string>
+    <string name="phone_wireless_helper_pair_again">Appairer à nouveau</string>
+
+    <string name="phone_settings_title">Réglages</string>
+    <string name="phone_card_show">Afficher</string>
+    <string name="phone_card_hide">Masquer</string>
+
+    <string name="phone_debug_page_on">Page de débogage activée : ⋮ en haut</string>
+    <string name="phone_debug_page_off">Page de débogage désactivée</string>
+    <plurals name="phone_debug_taps_to_turn_on">
+        <item quantity="one">Encore %1$d appui pour la page de débogage</item>
+        <item quantity="many">Encore %1$d appuis pour la page de débogage</item>
+        <item quantity="other">Encore %1$d appuis pour la page de débogage</item>
+    </plurals>
+    <plurals name="phone_debug_taps_to_turn_off">
+        <item quantity="one">Encore %1$d appui pour désactiver la page de débogage</item>
+        <item quantity="many">Encore %1$d appuis pour désactiver la page de débogage</item>
+        <item quantity="other">Encore %1$d appuis pour désactiver la page de débogage</item>
+    </plurals>
+
+    <string name="phone_accounts_title">Comptes de streaming</string>
+    <string name="phone_accounts_summary">Une session ouverte dans Chrome sur ce téléphone l’est aussi sur la voiture. Connectez-vous ici une fois.</string>
+    <string name="phone_accounts_app_installed">Son application est sur ce téléphone</string>
+    <string name="phone_accounts_sign_in">Se connecter</string>
+
+    <string name="phone_pairing_title">Appairer avec un agent sur ordinateur</string>
+    <string name="phone_pairing_none">Une clé s’appaire toute seule. Pour un agent sur PC, scannez le code qu’affiche <xliff:g id="command">cardroid-key pairing-qr</xliff:g>.</string>
+    <string name="phone_pairing_agent">Appairé avec l’agent à l’adresse %1$s, port %2$s.</string>
+    <string name="phone_pairing_key">Appairé avec la clé sur ce Wi-Fi, port %1$s.</string>
+    <string name="phone_pairing_scan_prompt">Dirigez l’appareil photo vers le code qu’affiche <xliff:g id="command">cardroid-key pairing-qr</xliff:g></string>
+    <string name="phone_pairing_scan">Scanner un code</string>
+    <string name="phone_pairing_scan_again">Scanner à nouveau</string>
+    <string name="phone_pairing_forget">Oublier la clé</string>
+</resources>

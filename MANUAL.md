@@ -158,6 +158,14 @@ Open Car Droid on the phone, then **Settings → Show**.
 | **Check for updates** | Each time Car Droid starts, and every 15 minutes at most while it runs, asks GitHub for its latest release and offers a newer one on the main screen (**Check now** asks at once); **Update** downloads it, checks it and opens Android's installer, and Car Droid stays among Android Auto's apps (on by default). |
 | **Start the helper without a PC** | Pairs wireless debugging again, if the helper stopped working. |
 
+## Languages
+
+Car Droid speaks English, Arabic, Chinese (Simplified), French, German, Italian, Japanese,
+Portuguese (Brazil) and Spanish, on the phone and on the car's screen. It follows the phone's
+language; on Android 13 and newer you can pick another one for Car Droid alone in Android's
+settings (*Apps* → *Car Droid* → *Language*). In Arabic Car Droid reads right to left, and the rail
+stays on the driver's side.
+
 ## Before a drive
 
 On the phone, Car Droid's **Details** show **Helper: running**, and Car Droid is on (not "Car

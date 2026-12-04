@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_finish_setup">Terminez la configuration</string>
+    <string name="home_helper_not_running">Le helper de l’application ne tourne pas. Il permet à l’écran voiture d’afficher vos applications et de recevoir les appuis sur l’écran de la voiture.</string>
+    <string name="home_off">Car Droid est désactivé</string>
+    <string name="home_turn_on_hint">Activez-le : il garde son helper en marche pour la voiture, dans Android Auto ou avec une clé Car Droid.</string>
+    <string name="home_key_refused">La clé a refusé l’application</string>
+    <string name="home_check_key">Vérifiez la clé, puis réessayez.</string>
+    <string name="home_on_car">Sur la voiture</string>
+    <string name="home_shows_inside_android_auto">Car Droid s’affiche dans Android Auto.</string>
+    <string name="home_apps_on_car">Vos applications s’affichent sur l’écran de la voiture. Appuyez longuement sur son coin pour revenir à Android Auto.</string>
+    <string name="home_paused_driving">En pause pendant la conduite</string>
+    <string name="home_car_moving">La voiture roule : la vidéo attend qu’elle s’arrête.</string>
+    <string name="home_ready">Prêt</string>
+    <string name="home_connected_open_inside">Connecté à %1$s. Car Droid s’ouvre dans Android Auto : appuyez dessus parmi les applications d’Android Auto.</string>
+    <string name="home_connected_show_on_car">Connecté à %1$s. Affichez vos applications sur la voiture, ou appuyez longuement sur le coin de l’écran de la voiture.</string>
+    <string name="home_the_key">la clé</string>
+    <string name="home_pairing_with_key">Appairage avec la clé…</string>
+    <string name="home_connecting_to_key">Connexion à la clé…</string>
+    <string name="home_keep_connected">Gardez le téléphone connecté à la clé (Android Auto sans fil).</string>
+    <string name="home_ready_for_car">Prêt pour la voiture</string>
+    <string name="home_open_among_android_auto_apps">Dans la voiture, ouvrez Car Droid parmi les applications d’Android Auto (en USB ou sans fil). Une clé Car Droid, si vous en avez une, lui donne tout l’écran.</string>
+
+    <string name="home_key_did_not_switch">La clé n’a pas basculé l’écran de la voiture. Appuyez longuement sur le coin de l’écran de la voiture, ou réessayez.</string>
+    <string name="home_key_did_not_switch_back">La clé n’a pas rendu l’écran à Android Auto. Appuyez longuement sur le coin de l’écran de la voiture pour y revenir.</string>
+    <string name="home_display_did_not_start">L’écran voiture n’a pas démarré. Réessayez.</string>
+    <string name="home_display_did_not_stop">L’écran voiture ne s’est pas arrêté. Réessayez.</string>
+    <string name="home_helper_did_not_start">Le helper n’a pas démarré. Refaites la configuration.</string>
+
+    <string name="home_action_set_up">Continuer la configuration</string>
+    <string name="home_action_turn_on">Activer</string>
+    <string name="home_action_turn_off">Désactiver</string>
+    <string name="home_action_show_on_car">Afficher sur la voiture</string>
+    <string name="home_action_back_to_android_auto">Revenir à Android Auto</string>
+    <string name="home_action_try_again">Réessayer</string>
+
+    <string name="home_helper_needed">Car Droid a besoin de son helper pour afficher vos applications sur la voiture : ouvrez Car Droid sur le téléphone pour le démarrer.</string>
+    <string name="home_key_refused_because">La clé a refusé l’application : %1$s</string>
+    <string name="home_helper_stopped">Le helper s’est arrêté, et l’écran voiture en a besoin : redémarrez-le depuis l’application.</string>
+
+    <string name="home_not_pairing_code">Ce n’est pas un code d’appairage Car Droid.</string>
+    <string name="home_pairing_other_version">Ce code d’appairage vient d’une autre version du logiciel de la clé.</string>
+    <string name="home_pairing_no_token">Le code d’appairage ne contient aucun jeton valide.</string>
+    <string name="home_pairing_no_port">Le code d’appairage ne contient aucun port valide.</string>
+    <string name="home_pairing_empty_address">L’adresse du code d’appairage est vide.</string>
+</resources>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="setup_guide_title">Configura Car Droid</string>
+    <string name="setup_guide_title_complete">Tutto pronto</string>
+    <string name="setup_guide_complete">Tutti i passaggi necessari sono completati.</string>
+    <plurals name="setup_guide_progress">
+        <item quantity="one">Passaggio completato: %1$d su %2$d</item>
+        <item quantity="many">Passaggi completati: %1$d su %2$d</item>
+        <item quantity="other">Passaggi completati: %1$d su %2$d</item>
+    </plurals>
+    <plurals name="setup_show_finished_steps">
+        <item quantity="one">Mostra i passaggi completati (%1$d)</item>
+        <item quantity="many">Mostra i passaggi completati (%1$d)</item>
+        <item quantity="other">Mostra i passaggi completati (%1$d)</item>
+    </plurals>
+    <string name="setup_hide_finished_steps">Nascondi i passaggi completati</string>
+    <string name="setup_looking_for_key">Ricerca della chiavetta…</string>
+    <string name="setup_starting_helper">Avvio dell’helper…</string>
+
+    <string name="setup_wifi_first_title">Fai questo passaggio a casa, sulla tua rete Wi-Fi</string>
+    <string name="setup_wifi_first_text">Car Droid si accoppia una sola volta con il Debug wireless di Android, su una normale rete Wi-Fi con internet. Connetti il telefono alla rete Wi-Fi di casa (se hai una chiavetta Car Droid, prima scollegala, altrimenti il telefono si connette alla rete Wi-Fi della chiavetta), poi torna qui. In seguito Car Droid avvia il suo helper da solo, anche in auto, senza Wi-Fi.</string>
+    <string name="setup_wifi_first_button">Apri impostazioni Wi-Fi</string>
+
+    <string name="setup_pairing_move_start">Tocca Avvia accoppiamento: si aprono le Opzioni sviluppatore.</string>
+    <string name="setup_pairing_move_wireless_debugging">Apri Debug wireless, attivalo e consentilo su questa rete.</string>
+    <string name="setup_pairing_move_pair_with_code">Tocca “Accoppia dispositivo con codice di accoppiamento”: Android mostra un codice di sei cifre.</string>
+    <string name="setup_pairing_move_type_code">Abbassa la tendina delle notifiche: quella di Car Droid chiede quel codice. Digitalo lì.</string>
+    <string name="setup_pairing_waiting_for_code">In attesa del codice nella notifica di Car Droid…</string>
+
+    <string name="setup_step_terms_title">Accetta le condizioni di sicurezza</string>
+    <string name="setup_step_terms_text">Car Droid è per i passeggeri e per l’uso ad auto parcheggiata.</string>
+    <string name="setup_step_terms_button">Leggi le condizioni</string>
+
+    <string name="setup_step_notifications_title">Consenti le notifiche</string>
+    <string name="setup_step_notifications_text">L’app mostra lì il suo stato e lì ti chiede il codice di accoppiamento del Debug wireless.</string>
+    <string name="setup_step_notifications_button">Consenti</string>
+
+    <string name="setup_step_local_network_title">Consenti l’accesso alla rete locale</string>
+    <string name="setup_step_local_network_text">Car Droid raggiunge una chiavetta Car Droid tramite la rete Wi-Fi della chiavetta.</string>
+    <string name="setup_step_local_network_button">Consenti</string>
+
+    <string name="setup_step_developer_options_title">Attiva le Opzioni sviluppatore</string>
+    <string name="setup_step_developer_options_text">In Informazioni sul telefono (Informazioni sul software su Samsung), tocca sette volte Numero build, poi torna qui.</string>
+    <string name="setup_step_developer_options_button">Apri Informazioni sul telefono</string>
+
+    <string name="setup_step_wireless_debugging_title">Accoppia il Debug wireless</string>
+    <string name="setup_step_wireless_debugging_text">Una sola volta, sulla rete Wi-Fi di casa. Car Droid avvia il suo helper tramite il Debug wireless di Android, e Android chiede prima di accoppiarlo:</string>
+    <string name="setup_step_wireless_debugging_button">Avvia accoppiamento</string>
+
+    <string name="setup_step_helper_title">Avvia l’helper</string>
+    <string name="setup_step_helper_text">Permette di mostrare le tue app sull’auto e di ricevere i tocchi sul suo schermo. Se si ferma (il telefono collegato all’auto, un aggiornamento), Car Droid lo riavvia da solo, senza Wi-Fi. Dopo un riavvio del telefono, il primo avvio richiede la rete Wi-Fi di casa.</string>
+    <string name="setup_step_helper_button">Avvia</string>
+
+    <string name="setup_step_key_title">Una chiavetta Car Droid (facoltativa)</string>
+    <string name="setup_step_key_text">Una chiavetta Car Droid flashata dà a Car Droid tutto lo schermo dell’auto. Collegala all’auto e connetti il telefono con Android Auto wireless: Car Droid si accoppia con la chiavetta da solo.</string>
+    <string name="setup_step_key_button">Cerca una chiavetta</string>
+
+    <string name="setup_step_android_auto_tile_title">Car Droid tra le app di Android Auto</string>
+    <string name="setup_step_android_auto_tile_text">Android Auto mostra solo le app installate da Google Play (le sue “Origini sconosciute” non valgono per Car Droid). Car Droid si reinstalla una volta indicando Google Play come origine: tocca Aggiorna quando Android lo chiede.</string>
+    <string name="setup_step_android_auto_tile_button">Configura</string>
+
+    <string name="setup_step_accounts_title">Accedi ai tuoi servizi (facoltativo)</string>
+    <string name="setup_step_accounts_text">Se accedi in Chrome su questo telefono, hai l’accesso anche sull’auto. Apri Account di streaming qui sotto e accedi una volta.</string>
+    <string name="setup_step_accounts_button">Mostra i servizi</string>
+
+    <string name="setup_helper_start_no_answer">L’helper non ha risposto. Car Droid riprova da solo, anche sulla prossima rete Wi-Fi.</string>
+    <string name="setup_helper_start_failed">Impossibile avviare l’helper: %1$s</string>
+    <string name="setup_helper_error_no_wireless_debugging">Debug wireless non disponibile su questa rete</string>
+    <string name="setup_helper_error_adb_not_back">adb non è tornato attivo dopo la modalità TCP</string>
+
+    <string name="setup_pairing_channel">Accoppiamento dell’helper</string>
+    <string name="setup_pairing_started_title">Accoppia l’helper per l’auto</string>
+    <string name="setup_pairing_started_text">In Debug wireless, tocca “Accoppia dispositivo con codice di accoppiamento”, poi digita qui il codice.</string>
+    <string name="setup_pairing_paired_title">Helper per l’auto accoppiato</string>
+    <string name="setup_pairing_paired_text">D’ora in poi l’app avvia il suo helper da sola.</string>
+    <string name="setup_pairing_code_title">Codice di accoppiamento</string>
+    <string name="setup_pairing_code_retry_title">Quel codice non ha funzionato</string>
+    <string name="setup_pairing_code_text">Digita il codice di sei cifre mostrato da Android.</string>
+    <string name="setup_pairing_code_action">Inserisci codice</string>
+    <string name="setup_pairing_code_label">Codice di accoppiamento</string>
+
+    <string name="setup_listing_channel">Android Auto</string>
+    <string name="setup_listing_dropped_title">Car Droid non è più tra le app di Android Auto</string>
+    <string name="setup_listing_dropped_text">Questo aggiornamento non è arrivato tramite Google Play. Tocca qui, poi Aggiorna, per riportarlo tra le app.</string>
+
+    <string name="setup_safety_title">Solo per i passeggeri. Guida in sicurezza.</string>
+    <string name="setup_safety_heading_first">Solo per i passeggeri.</string>
+    <string name="setup_safety_heading_second">Guida in sicurezza.</string>
+    <string name="setup_safety_term_parked">Questa app è per i passeggeri e per l’uso ad auto parcheggiata. Non guardare mai video e non usare mai app sullo schermo dell’auto mentre guidi.</string>
+    <string name="setup_safety_term_pauses">Car Droid mette in pausa la sua immagine mentre l’auto si muove, a meno che l’uso per i passeggeri non sia stato consentito di proposito (la modalità passeggero della chiavetta, o il tuo sì all’uso per i passeggeri in Car Droid dentro Android Auto); consentilo solo per i passeggeri.</string>
+    <string name="setup_safety_term_risk">Usi l’app a tuo rischio. I suoi autori non si assumono alcuna responsabilità per qualsiasi uso durante la guida o in qualsiasi altra condizione non sicura o dannosa, né per alcun danno che ne derivi.</string>
+    <string name="setup_safety_term_laws">Rispetta il codice della strada del luogo in cui guidi; viene prima di tutto.</string>
+    <string name="setup_safety_accept">Ho capito e accetto</string>
+
+    <string name="setup_passenger_question">Passeggeri che guardano mentre l’auto si muove?</string>
+    <string name="setup_passenger_term_who">I passeggeri possono guardare mentre l’auto si muove; chi guida non deve farlo.</string>
+    <string name="setup_passenger_term_yes">Con il tuo sì, Car Droid dentro Android Auto continua a mostrare la sua immagine mentre l’auto si muove. Senza, l’immagine va in pausa appena l’auto si muove; l’audio continua.</string>
+    <string name="setup_passenger_term_change">Puoi cambiare questa risposta in qualsiasi momento in Impostazioni.</string>
+    <string name="setup_passenger_allow">Consenti per i passeggeri</string>
+    <string name="setup_passenger_not_now">Non ora</string>
+</resources>

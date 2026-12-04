@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.cardroid.ui
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -50,12 +53,14 @@ fun Monogram(size: Dp, modifier: Modifier = Modifier, c: Color = LocalBrand.curr
     Canvas(modifier.size(size)) { drawMonogram(Offset.Zero, this.size.minDimension, c, d) }
 }
 
-/** The mark and the name, side by side. */
+/** The mark and the name, side by side: the brand's lockup, never mirrored (Arabic included). */
 @Composable
 fun Wordmark(modifier: Modifier = Modifier, markSize: Dp = 36.dp, color: Color = LocalBrand.current.onField) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Monogram(markSize)
-        Text("Car Droid", style = MaterialTheme.typography.titleLarge, color = color)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Monogram(markSize)
+            Text("Car Droid", style = MaterialTheme.typography.titleLarge, color = color)
+        }
     }
 }
 
@@ -70,16 +75,20 @@ private fun dropPath(left: Float, top: Float, width: Float, bottom: Float) = Pat
 
 /**
  * The field's corner shapes, as on the key's screens: a disc in accent 2 partly off the top-right
- * corner and a half-disc in accent 1 hanging from the top edge, sized from the box's width.
+ * corner and a half-disc in accent 1 hanging from the top edge, sized from the box's width. Read
+ * right to left, they sit in the top-left corner, away from where the text starts.
  */
 @Composable
 fun BoxScope.CornerShapes(scale: Float = 1f) {
     val brand = LocalBrand.current
+    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(Modifier.matchParentSize().clipToBounds()) {
         val w = size.width * scale
         val right = size.width
-        drawCircle(brand.shape2, radius = w * 0.15f, center = Offset(right - w * 0.08f, w * 0.08f))
-        drawPath(dropPath(right - w * 0.28f, -w * 0.12f, w * 0.13f, w * 0.085f), brand.shape1)
+        scale(if (mirrored) -1f else 1f, 1f, pivot = center) {
+            drawCircle(brand.shape2, radius = w * 0.15f, center = Offset(right - w * 0.08f, w * 0.08f))
+            drawPath(dropPath(right - w * 0.28f, -w * 0.12f, w * 0.13f, w * 0.085f), brand.shape1)
+        }
     }
 }
 

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_finish_setup">セットアップを完了してください</string>
+    <string name="home_helper_not_running">アプリのヘルパーが動作していません。ヘルパーは、車用ディスプレイにアプリを表示し、車の画面でのタッチを受け取るために必要です。</string>
+    <string name="home_off">Car Droid はオフです</string>
+    <string name="home_turn_on_hint">オンにすると、Android Auto の中でも Car Droid アダプターでも車で使えるように、ヘルパーを動かし続けます。</string>
+    <string name="home_key_refused">アダプターがアプリを拒否しました</string>
+    <string name="home_check_key">アダプターを確認してから、もう一度お試しください。</string>
+    <string name="home_on_car">車に表示中</string>
+    <string name="home_shows_inside_android_auto">Car Droid は Android Auto の中に表示されています。</string>
+    <string name="home_apps_on_car">アプリが車の画面に表示されています。画面の隅を長押しすると Android Auto に戻ります。</string>
+    <string name="home_paused_driving">走行中のため一時停止中</string>
+    <string name="home_car_moving">車が走行中です。動画は車が止まるまで待機します。</string>
+    <string name="home_ready">準備完了</string>
+    <string name="home_connected_open_inside">%1$s に接続しています。Car Droid は Android Auto の中で開きます。Android Auto のアプリ一覧から Car Droid をタップしてください。</string>
+    <string name="home_connected_show_on_car">%1$s に接続しています。アプリを車に表示するか、車の画面の隅を長押ししてください。</string>
+    <string name="home_the_key">アダプター</string>
+    <string name="home_pairing_with_key">アダプターとペア設定しています…</string>
+    <string name="home_connecting_to_key">アダプターに接続しています…</string>
+    <string name="home_keep_connected">スマートフォンをアダプターに接続したままにしてください（ワイヤレス Android Auto）。</string>
+    <string name="home_ready_for_car">車で使う準備ができました</string>
+    <string name="home_open_among_android_auto_apps">車内では、Android Auto のアプリ一覧から Car Droid を開いてください（USB またはワイヤレス）。Car Droid アダプターがあれば、画面全体を使えます。</string>
+
+    <string name="home_key_did_not_switch">アダプターが車の画面を切り替えませんでした。車の画面の隅を長押しするか、もう一度お試しください。</string>
+    <string name="home_key_did_not_switch_back">アダプターが画面を元に戻しませんでした。車の画面の隅を長押しすると Android Auto に戻ります。</string>
+    <string name="home_display_did_not_start">車用ディスプレイが起動しませんでした。もう一度お試しください。</string>
+    <string name="home_display_did_not_stop">車用ディスプレイが停止しませんでした。もう一度お試しください。</string>
+    <string name="home_helper_did_not_start">ヘルパーが起動しませんでした。セットアップをもう一度お試しください。</string>
+
+    <string name="home_action_set_up">セットアップを続ける</string>
+    <string name="home_action_turn_on">オンにする</string>
+    <string name="home_action_turn_off">オフにする</string>
+    <string name="home_action_show_on_car">車に表示</string>
+    <string name="home_action_back_to_android_auto">Android Auto に戻る</string>
+    <string name="home_action_try_again">再試行</string>
+
+    <string name="home_helper_needed">Car Droid がアプリを車に表示するにはヘルパーが必要です。スマートフォンで Car Droid を開いて起動してください。</string>
+    <string name="home_key_refused_because">アダプターがアプリを拒否しました：%1$s</string>
+    <string name="home_helper_stopped">ヘルパーが停止しました。車用ディスプレイにはヘルパーが必要です。アプリからもう一度起動してください。</string>
+
+    <string name="home_not_pairing_code">これは Car Droid のペア設定コードではありません。</string>
+    <string name="home_pairing_other_version">このペア設定コードは、別のバージョンのアダプター用ソフトウェアのものです。</string>
+    <string name="home_pairing_no_token">このペア設定コードには有効なトークンが含まれていません。</string>
+    <string name="home_pairing_no_port">このペア設定コードには有効なポートが含まれていません。</string>
+    <string name="home_pairing_empty_address">このペア設定コードのアドレスが空です。</string>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_finish_setup">Einrichtung abschließen</string>
+    <string name="home_helper_not_running">Der Helper der App läuft nicht. Mit ihm zeigt das Autodisplay deine Apps, und sie reagieren auf Berührungen am Bildschirm des Autos.</string>
+    <string name="home_off">Car Droid ist aus</string>
+    <string name="home_turn_on_hint">Schalte es ein: Dann hält es seinen Helper fürs Auto am Laufen, in Android Auto oder mit einem Car-Droid-Stick.</string>
+    <string name="home_key_refused">Der Stick hat die App abgelehnt</string>
+    <string name="home_check_key">Prüfe den Stick und versuch es dann noch einmal.</string>
+    <string name="home_on_car">Im Auto</string>
+    <string name="home_shows_inside_android_auto">Car Droid wird in Android Auto angezeigt.</string>
+    <string name="home_apps_on_car">Deine Apps sind auf dem Bildschirm des Autos. Halte seine Ecke gedrückt, um zu Android Auto zurückzukehren.</string>
+    <string name="home_paused_driving">Pausiert während der Fahrt</string>
+    <string name="home_car_moving">Das Auto fährt: Das Video wartet, bis es anhält.</string>
+    <string name="home_ready">Bereit</string>
+    <string name="home_connected_open_inside">Verbunden: %1$s. Car Droid öffnet sich in Android Auto: Tippe es unter den Apps von Android Auto an.</string>
+    <string name="home_connected_show_on_car">Verbunden: %1$s. Zeig deine Apps im Auto an oder halte die Ecke des Autobildschirms gedrückt.</string>
+    <string name="home_the_key">Stick</string>
+    <string name="home_pairing_with_key">Kopplung mit dem Stick…</string>
+    <string name="home_connecting_to_key">Verbindung mit dem Stick…</string>
+    <string name="home_keep_connected">Lass das Smartphone mit dem Stick verbunden (kabelloses Android Auto).</string>
+    <string name="home_ready_for_car">Bereit fürs Auto</string>
+    <string name="home_open_among_android_auto_apps">Öffne Car Droid im Auto unter den Apps von Android Auto (per USB oder kabellos). Ein Car-Droid-Stick, falls du einen hast, gibt ihm den ganzen Bildschirm.</string>
+
+    <string name="home_key_did_not_switch">Der Stick hat den Bildschirm des Autos nicht umgeschaltet. Halte die Ecke des Autobildschirms gedrückt oder versuch es noch einmal.</string>
+    <string name="home_key_did_not_switch_back">Der Stick hat nicht zurückgeschaltet. Halte die Ecke des Autobildschirms gedrückt, um zu Android Auto zurückzukehren.</string>
+    <string name="home_display_did_not_start">Das Autodisplay ist nicht gestartet. Versuch es noch einmal.</string>
+    <string name="home_display_did_not_stop">Das Autodisplay wurde nicht beendet. Versuch es noch einmal.</string>
+    <string name="home_helper_did_not_start">Der Helper ist nicht gestartet. Geh die Einrichtung noch einmal durch.</string>
+
+    <string name="home_action_set_up">Weiter einrichten</string>
+    <string name="home_action_turn_on">Einschalten</string>
+    <string name="home_action_turn_off">Ausschalten</string>
+    <string name="home_action_show_on_car">Im Auto anzeigen</string>
+    <string name="home_action_back_to_android_auto">Zurück zu Android Auto</string>
+    <string name="home_action_try_again">Erneut versuchen</string>
+
+    <string name="home_helper_needed">Car Droid braucht seinen Helper, um deine Apps im Auto zu zeigen: Öffne Car Droid auf dem Smartphone, um ihn zu starten.</string>
+    <string name="home_key_refused_because">Der Stick hat die App abgelehnt: %1$s</string>
+    <string name="home_helper_stopped">Der Helper wurde beendet, und das Autodisplay braucht ihn: Starte ihn in der App neu.</string>
+
+    <string name="home_not_pairing_code">Das ist kein Car-Droid-Kopplungscode.</string>
+    <string name="home_pairing_other_version">Dieser Kopplungscode stammt von einer anderen Version der Stick-Software.</string>
+    <string name="home_pairing_no_token">Der Kopplungscode enthält kein gültiges Token.</string>
+    <string name="home_pairing_no_port">Der Kopplungscode enthält keinen gültigen Port.</string>
+    <string name="home_pairing_empty_address">Die Adresse im Kopplungscode ist leer.</string>
+</resources>

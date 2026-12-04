@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <string name="phone_whats_new_title">Novidades do Car Droid %1$s</string>
+    <string name="phone_changelog_ok">OK</string>
+
+    <string name="phone_phase_setup">Falta configurar</string>
+    <string name="phone_phase_off">Tela do carro desligada</string>
+    <string name="phone_phase_looking">Tela do carro ligada</string>
+    <string name="phone_phase_ready">Conectado</string>
+    <string name="phone_phase_on_car">No carro</string>
+    <string name="phone_phase_paused">Pausado</string>
+    <string name="phone_phase_problem">Problema</string>
+
+    <string name="phone_details_title">Detalhes</string>
+    <string name="phone_details_helper">Helper</string>
+    <string name="phone_details_helper_running">rodando</string>
+    <string name="phone_details_helper_not_running">não está rodando</string>
+    <string name="phone_details_key">Chave</string>
+    <string name="phone_details_key_connected">conectada: %1$s</string>
+    <string name="phone_details_key_not_looked_for">ainda não procurada</string>
+    <string name="phone_details_car_display">Tela do carro</string>
+    <string name="phone_details_car_display_none">ainda não criada</string>
+
+    <string name="phone_passenger_allowed">Uso por passageiros: permitido</string>
+    <string name="phone_passenger_not_allowed">Uso por passageiros: não permitido</string>
+    <string name="phone_passenger_allowed_summary">Car Droid dentro do Android Auto: a imagem continua com o carro em movimento, só para passageiros.</string>
+    <string name="phone_passenger_not_allowed_summary">Car Droid dentro do Android Auto: a imagem pausa com o carro em movimento.</string>
+    <string name="phone_passenger_change">Alterar</string>
+
+    <string name="phone_aa_listing_title">Car Droid nos apps do Android Auto</string>
+    <string name="phone_aa_listing_listed">O Android Auto mostra o Car Droid. Se ele não aparecer lá, reinicie o celular uma vez.</string>
+    <string name="phone_aa_listing_not_listed">O Android Auto só mostra apps instalados pelo Google Play. O Car Droid se reinstala uma vez, indicando o Google Play como origem: toque em Atualizar quando o Android pedir.</string>
+    <string name="phone_aa_listing_started">Toque em Atualizar. O Car Droid reinicia; abra-o de novo para ver o resultado.</string>
+    <string name="phone_aa_listing_needs_permission">Permita que o Car Droid instale apps, volte aqui e toque em Configurar de novo.</string>
+    <string name="phone_aa_listing_unavailable">Este celular descartou o nome do Google Play das duas maneiras. Toque em Configurar para tentar de novo desde o início.</string>
+    <string name="phone_aa_listing_failed">Não foi possível iniciar o instalador do Android. O helper está rodando?</string>
+    <string name="phone_aa_listing_set_up">Configurar</string>
+
+    <string name="phone_inside_aa_title">Dentro do Android Auto, mesmo com uma chave Car Droid</string>
+    <string name="phone_inside_aa_on">O Car Droid abre dentro do Android Auto, entre os apps dele, mesmo com uma chave Car Droid no carro. Sem tela inteira.</string>
+    <string name="phone_inside_aa_off">Com uma chave Car Droid no carro, o Car Droid ocupa a tela inteira. Ativado: ele abre dentro do Android Auto em vez disso.</string>
+
+    <string name="phone_performance_title">Modo de desempenho</string>
+    <string name="phone_performance_summary">A taxa de quadros e a qualidade de imagem máximas do carro (60 fps na maioria dos carros) e o mapa do Android Auto tão rápido quanto o celular conseguir capturá-lo. Gasta muito mais bateria e esquenta o celular.</string>
+
+    <string name="phone_sound_delay_title">Som e imagem</string>
+    <string name="phone_sound_delay_summary">A imagem espera o som por %1$d ms enquanto algo toca. Aumente se o som vier depois da imagem no seu carro, diminua se vier antes.</string>
+
+    <string name="phone_update_available_title">Saiu o Car Droid %1$s</string>
+    <string name="phone_update_available_summary">Baixado das versões do projeto no GitHub e verificado antes que o Android o instale. O Car Droid continua entre os apps do Android Auto.</string>
+    <string name="phone_update_button">Atualizar</string>
+    <string name="phone_update_downloading">Baixando a atualização…</string>
+    <string name="phone_update_failed_title">A atualização não foi instalada</string>
+    <string name="phone_update_try_again">Tentar de novo</string>
+
+    <string name="phone_update_failed_signer">O download não tem a mesma assinatura do Car Droid.</string>
+    <string name="phone_update_failed_checksum">O download não confere com o checksum da versão.</string>
+    <string name="phone_update_failed_keep">Não foi possível salvar o download.</string>
+    <string name="phone_update_failed_download">O download falhou.</string>
+    <string name="phone_update_failed_github">O GitHub respondeu %1$s.</string>
+    <string name="phone_update_failed_installer">O instalador do Android não iniciou (%1$s).</string>
+    <string name="phone_update_failed_other">%1$s.</string>
+
+    <string name="phone_updates_title">Procurar atualizações</string>
+    <string name="phone_updates_summary">Sempre que o Car Droid inicia, e no máximo uma vez a cada 15 minutos enquanto ele roda, ele pergunta ao GitHub pela versão mais recente; nada sobre você é enviado. Uma versão nova aparece no topo desta tela e nunca é instalada sem você.</string>
+    <string name="phone_updates_check_now">Verificar agora</string>
+    <string name="phone_updates_asking">Consultando o GitHub…</string>
+    <string name="phone_updates_latest">O Car Droid %1$s é a versão mais recente.</string>
+    <string name="phone_updates_newer">Saiu o Car Droid %1$s: o botão Atualizar está no topo.</string>
+    <string name="phone_updates_failed">Não foi possível acessar o GitHub. Tente mais tarde.</string>
+
+    <string name="phone_aa_map_title">O mapa do Android Auto no launcher</string>
+    <string name="phone_aa_map_summary">Mantém o Android Auto desenhando em segundo plano para que o mapa dele fique ao lado dos seus apps; gasta mais bateria. Desativado: o bloco Maps abre o Android Auto.</string>
+
+    <string name="phone_wireless_helper_title">Iniciar o helper sem um PC</string>
+    <string name="phone_wireless_helper_paired">Pareado com a depuração por Wi-Fi.</string>
+    <string name="phone_wireless_helper_unpaired">Pareie uma vez: em Depuração por Wi-Fi, toque em “Parear o dispositivo com um código de pareamento” e digite o código na nossa notificação.</string>
+    <string name="phone_wireless_helper_pair">Parear</string>
+    <string name="phone_wireless_helper_pair_again">Parear de novo</string>
+
+    <string name="phone_settings_title">Configurações</string>
+    <string name="phone_card_show">Mostrar</string>
+    <string name="phone_card_hide">Ocultar</string>
+
+    <string name="phone_debug_page_on">Página de depuração ativada: ⋮ no topo</string>
+    <string name="phone_debug_page_off">Página de depuração desativada</string>
+    <plurals name="phone_debug_taps_to_turn_on">
+        <item quantity="one">Falta %1$d toque para a página de depuração</item>
+        <item quantity="many">Faltam %1$d toques para a página de depuração</item>
+        <item quantity="other">Faltam %1$d toques para a página de depuração</item>
+    </plurals>
+    <plurals name="phone_debug_taps_to_turn_off">
+        <item quantity="one">Falta %1$d toque para desativar a página de depuração</item>
+        <item quantity="many">Faltam %1$d toques para desativar a página de depuração</item>
+        <item quantity="other">Faltam %1$d toques para desativar a página de depuração</item>
+    </plurals>
+
+    <string name="phone_accounts_title">Contas de streaming</string>
+    <string name="phone_accounts_summary">O login no Chrome deste celular vale também no carro. Faça login aqui uma vez.</string>
+    <string name="phone_accounts_app_installed">O app dele está neste celular</string>
+    <string name="phone_accounts_sign_in">Entrar</string>
+
+    <string name="phone_pairing_title">Parear com um agente de bancada</string>
+    <string name="phone_pairing_none">Uma chave pareia sozinha. Para um agente em um PC, escaneie o código que <xliff:g id="command">cardroid-key pairing-qr</xliff:g> mostra.</string>
+    <string name="phone_pairing_agent">Pareado com o agente em %1$s, porta %2$s.</string>
+    <string name="phone_pairing_key">Pareado com a chave nesta rede Wi-Fi, porta %1$s.</string>
+    <string name="phone_pairing_scan_prompt">Aponte a câmera para o código que <xliff:g id="command">cardroid-key pairing-qr</xliff:g> mostra</string>
+    <string name="phone_pairing_scan">Escanear código</string>
+    <string name="phone_pairing_scan_again">Escanear de novo</string>
+    <string name="phone_pairing_forget">Esquecer a chave</string>
+</resources>

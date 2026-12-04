@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="setup_guide_title">إعداد Car Droid</string>
+    <string name="setup_guide_title_complete">كل شيء جاهز</string>
+    <string name="setup_guide_complete">اكتملت كل الخطوات المطلوبة.</string>
+    <plurals name="setup_guide_progress">
+        <item quantity="zero">الخطوات المكتملة: %1$d من %2$d</item>
+        <item quantity="one">الخطوات المكتملة: %1$d من %2$d</item>
+        <item quantity="two">الخطوات المكتملة: %1$d من %2$d</item>
+        <item quantity="few">الخطوات المكتملة: %1$d من %2$d</item>
+        <item quantity="many">الخطوات المكتملة: %1$d من %2$d</item>
+        <item quantity="other">الخطوات المكتملة: %1$d من %2$d</item>
+    </plurals>
+    <plurals name="setup_show_finished_steps">
+        <item quantity="zero">إظهار الخطوات المكتملة (%1$d)</item>
+        <item quantity="one">إظهار الخطوات المكتملة (%1$d)</item>
+        <item quantity="two">إظهار الخطوات المكتملة (%1$d)</item>
+        <item quantity="few">إظهار الخطوات المكتملة (%1$d)</item>
+        <item quantity="many">إظهار الخطوات المكتملة (%1$d)</item>
+        <item quantity="other">إظهار الخطوات المكتملة (%1$d)</item>
+    </plurals>
+    <string name="setup_hide_finished_steps">إخفاء الخطوات المكتملة</string>
+    <string name="setup_looking_for_key">جارٍ البحث عن المحوّل…</string>
+    <string name="setup_starting_helper">جارٍ تشغيل البرنامج المساعد…</string>
+
+    <string name="setup_wifi_first_title">أجرِ هذه الخطوة في المنزل، على شبكة Wi-Fi الخاصة بك</string>
+    <string name="setup_wifi_first_text">يقترن Car Droid مع ميزة تصحيح الأخطاء اللاسلكي في Android مرة واحدة، على شبكة Wi-Fi عادية متصلة بالإنترنت. وصّل الهاتف بشبكة Wi-Fi في منزلك (إذا كان لديك محوّل Car Droid: افصله أولًا، وإلا انضم الهاتف إلى شبكة Wi-Fi الخاصة بالمحوّل)، ثم عُد إلى هنا. بعد ذلك يشغّل Car Droid برنامجه المساعد تلقائيًا، في السيارة أيضًا، دون Wi-Fi.</string>
+    <string name="setup_wifi_first_button">فتح إعدادات Wi-Fi</string>
+
+    <string name="setup_pairing_move_start">انقر على «بدء الإقران»: تُفتح «خيارات المطوّرين».</string>
+    <string name="setup_pairing_move_wireless_debugging">افتح «تصحيح الأخطاء اللاسلكي»، وفعّله، واسمح به على هذه الشبكة.</string>
+    <string name="setup_pairing_move_pair_with_code">انقر على «إقران الجهاز باستخدام رمز الإقران»: يعرض Android رمزًا من ستة أرقام.</string>
+    <string name="setup_pairing_move_type_code">اسحب الإشعارات إلى الأسفل: إشعار Car Droid يطلب ذلك الرمز. اكتبه هناك.</string>
+    <string name="setup_pairing_waiting_for_code">في انتظار الرمز في إشعار Car Droid…</string>
+
+    <string name="setup_step_terms_title">اقبل شروط السلامة</string>
+    <string name="setup_step_terms_text">Car Droid مخصّص للركّاب وللاستخدام والسيارة مركونة.</string>
+    <string name="setup_step_terms_button">قراءة الشروط</string>
+
+    <string name="setup_step_notifications_title">اسمح بالإشعارات</string>
+    <string name="setup_step_notifications_text">يعرض التطبيق حالته فيها، ويطلب فيها رمز الإقران الخاص بتصحيح الأخطاء اللاسلكي.</string>
+    <string name="setup_step_notifications_button">السماح</string>
+
+    <string name="setup_step_local_network_title">اسمح بالوصول إلى الشبكة المحلية</string>
+    <string name="setup_step_local_network_text">يصل Car Droid إلى محوّل Car Droid عبر شبكة Wi-Fi الخاصة بالمحوّل.</string>
+    <string name="setup_step_local_network_button">السماح</string>
+
+    <string name="setup_step_developer_options_title">فعّل خيارات المطوّرين</string>
+    <string name="setup_step_developer_options_text">في «لمحة عن الهاتف» («معلومات البرامج» على Samsung)، انقر على «رقم الإصدار» سبع مرات، ثم عُد إلى هنا.</string>
+    <string name="setup_step_developer_options_button">فتح «لمحة عن الهاتف»</string>
+
+    <string name="setup_step_wireless_debugging_title">إقران تصحيح الأخطاء اللاسلكي</string>
+    <string name="setup_step_wireless_debugging_text">مرة واحدة فقط، على شبكة Wi-Fi في منزلك. يشغّل Car Droid برنامجه المساعد عبر ميزة تصحيح الأخطاء اللاسلكي في Android، ويطلب Android إقرانه أولًا:</string>
+    <string name="setup_step_wireless_debugging_button">بدء الإقران</string>
+
+    <string name="setup_step_helper_title">شغّل البرنامج المساعد</string>
+    <string name="setup_step_helper_text">يتيح للسيارة عرض تطبيقاتك واستقبال لمسات السيارة. وإذا توقف (عند توصيل الهاتف بالسيارة، أو بعد تحديث)، يعيد Car Droid تشغيله تلقائيًا، دون Wi-Fi. وبعد إعادة تشغيل الهاتف، يحتاج التشغيل الأول إلى شبكة Wi-Fi في منزلك.</string>
+    <string name="setup_step_helper_button">تشغيل</string>
+
+    <string name="setup_step_key_title">محوّل Car Droid (اختياري)</string>
+    <string name="setup_step_key_text">يمنح محوّل Car Droid المُفلَّش تطبيق Car Droid شاشة السيارة كلها. وصّله بالسيارة واربط الهاتف عبر Android Auto اللاسلكي: يقترن Car Droid به تلقائيًا.</string>
+    <string name="setup_step_key_button">البحث عن محوّل</string>
+
+    <string name="setup_step_android_auto_tile_title">Car Droid بين تطبيقات Android Auto</string>
+    <string name="setup_step_android_auto_tile_text">لا يعرض Android Auto إلا التطبيقات المثبّتة من Google Play (وخياره «مصادر غير معروفة» لا يشمل Car Droid). لذا يعيد Car Droid تثبيت نفسه مرة واحدة مع تحديد Google Play مصدرًا له: انقر على «تحديث» عندما يطلب Android ذلك.</string>
+    <string name="setup_step_android_auto_tile_button">إعداد</string>
+
+    <string name="setup_step_accounts_title">سجّل الدخول إلى خدماتك (اختياري)</string>
+    <string name="setup_step_accounts_text">تسجيل الدخول في Chrome على هذا الهاتف يعني تسجيل الدخول في السيارة. افتح «حسابات البث» في الأسفل وسجّل الدخول مرة واحدة.</string>
+    <string name="setup_step_accounts_button">إظهار الخدمات</string>
+
+    <string name="setup_helper_start_no_answer">لم يستجب البرنامج المساعد. سيحاول Car Droid مجددًا تلقائيًا، وعلى شبكة Wi-Fi التالية أيضًا.</string>
+    <string name="setup_helper_start_failed">تعذّر تشغيل البرنامج المساعد: %1$s</string>
+    <string name="setup_helper_error_no_wireless_debugging">تصحيح الأخطاء اللاسلكي غير متاح على هذه الشبكة</string>
+    <string name="setup_helper_error_adb_not_back">لم يعد adb إلى العمل بعد تبديله إلى وضع TCP</string>
+
+    <string name="setup_pairing_channel">إقران البرنامج المساعد</string>
+    <string name="setup_pairing_started_title">إقران البرنامج المساعد للسيارة</string>
+    <string name="setup_pairing_started_text">في «تصحيح الأخطاء اللاسلكي»، انقر على «إقران الجهاز باستخدام رمز الإقران»، ثم اكتب الرمز هنا.</string>
+    <string name="setup_pairing_paired_title">تم إقران البرنامج المساعد للسيارة</string>
+    <string name="setup_pairing_paired_text">من الآن فصاعدًا، يشغّل التطبيق برنامجه المساعد تلقائيًا.</string>
+    <string name="setup_pairing_code_title">رمز الإقران</string>
+    <string name="setup_pairing_code_retry_title">لم ينجح هذا الرمز</string>
+    <string name="setup_pairing_code_text">اكتب الرمز المكوّن من ستة أرقام الذي يعرضه Android.</string>
+    <string name="setup_pairing_code_action">إدخال الرمز</string>
+    <string name="setup_pairing_code_label">رمز الإقران</string>
+
+    <string name="setup_listing_channel">Android Auto</string>
+    <string name="setup_listing_dropped_title">لم يعد Car Droid بين تطبيقات Android Auto</string>
+    <string name="setup_listing_dropped_text">لم يصل هذا التحديث عبر Google Play. انقر هنا، ثم على «تحديث»، لإعادته.</string>
+
+    <string name="setup_safety_title">للركّاب فقط. قُد بأمان.</string>
+    <string name="setup_safety_heading_first">للركّاب فقط.</string>
+    <string name="setup_safety_heading_second">قُد بأمان.</string>
+    <string name="setup_safety_term_parked">هذا التطبيق مخصّص للركّاب وللاستخدام والسيارة مركونة. لا تشاهد الفيديو ولا تستخدم التطبيقات على شاشة السيارة أبدًا أثناء القيادة.</string>
+    <string name="setup_safety_term_pauses">يوقف Car Droid صورته مؤقتًا أثناء سير السيارة ما لم يُسمح بالاستخدام من قِبل الركّاب عن قصد (وضع الركّاب في المحوّل، أو موافقتك على الاستخدام من قِبل الركّاب في Car Droid داخل Android Auto)؛ لا تسمح به إلا للركّاب.</string>
+    <string name="setup_safety_term_risk">تستخدم التطبيق على مسؤوليتك الخاصة. لا يتحمّل مطوّروه أي مسؤولية عن أي استخدام أثناء القيادة أو في أي ظرف آخر غير آمن أو ضار، ولا عن أي ضرر ينتج عن ذلك.</string>
+    <string name="setup_safety_term_laws">التزم بقوانين المرور حيث تقود؛ فهي تأتي أولًا.</string>
+    <string name="setup_safety_accept">أفهم ذلك وأقبله</string>
+
+    <string name="setup_passenger_question">هل يشاهد الركّاب أثناء سير السيارة؟</string>
+    <string name="setup_passenger_term_who">يمكن للركّاب المشاهدة أثناء سير السيارة؛ أما السائق فلا.</string>
+    <string name="setup_passenger_term_yes">بموافقتك، يواصل Car Droid داخل Android Auto عرض صورته أثناء سير السيارة. ودون موافقتك، تتوقف الصورة مؤقتًا فور تحرّك السيارة؛ ويستمر تشغيل الصوت.</string>
+    <string name="setup_passenger_term_change">يمكنك تغيير هذه الإجابة في أي وقت من «الإعدادات».</string>
+    <string name="setup_passenger_allow">السماح للركّاب</string>
+    <string name="setup_passenger_not_now">ليس الآن</string>
+</resources>

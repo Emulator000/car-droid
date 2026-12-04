@@ -66,6 +66,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
@@ -174,12 +177,20 @@ class CarShellActivity : ComponentActivity() {
                             BottomRail(ui, icons, with(LocalDensity.current) { ui.railBottomPx.toDp() })
                         }
                     } else {
-                        Row(Modifier.fillMaxSize()) {
-                            if (ui.driverLeft) Sidebar(ui, icons)
-                            Box(Modifier.weight(1f).fillMaxHeight().padding(8.dp)) {
-                                if (ui.launcher) Launcher(apps, sites, ui.carScreens, loading)
+                        // The rail on the driver's side in the car's own pixels, where the shell puts
+                        // the apps beside it: never mirrored, a right-to-left language included. The
+                        // launcher inside reads in the language's direction.
+                        val direction = LocalLayoutDirection.current
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                            Row(Modifier.fillMaxSize()) {
+                                if (ui.driverLeft) Sidebar(ui, icons)
+                                Box(Modifier.weight(1f).fillMaxHeight().padding(8.dp)) {
+                                    CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                                        if (ui.launcher) Launcher(apps, sites, ui.carScreens, loading)
+                                    }
+                                }
+                                if (!ui.driverLeft) Sidebar(ui, icons)
                             }
-                            if (!ui.driverLeft) Sidebar(ui, icons)
                         }
                     }
                 }
@@ -285,6 +296,8 @@ private fun Sidebar(ui: ShellUi, icons: Map<String, ImageBitmap>) {
 private fun ScrollingRail(modifier: Modifier, vertical: Boolean, start: @Composable () -> Unit, end: @Composable () -> Unit) {
     val state = rememberScrollState()
     val scope = rememberCoroutineScope()
+    // A horizontal rail scrolls toward its start and end: left and right, mirrored right to left.
+    val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
     BoxWithConstraints(modifier) {
         val step = (if (vertical) constraints.maxHeight else constraints.maxWidth) * RAIL_SCROLL_SHARE
         if (vertical) {
@@ -307,12 +320,12 @@ private fun ScrollingRail(modifier: Modifier, vertical: Boolean, start: @Composa
             }
         }
         if (state.canScrollBackward) {
-            RailArrow(R.drawable.ic_rail_up, if (vertical) 0f else -90f, vertical, Modifier.align(if (vertical) Alignment.TopCenter else Alignment.CenterStart)) {
+            RailArrow(R.drawable.ic_rail_up, if (vertical) 0f else turn, vertical, Modifier.align(if (vertical) Alignment.TopCenter else Alignment.CenterStart)) {
                 scope.launch { state.animateScrollBy(-step) }
             }
         }
         if (state.canScrollForward) {
-            RailArrow(R.drawable.ic_rail_down, if (vertical) 0f else -90f, vertical, Modifier.align(if (vertical) Alignment.BottomCenter else Alignment.CenterEnd)) {
+            RailArrow(R.drawable.ic_rail_down, if (vertical) 0f else turn, vertical, Modifier.align(if (vertical) Alignment.BottomCenter else Alignment.CenterEnd)) {
                 scope.launch { state.animateScrollBy(step) }
             }
         }

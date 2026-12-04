@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="car_rail_home">Inicio</string>
+    <string name="car_rail_back">Atrás</string>
+    <string name="car_rail_more">Más</string>
+    <string name="car_rail_split">Pantalla dividida</string>
+    <string name="car_rail_float">Ventana flotante</string>
+    <string name="car_rail_fullscreen">Pantalla completa (sal con Atrás)</string>
+    <string name="car_rail_recent_calls">Llamadas recientes</string>
+    <string name="car_rail_phone_settings">Ajustes del teléfono</string>
+    <string name="car_battery_percent">%1$d %%</string>
+
+    <string name="car_chooser_title">Elige qué muestra el coche</string>
+    <string name="car_chooser_android_auto_line">Mapas, llamadas y música</string>
+    <string name="car_chooser_car_droid_line">Apps, web y vídeo de tu teléfono</string>
+    <plurals name="car_chooser_countdown">
+        <item quantity="one">Android Auto se abrirá solo en %1$d segundo</item>
+        <item quantity="many">Android Auto se abrirá solo en %1$d segundos</item>
+        <item quantity="other">Android Auto se abrirá solo en %1$d segundos</item>
+    </plurals>
+
+    <string name="car_paused_title">En pausa mientras el coche se mueve</string>
+    <string name="car_paused_text">El sonido sigue reproduciéndose. El uso por pasajeros se puede permitir en Car Droid, en el teléfono.</string>
+
+    <string name="car_greeting_morning">Buenos días</string>
+    <string name="car_greeting_afternoon">Buenas tardes</string>
+    <string name="car_greeting_evening">Buenas noches</string>
+    <string name="car_search_hint">Busca apps y servicios</string>
+    <string name="car_search_clear">Borrar</string>
+    <string name="car_desktop">Escritorio</string>
+
+    <string name="car_section_continue">Continuar</string>
+    <string name="car_close_all">Cerrar todo</string>
+    <string name="car_continue_card">Continuar</string>
+    <string name="car_continue_card_website">Web</string>
+    <string name="car_navigation_card">Mapa de Android Auto</string>
+    <string name="car_section_your_apps">Tus apps</string>
+    <string name="car_apps_matching">Apps que coinciden con “%1$s”</string>
+    <string name="car_nothing_called">No hay nada llamado “%1$s”</string>
+
+    <string name="car_watch_title">Watch</string>
+    <string name="car_watch_badge">Solo para pasajeros. ¡Conduce con prudencia!</string>
+    <string name="car_watch_arrange_hint">Mantén pulsado y arrastra para ordenar</string>
+    <plurals name="car_watch_show_hidden">
+        <item quantity="one">Mostrar %1$d oculta</item>
+        <item quantity="many">Mostrar %1$d ocultas</item>
+        <item quantity="other">Mostrar %1$d ocultas</item>
+    </plurals>
+    <string name="car_watch_empty">Mantén pulsada una app y arrástrala aquí para verla desde este panel.</string>
+    <string name="car_watch_remove_zone">Suéltala aquí para quitarla del panel Watch</string>
+    <string name="car_watch_note_app_only">La web puede pedir su app</string>
+    <string name="car_watch_note_account">Tu cuenta</string>
+    <string name="car_watch_note_website">Web</string>
+    <string name="car_watch_note_app">App</string>
+
+    <string name="car_browser_label">Navegador del coche</string>
+    <string name="car_sign_in_label">Iniciar sesión para el coche</string>
+    <string name="car_browser_sign_in_title">Iniciar sesión para el coche: %1$s</string>
+    <string name="car_browser_reload">Recargar</string>
+    <string name="car_browser_desktop_site">Versión para ordenador</string>
+
+    <string name="car_phone_apps">Apps del teléfono</string>
+    <string name="car_phone_apps_opening">Abriendo las apps de tu teléfono en esta pantalla…</string>
+    <string name="car_phone_apps_open_again">Abrir de nuevo</string>
+
+    <string name="car_auto_key_full_screen">Car Droid usa toda la pantalla de este coche. Para el mapa de Android Auto, elige Maps abajo.</string>
+    <string name="car_auto_full_screen">Pantalla completa</string>
+    <string name="car_auto_needs_helper">El helper de Car Droid aún no está en marcha. Se inicia por sí solo en cuanto el teléfono está en la red Wi-Fi de casa o en la de una llave Car Droid.</string>
+    <string name="car_auto_no_touchscreen">Car Droid necesita un coche con pantalla táctil.</string>
+    <string name="car_auto_starting">Iniciando…</string>
+
+    <string name="car_notification_channel">Pantalla del coche</string>
+    <string name="car_notification_ready">Listo para el coche</string>
+    <string name="car_notification_connected">Conectado con %1$s</string>
+    <string name="car_notification_stop">Detener</string>
+
+    <string name="car_where_agent">el agente en %1$s</string>
+    <string name="car_where_key">la llave en esta red Wi-Fi</string>
+
+    <string name="car_not_nearby_helper">El helper de Car Droid aún no está en marcha.</string>
+    <string name="car_not_nearby_no_key">No hay ninguna llave Car Droid al alcance (la llave es opcional).</string>
+    <string name="car_cannot_reach">no se puede conectar con %1$s (puerto %2$d): %3$s</string>
+    <string name="car_cannot_reach_blocked">no se puede conectar con %1$s (puerto %2$d): %3$s (Android lo ha bloqueado: permite que la app encuentre dispositivos en la red local)</string>
+
+    <string name="car_problem_no_helper">El helper no está en marcha: la pantalla del coche lo necesita para mostrar apps y recibir los toques del coche.</string>
+    <string name="car_problem_key_refused">La llave ha rechazado la app: %1$s</string>
+    <string name="car_problem_create_display">No se ha podido crear la pantalla del coche: %1$s</string>
+    <string name="car_problem_release_display">No se ha podido liberar la pantalla del coche: %1$s</string>
+    <string name="car_problem_encoder">No se ha podido controlar el codificador de vídeo: %1$s</string>
+    <string name="car_problem_touch">No se ha podido transmitir el toque del coche: %1$s</string>
+    <string name="car_problem_panel">No se ha podido cambiar la pantalla del teléfono: %1$s</string>
+    <string name="car_problem_launcher">No se ha podido mostrar el launcher del coche: %1$s</string>
+    <string name="car_problem_chooser">No se ha podido mostrar la elección en el coche: %1$s</string>
+    <string name="car_problem_key">No se ha podido comunicar con la llave: %1$s</string>
+    <string name="car_error_helper_not_running">el helper no está en marcha</string>
+    <string name="car_error_display_refused">Android ha rechazado la pantalla del coche</string>
+</resources>

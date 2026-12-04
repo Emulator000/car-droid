@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_finish_setup">完成设置</string>
+    <string name="home_helper_not_running">应用的辅助程序未运行。有了它，车载显示才能显示你的应用并接收汽车上的触摸操作。</string>
+    <string name="home_off">Car Droid 已关闭</string>
+    <string name="home_turn_on_hint">请开启它：它会为汽车保持辅助程序运行，无论是在 Android Auto 内，还是使用 Car Droid 适配器。</string>
+    <string name="home_key_refused">适配器拒绝了应用</string>
+    <string name="home_check_key">请检查适配器，然后重试。</string>
+    <string name="home_on_car">正在车上显示</string>
+    <string name="home_shows_inside_android_auto">Car Droid 正在 Android Auto 内显示。</string>
+    <string name="home_apps_on_car">你的应用正显示在车载屏幕上。长按屏幕角落可返回 Android Auto。</string>
+    <string name="home_paused_driving">行驶中已暂停</string>
+    <string name="home_car_moving">车辆正在行驶：视频会等到车辆停下再播放。</string>
+    <string name="home_ready">已就绪</string>
+    <string name="home_connected_open_inside">已连接到%1$s。Car Droid 在 Android Auto 内打开：请在 Android Auto 的应用中点按它。</string>
+    <string name="home_connected_show_on_car">已连接到%1$s。可将你的应用显示在车上，或长按车载屏幕的角落。</string>
+    <string name="home_the_key">适配器</string>
+    <string name="home_pairing_with_key">正在与适配器配对…</string>
+    <string name="home_connecting_to_key">正在连接适配器…</string>
+    <string name="home_keep_connected">请让手机与适配器保持连接（无线 Android Auto）。</string>
+    <string name="home_ready_for_car">已准备好上车</string>
+    <string name="home_open_among_android_auto_apps">在车上，从 Android Auto 的应用中打开 Car Droid（USB 或无线）。如果你有 Car Droid 适配器，它能让 Car Droid 占满整个屏幕。</string>
+
+    <string name="home_key_did_not_switch">适配器未能切换车载屏幕。请长按车载屏幕的角落，或重试。</string>
+    <string name="home_key_did_not_switch_back">适配器未能切换回来。请长按车载屏幕的角落返回 Android Auto。</string>
+    <string name="home_display_did_not_start">车载显示未能启动。请重试。</string>
+    <string name="home_display_did_not_stop">车载显示未能停止。请重试。</string>
+    <string name="home_helper_did_not_start">辅助程序未能启动。请重新进行设置。</string>
+
+    <string name="home_action_set_up">继续设置</string>
+    <string name="home_action_turn_on">开启</string>
+    <string name="home_action_turn_off">关闭</string>
+    <string name="home_action_show_on_car">在车上显示</string>
+    <string name="home_action_back_to_android_auto">返回 Android Auto</string>
+    <string name="home_action_try_again">重试</string>
+
+    <string name="home_helper_needed">Car Droid 需要辅助程序才能在车上显示你的应用：请在手机上打开 Car Droid 来启动它。</string>
+    <string name="home_key_refused_because">适配器拒绝了应用：%1$s</string>
+    <string name="home_helper_stopped">辅助程序已停止，而车载显示需要它：请在应用中重新启动它。</string>
+
+    <string name="home_not_pairing_code">这不是 Car Droid 的配对码。</string>
+    <string name="home_pairing_other_version">此配对码来自另一版本的适配器软件。</string>
+    <string name="home_pairing_no_token">配对码中没有有效的令牌。</string>
+    <string name="home_pairing_no_port">配对码中没有有效的端口。</string>
+    <string name="home_pairing_empty_address">配对码中的地址为空。</string>
+</resources>

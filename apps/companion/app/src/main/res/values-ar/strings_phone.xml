@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <string name="phone_whats_new_title">ما الجديد في Car Droid %1$s</string>
+    <string name="phone_changelog_ok">حسنًا</string>
+
+    <string name="phone_phase_setup">يلزم الإعداد</string>
+    <string name="phone_phase_off">عرض السيارة متوقف</string>
+    <string name="phone_phase_looking">عرض السيارة يعمل</string>
+    <string name="phone_phase_ready">متصل</string>
+    <string name="phone_phase_on_car">على السيارة</string>
+    <string name="phone_phase_paused">متوقف مؤقتًا</string>
+    <string name="phone_phase_problem">مشكلة</string>
+
+    <string name="phone_details_title">التفاصيل</string>
+    <string name="phone_details_helper">البرنامج المساعد</string>
+    <string name="phone_details_helper_running">يعمل</string>
+    <string name="phone_details_helper_not_running">لا يعمل</string>
+    <string name="phone_details_key">المحوّل</string>
+    <string name="phone_details_key_connected">متصل: %1$s</string>
+    <string name="phone_details_key_not_looked_for">لم يُبحث عنه بعد</string>
+    <string name="phone_details_car_display">عرض السيارة</string>
+    <string name="phone_details_car_display_none">لم يُنشأ بعد</string>
+
+    <string name="phone_passenger_allowed">الاستخدام من قِبل الركّاب: مسموح</string>
+    <string name="phone_passenger_not_allowed">الاستخدام من قِبل الركّاب: غير مسموح</string>
+    <string name="phone_passenger_allowed_summary">Car Droid داخل Android Auto: تبقى الصورة أثناء سير السيارة، للركّاب فقط.</string>
+    <string name="phone_passenger_not_allowed_summary">Car Droid داخل Android Auto: تتوقف الصورة مؤقتًا أثناء سير السيارة.</string>
+    <string name="phone_passenger_change">تغيير</string>
+
+    <string name="phone_aa_listing_title">Car Droid في تطبيقات Android Auto</string>
+    <string name="phone_aa_listing_listed">يعرض Android Auto تطبيق Car Droid. إذا لم يظهر هناك، أعد تشغيل الهاتف مرة واحدة.</string>
+    <string name="phone_aa_listing_not_listed">لا يعرض Android Auto إلا التطبيقات المثبّتة من Google Play. لذا يعيد Car Droid تثبيت نفسه مرة واحدة مع تحديد Google Play مصدرًا له: انقر على «تحديث» عندما يطلب Android ذلك.</string>
+    <string name="phone_aa_listing_started">انقر على «تحديث». سيُعاد تشغيل Car Droid؛ افتحه مرة أخرى لترى النتيجة.</string>
+    <string name="phone_aa_listing_needs_permission">اسمح لـ Car Droid بتثبيت التطبيقات، ثم عُد وانقر على «إعداد» مرة أخرى.</string>
+    <string name="phone_aa_listing_unavailable">لم يحتفظ هذا الهاتف باسم Google Play بأيٍّ من الطريقتين. انقر على «إعداد» لإعادة المحاولة من البداية.</string>
+    <string name="phone_aa_listing_failed">تعذّر تشغيل أداة التثبيت في Android. هل البرنامج المساعد يعمل؟</string>
+    <string name="phone_aa_listing_set_up">إعداد</string>
+
+    <string name="phone_inside_aa_title">داخل Android Auto، حتى مع محوّل Car Droid</string>
+    <string name="phone_inside_aa_on">يُفتح Car Droid داخل Android Auto، بين تطبيقاته، حتى مع وجود محوّل Car Droid في السيارة. بلا شاشة كاملة.</string>
+    <string name="phone_inside_aa_off">مع وجود محوّل Car Droid في السيارة، يتولّى Car Droid الشاشة كلها. عند التفعيل: يُفتح داخل Android Auto بدلًا من ذلك.</string>
+
+    <string name="phone_performance_title">وضع الأداء</string>
+    <string name="phone_performance_summary">معدّل الإطارات الكامل وجودة الصورة الكاملة للسيارة (60 إطارًا في الثانية في معظم السيارات)، وخريطة Android Auto بأقصى سرعة يستطيع الهاتف التقاطها بها. يستهلك البطارية أكثر بكثير ويرفع حرارة الهاتف.</string>
+
+    <string name="phone_sound_delay_title">الصوت والصورة</string>
+    <string name="phone_sound_delay_summary">تنتظر الصورة الصوت %1$d مللي ثانية أثناء التشغيل. ارفع القيمة إذا كان الصوت يأتي بعد الصورة في سيارتك، واخفضها إذا كان يأتي قبلها.</string>
+
+    <string name="phone_update_available_title">صدر Car Droid %1$s</string>
+    <string name="phone_update_available_summary">يُنزَّل من إصدارات المشروع على GitHub ويُتحقَّق منه قبل أن يثبّته Android. ويبقى Car Droid بين تطبيقات Android Auto.</string>
+    <string name="phone_update_button">تحديث</string>
+    <string name="phone_update_downloading">جارٍ تنزيل التحديث…</string>
+    <string name="phone_update_failed_title">لم يُثبَّت التحديث</string>
+    <string name="phone_update_try_again">إعادة المحاولة</string>
+
+    <string name="phone_update_failed_signer">الملف المنزَّل غير موقّع بتوقيع Car Droid.</string>
+    <string name="phone_update_failed_checksum">الملف المنزَّل لا يطابق المجموع الاختباري للإصدار.</string>
+    <string name="phone_update_failed_keep">تعذّر حفظ الملف المنزَّل.</string>
+    <string name="phone_update_failed_download">فشل التنزيل.</string>
+    <string name="phone_update_failed_github">ردّ GitHub بالرمز %1$s.</string>
+    <string name="phone_update_failed_installer">لم تبدأ أداة التثبيت في Android (%1$s).</string>
+    <string name="phone_update_failed_other">%1$s.</string>
+
+    <string name="phone_updates_title">البحث عن تحديثات</string>
+    <string name="phone_updates_summary">في كل مرة يبدأ فيها Car Droid، ومرة كل 15 دقيقة على الأكثر أثناء عمله، يسأل GitHub عن أحدث إصدار له؛ ولا يُرسَل أي شيء عنك. يُعرض الإصدار الأحدث في أعلى هذه الشاشة، ولا يُثبَّت أبدًا دون موافقتك.</string>
+    <string name="phone_updates_check_now">التحقق الآن</string>
+    <string name="phone_updates_asking">جارٍ سؤال GitHub…</string>
+    <string name="phone_updates_latest">Car Droid %1$s هو الإصدار الأحدث.</string>
+    <string name="phone_updates_newer">صدر Car Droid %1$s: زر «تحديث» في الأعلى.</string>
+    <string name="phone_updates_failed">تعذّر الوصول إلى GitHub. أعد المحاولة لاحقًا.</string>
+
+    <string name="phone_aa_map_title">خريطة Android Auto في واجهة التطبيقات</string>
+    <string name="phone_aa_map_summary">يُبقي Android Auto يرسم في الخلفية لتظهر خريطته بجانب تطبيقاتك؛ ويستهلك البطارية أكثر. عند الإيقاف: يفتح مربّع «الخرائط» تطبيق Android Auto.</string>
+
+    <string name="phone_wireless_helper_title">تشغيل البرنامج المساعد دون حاسوب</string>
+    <string name="phone_wireless_helper_paired">تم الإقران مع تصحيح الأخطاء اللاسلكي.</string>
+    <string name="phone_wireless_helper_unpaired">أجرِ الإقران مرة واحدة: في «تصحيح الأخطاء اللاسلكي»، انقر على «إقران الجهاز باستخدام رمز الإقران» واكتب الرمز في إشعارنا.</string>
+    <string name="phone_wireless_helper_pair">إقران</string>
+    <string name="phone_wireless_helper_pair_again">إعادة الإقران</string>
+
+    <string name="phone_settings_title">الإعدادات</string>
+    <string name="phone_card_show">إظهار</string>
+    <string name="phone_card_hide">إخفاء</string>
+
+    <string name="phone_debug_page_on">صفحة التصحيح مفعّلة: ⋮ في الأعلى</string>
+    <string name="phone_debug_page_off">صفحة التصحيح معطّلة</string>
+    <plurals name="phone_debug_taps_to_turn_on">
+        <item quantity="zero">%1$d نقرة أخرى لتفعيل صفحة التصحيح</item>
+        <item quantity="one">نقرة واحدة أخرى لتفعيل صفحة التصحيح</item>
+        <item quantity="two">نقرتان أخريان لتفعيل صفحة التصحيح</item>
+        <item quantity="few">%1$d نقرات أخرى لتفعيل صفحة التصحيح</item>
+        <item quantity="many">%1$d نقرة أخرى لتفعيل صفحة التصحيح</item>
+        <item quantity="other">%1$d نقرة أخرى لتفعيل صفحة التصحيح</item>
+    </plurals>
+    <plurals name="phone_debug_taps_to_turn_off">
+        <item quantity="zero">%1$d نقرة أخرى لتعطيل صفحة التصحيح</item>
+        <item quantity="one">نقرة واحدة أخرى لتعطيل صفحة التصحيح</item>
+        <item quantity="two">نقرتان أخريان لتعطيل صفحة التصحيح</item>
+        <item quantity="few">%1$d نقرات أخرى لتعطيل صفحة التصحيح</item>
+        <item quantity="many">%1$d نقرة أخرى لتعطيل صفحة التصحيح</item>
+        <item quantity="other">%1$d نقرة أخرى لتعطيل صفحة التصحيح</item>
+    </plurals>
+
+    <string name="phone_accounts_title">حسابات البث</string>
+    <string name="phone_accounts_summary">تسجيل الدخول في Chrome على هذا الهاتف يعني تسجيل الدخول في السيارة. سجّل الدخول هنا مرة واحدة.</string>
+    <string name="phone_accounts_app_installed">تطبيقها موجود على هذا الهاتف</string>
+    <string name="phone_accounts_sign_in">تسجيل الدخول</string>
+
+    <string name="phone_pairing_title">الإقران مع وكيل على الحاسوب</string>
+    <string name="phone_pairing_none">يقترن المحوّل تلقائيًا. أما للوكيل على حاسوب، فامسح الرمز الذي يعرضه <xliff:g id="command">cardroid-key pairing-qr</xliff:g>.</string>
+    <string name="phone_pairing_agent">تم الإقران مع الوكيل على العنوان %1$s، المنفذ %2$s.</string>
+    <string name="phone_pairing_key">تم الإقران مع المحوّل على شبكة Wi-Fi هذه، المنفذ %1$s.</string>
+    <string name="phone_pairing_scan_prompt">وجّه الكاميرا نحو الرمز الذي يعرضه <xliff:g id="command">cardroid-key pairing-qr</xliff:g></string>
+    <string name="phone_pairing_scan">مسح رمز</string>
+    <string name="phone_pairing_scan_again">إعادة المسح</string>
+    <string name="phone_pairing_forget">نسيان المحوّل</string>
+</resources>

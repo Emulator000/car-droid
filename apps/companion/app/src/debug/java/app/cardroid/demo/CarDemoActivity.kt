@@ -99,6 +99,9 @@ class CarDemoActivity : ComponentActivity() {
         setContentView(
             FrameLayout(this).apply {
                 setBackgroundColor(Color.BLACK)
+                // The top left in every language (Arabic's start is the right): a screenshot crops
+                // the car's picture there.
+                layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
                 addView(view, FrameLayout.LayoutParams(carW, carH, Gravity.TOP or Gravity.START))
             },
         )

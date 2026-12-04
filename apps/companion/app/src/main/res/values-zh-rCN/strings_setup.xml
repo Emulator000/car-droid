@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="setup_guide_title">设置 Car Droid</string>
+    <string name="setup_guide_title_complete">全部完成</string>
+    <string name="setup_guide_complete">所有必需步骤均已完成。</string>
+    <plurals name="setup_guide_progress">
+        <item quantity="other">已完成 %1$d 步，共 %2$d 步</item>
+    </plurals>
+    <plurals name="setup_show_finished_steps">
+        <item quantity="other">显示已完成的步骤（%1$d）</item>
+    </plurals>
+    <string name="setup_hide_finished_steps">隐藏已完成的步骤</string>
+    <string name="setup_looking_for_key">正在查找适配器…</string>
+    <string name="setup_starting_helper">正在启动辅助程序…</string>
+
+    <string name="setup_wifi_first_title">请在家中连接你的 Wi-Fi 完成此步骤</string>
+    <string name="setup_wifi_first_text">Car Droid 需要在可以上网的普通 Wi-Fi 下，与 Android 的无线调试配对一次。请将手机连接到家里的 Wi-Fi（如果有 Car Droid 适配器：请先拔下它，否则手机会连接到适配器的 Wi-Fi），然后回到这里。之后，Car Droid 会自行启动辅助程序，在车上也一样，无需 Wi-Fi。</string>
+    <string name="setup_wifi_first_button">打开 Wi-Fi 设置</string>
+
+    <string name="setup_pairing_move_start">点按“开始配对”：将打开“开发者选项”。</string>
+    <string name="setup_pairing_move_wireless_debugging">打开“无线调试”，将其开启，并允许在此网络上使用。</string>
+    <string name="setup_pairing_move_pair_with_code">点按“使用配对码配对设备”：Android 会显示一个六位数配对码。</string>
+    <string name="setup_pairing_move_type_code">下拉通知栏：Car Droid 的通知会要求输入该配对码。请在那里输入。</string>
+    <string name="setup_pairing_waiting_for_code">正在等待你在 Car Droid 的通知中输入配对码…</string>
+
+    <string name="setup_step_terms_title">接受安全条款</string>
+    <string name="setup_step_terms_text">Car Droid 供乘客使用，或在停车时使用。</string>
+    <string name="setup_step_terms_button">阅读条款</string>
+
+    <string name="setup_step_notifications_title">允许通知</string>
+    <string name="setup_step_notifications_text">应用会在通知中显示其状态，并在那里请你输入无线调试配对码。</string>
+    <string name="setup_step_notifications_button">允许</string>
+
+    <string name="setup_step_local_network_title">允许访问本地网络</string>
+    <string name="setup_step_local_network_text">Car Droid 通过适配器的 Wi-Fi 连接 Car Droid 适配器。</string>
+    <string name="setup_step_local_network_button">允许</string>
+
+    <string name="setup_step_developer_options_title">开启开发者选项</string>
+    <string name="setup_step_developer_options_text">在“关于手机”中（Samsung 手机上为“软件信息”），连续点按“版本号”七次，然后回到这里。</string>
+    <string name="setup_step_developer_options_button">打开“关于手机”</string>
+
+    <string name="setup_step_wireless_debugging_title">配对无线调试</string>
+    <string name="setup_step_wireless_debugging_text">仅需一次，在家里的 Wi-Fi 下进行。Car Droid 通过 Android 的无线调试启动辅助程序，Android 会要求先进行配对：</string>
+    <string name="setup_step_wireless_debugging_button">开始配对</string>
+
+    <string name="setup_step_helper_title">启动辅助程序</string>
+    <string name="setup_step_helper_text">有了它，汽车才能显示你的应用并接收汽车上的触摸操作。如果它停止了（例如手机插入汽车后或更新后），Car Droid 会自行重新启动它，无需 Wi-Fi。手机重启后，首次启动需要连接家里的 Wi-Fi。</string>
+    <string name="setup_step_helper_button">启动</string>
+
+    <string name="setup_step_key_title">Car Droid 适配器（可选）</string>
+    <string name="setup_step_key_text">刷写好的 Car Droid 适配器能让 Car Droid 占满汽车的整个屏幕。将它插入汽车，并通过无线 Android Auto 连接手机：Car Droid 会自动与它配对。</string>
+    <string name="setup_step_key_button">查找适配器</string>
+
+    <string name="setup_step_android_auto_tile_title">让 Car Droid 出现在 Android Auto 的应用中</string>
+    <string name="setup_step_android_auto_tile_text">Android Auto 只列出从 Google Play 安装的应用（它的“未知来源”设置对 Car Droid 不起作用）。Car Droid 会重新安装自己一次，并注明来源为 Google Play：Android 询问时，请点按“更新”。</string>
+    <string name="setup_step_android_auto_tile_button">开始设置</string>
+
+    <string name="setup_step_accounts_title">登录你的服务（可选）</string>
+    <string name="setup_step_accounts_text">在这部手机的 Chrome 中登录，就等于在车上登录。打开下方的“流媒体账号”并登录一次即可。</string>
+    <string name="setup_step_accounts_button">显示服务</string>
+
+    <string name="setup_helper_start_no_answer">辅助程序没有响应。Car Droid 会自行重试，连上下一个 Wi-Fi 时也会再试。</string>
+    <string name="setup_helper_start_failed">辅助程序无法启动：%1$s</string>
+    <string name="setup_helper_error_no_wireless_debugging">此网络上没有无线调试</string>
+    <string name="setup_helper_error_adb_not_back">adb 切换到 TCP 模式后未能恢复</string>
+
+    <string name="setup_pairing_channel">辅助程序配对</string>
+    <string name="setup_pairing_started_title">配对车载辅助程序</string>
+    <string name="setup_pairing_started_text">在“无线调试”中，点按“使用配对码配对设备”，然后在这里输入配对码。</string>
+    <string name="setup_pairing_paired_title">车载辅助程序已配对</string>
+    <string name="setup_pairing_paired_text">从现在起，应用会自行启动辅助程序。</string>
+    <string name="setup_pairing_code_title">配对码</string>
+    <string name="setup_pairing_code_retry_title">该配对码无效</string>
+    <string name="setup_pairing_code_text">请输入 Android 显示的六位数配对码。</string>
+    <string name="setup_pairing_code_action">输入配对码</string>
+    <string name="setup_pairing_code_label">配对码</string>
+
+    <string name="setup_listing_channel">Android Auto</string>
+    <string name="setup_listing_dropped_title">Car Droid 已从 Android Auto 的应用中消失</string>
+    <string name="setup_listing_dropped_text">此次更新并非通过 Google Play 安装。点按此处，然后点按“更新”，即可恢复。</string>
+
+    <string name="setup_safety_title">仅供乘客使用。请安全驾驶。</string>
+    <string name="setup_safety_heading_first">仅供乘客使用。</string>
+    <string name="setup_safety_heading_second">请安全驾驶。</string>
+    <string name="setup_safety_term_parked">本应用供乘客使用，或在停车时使用。驾驶时切勿在车载屏幕上观看视频或使用应用。</string>
+    <string name="setup_safety_term_pauses">车辆行驶时，Car Droid 会暂停画面，除非有意允许了供乘客使用（适配器的乘客模式，或你在 Android Auto 内的 Car Droid 中同意供乘客使用）；只为乘客允许此项。</string>
+    <string name="setup_safety_term_risk">使用本应用的风险由你自行承担。对于在驾驶时或任何其他不安全或有害情况下的任何使用，以及由此造成的任何损害，其作者概不负责。</string>
+    <string name="setup_safety_term_laws">遵守你驾驶所在地的交通法规；交通法规优先。</string>
+    <string name="setup_safety_accept">我已了解并接受</string>
+
+    <string name="setup_passenger_question">车辆行驶时，允许乘客观看吗？</string>
+    <string name="setup_passenger_term_who">车辆行驶时，乘客可以观看；驾驶员不得观看。</string>
+    <string name="setup_passenger_term_yes">如果你同意，Android Auto 内的 Car Droid 会在车辆行驶时继续显示画面。如果不同意，车辆一开始行驶，画面就会暂停；声音继续播放。</string>
+    <string name="setup_passenger_term_change">你可以随时在“设置”中更改这个回答。</string>
+    <string name="setup_passenger_allow">允许乘客观看</string>
+    <string name="setup_passenger_not_now">暂不</string>
+</resources>

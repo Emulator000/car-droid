@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_finish_setup">أكمل الإعداد</string>
+    <string name="home_helper_not_running">البرنامج المساعد للتطبيق لا يعمل. وهو الذي يتيح لعرض السيارة إظهار تطبيقاتك واستقبال لمسات السيارة.</string>
+    <string name="home_off">Car Droid متوقف</string>
+    <string name="home_turn_on_hint">شغّله: فهو يُبقي برنامجه المساعد قيد التشغيل للسيارة، داخل Android Auto أو مع محوّل Car Droid.</string>
+    <string name="home_key_refused">رفض المحوّل التطبيق</string>
+    <string name="home_check_key">تحقّق من المحوّل، ثم أعد المحاولة.</string>
+    <string name="home_on_car">على السيارة</string>
+    <string name="home_shows_inside_android_auto">يظهر Car Droid داخل Android Auto.</string>
+    <string name="home_apps_on_car">تظهر تطبيقاتك على شاشة السيارة. اضغط مطوّلًا على زاويتها للعودة إلى Android Auto.</string>
+    <string name="home_paused_driving">متوقف مؤقتًا أثناء القيادة</string>
+    <string name="home_car_moving">السيارة تتحرك: ينتظر الفيديو حتى تتوقف.</string>
+    <string name="home_ready">جاهز</string>
+    <string name="home_connected_open_inside">متصل مع %1$s. يُفتح Car Droid داخل Android Auto: انقر عليه بين تطبيقات Android Auto.</string>
+    <string name="home_connected_show_on_car">متصل مع %1$s. اعرض تطبيقاتك على السيارة، أو اضغط مطوّلًا على زاوية شاشة السيارة.</string>
+    <string name="home_the_key">المحوّل</string>
+    <string name="home_pairing_with_key">جارٍ الإقران مع المحوّل…</string>
+    <string name="home_connecting_to_key">جارٍ الاتصال بالمحوّل…</string>
+    <string name="home_keep_connected">أبقِ الهاتف متصلًا بالمحوّل (Android Auto اللاسلكي).</string>
+    <string name="home_ready_for_car">جاهز للسيارة</string>
+    <string name="home_open_among_android_auto_apps">في السيارة، افتح Car Droid من بين تطبيقات Android Auto (عبر USB أو لاسلكيًا). وإن كان لديك محوّل Car Droid، فإنه يمنحه الشاشة كلها.</string>
+
+    <string name="home_key_did_not_switch">لم يبدّل المحوّل شاشة السيارة. اضغط مطوّلًا على زاوية شاشة السيارة، أو أعد المحاولة.</string>
+    <string name="home_key_did_not_switch_back">لم يُعِد المحوّل الشاشة إلى Android Auto. اضغط مطوّلًا على زاوية شاشة السيارة للعودة إلى Android Auto.</string>
+    <string name="home_display_did_not_start">لم يبدأ عرض السيارة. أعد المحاولة.</string>
+    <string name="home_display_did_not_stop">لم يتوقف عرض السيارة. أعد المحاولة.</string>
+    <string name="home_helper_did_not_start">لم يبدأ البرنامج المساعد. أعد محاولة الإعداد.</string>
+
+    <string name="home_action_set_up">متابعة الإعداد</string>
+    <string name="home_action_turn_on">تشغيل</string>
+    <string name="home_action_turn_off">إيقاف</string>
+    <string name="home_action_show_on_car">عرض على السيارة</string>
+    <string name="home_action_back_to_android_auto">العودة إلى Android Auto</string>
+    <string name="home_action_try_again">إعادة المحاولة</string>
+
+    <string name="home_helper_needed">يحتاج Car Droid إلى برنامجه المساعد لعرض تطبيقاتك على السيارة: افتح Car Droid على الهاتف لتشغيله.</string>
+    <string name="home_key_refused_because">رفض المحوّل التطبيق: %1$s</string>
+    <string name="home_helper_stopped">توقف البرنامج المساعد، وعرض السيارة يحتاج إليه: شغّله من جديد من التطبيق.</string>
+
+    <string name="home_not_pairing_code">هذا ليس رمز إقران لـ Car Droid.</string>
+    <string name="home_pairing_other_version">رمز الإقران هذا من إصدار آخر من برنامج المحوّل.</string>
+    <string name="home_pairing_no_token">لا يحمل رمز الإقران رمزًا مميّزًا صالحًا.</string>
+    <string name="home_pairing_no_port">لا يحمل رمز الإقران منفذًا صالحًا.</string>
+    <string name="home_pairing_empty_address">عنوان رمز الإقران فارغ.</string>
+</resources>

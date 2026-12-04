@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_finish_setup">Completa la configurazione</string>
+    <string name="home_helper_not_running">L’helper dell’app non è in esecuzione. Permette al display per l’auto di mostrare le tue app e di ricevere i tocchi dell’auto.</string>
+    <string name="home_off">Car Droid è spento</string>
+    <string name="home_turn_on_hint">Accendilo: tiene attivo il suo helper per l’auto, dentro Android Auto o con una chiavetta Car Droid.</string>
+    <string name="home_key_refused">La chiavetta ha rifiutato l’app</string>
+    <string name="home_check_key">Controlla la chiavetta, poi riprova.</string>
+    <string name="home_on_car">Sull’auto</string>
+    <string name="home_shows_inside_android_auto">Car Droid è visibile dentro Android Auto.</string>
+    <string name="home_apps_on_car">Le tue app sono sullo schermo dell’auto. Tieni premuto il suo angolo per tornare ad Android Auto.</string>
+    <string name="home_paused_driving">In pausa durante la guida</string>
+    <string name="home_car_moving">L’auto è in movimento: il video aspetta che si fermi.</string>
+    <string name="home_ready">Pronto</string>
+    <string name="home_connected_open_inside">Connesso con %1$s. Car Droid si apre dentro Android Auto: toccalo tra le app di Android Auto.</string>
+    <string name="home_connected_show_on_car">Connesso con %1$s. Mostra le tue app sull’auto, o tieni premuto l’angolo dello schermo dell’auto.</string>
+    <string name="home_the_key">la chiavetta</string>
+    <string name="home_pairing_with_key">Accoppiamento con la chiavetta…</string>
+    <string name="home_connecting_to_key">Connessione alla chiavetta…</string>
+    <string name="home_keep_connected">Tieni il telefono connesso alla chiavetta (Android Auto wireless).</string>
+    <string name="home_ready_for_car">Pronto per l’auto</string>
+    <string name="home_open_among_android_auto_apps">In auto, apri Car Droid tra le app di Android Auto (USB o wireless). Una chiavetta Car Droid, se ce l’hai, gli dà tutto lo schermo.</string>
+
+    <string name="home_key_did_not_switch">La chiavetta non ha cambiato lo schermo dell’auto. Tieni premuto l’angolo dello schermo dell’auto, o riprova.</string>
+    <string name="home_key_did_not_switch_back">La chiavetta non è tornata ad Android Auto. Tieni premuto l’angolo dello schermo dell’auto per tornarci.</string>
+    <string name="home_display_did_not_start">Il display per l’auto non si è avviato. Riprova.</string>
+    <string name="home_display_did_not_stop">Il display per l’auto non si è fermato. Riprova.</string>
+    <string name="home_helper_did_not_start">L’helper non si è avviato. Ripeti la configurazione.</string>
+
+    <string name="home_action_set_up">Continua la configurazione</string>
+    <string name="home_action_turn_on">Accendi</string>
+    <string name="home_action_turn_off">Spegni</string>
+    <string name="home_action_show_on_car">Mostra sull’auto</string>
+    <string name="home_action_back_to_android_auto">Torna ad Android Auto</string>
+    <string name="home_action_try_again">Riprova</string>
+
+    <string name="home_helper_needed">Car Droid ha bisogno del suo helper per mostrare le tue app sull’auto: apri Car Droid sul telefono per avviarlo.</string>
+    <string name="home_key_refused_because">La chiavetta ha rifiutato l’app: %1$s</string>
+    <string name="home_helper_stopped">L’helper si è fermato e il display per l’auto ne ha bisogno: riavvialo dall’app.</string>
+
+    <string name="home_not_pairing_code">Questo non è un codice di accoppiamento di Car Droid.</string>
+    <string name="home_pairing_other_version">Questo codice di accoppiamento viene da un’altra versione del software della chiavetta.</string>
+    <string name="home_pairing_no_token">Il codice di accoppiamento non contiene un token valido.</string>
+    <string name="home_pairing_no_port">Il codice di accoppiamento non contiene una porta valida.</string>
+    <string name="home_pairing_empty_address">L’indirizzo del codice di accoppiamento è vuoto.</string>
+</resources>

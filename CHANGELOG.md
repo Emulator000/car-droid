@@ -4,6 +4,10 @@ What changed in each version of Car Droid, as the app shows it the first time a 
 
 ## 0.1.5
 
+- **Car Droid in nine languages**: English, Arabic, Chinese (Simplified), French, German,
+  Italian, Japanese, Portuguese (Brazil) and Spanish. It follows the phone's language, and on
+  Android 13 and newer you can choose one for Car Droid alone in Android's settings. Arabic reads
+  right to left, with the rail still on the driver's side.
 - **A new version shows up as soon as you open Car Droid.** It used to look for updates twice a
   day at most; now it looks each time it starts, and every 15 minutes at most while it runs.
   Settings has **Check now** too.

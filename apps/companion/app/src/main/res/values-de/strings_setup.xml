@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="setup_guide_title">Car Droid einrichten</string>
+    <string name="setup_guide_title_complete">Alles bereit</string>
+    <string name="setup_guide_complete">Alle nötigen Schritte sind erledigt.</string>
+    <plurals name="setup_guide_progress">
+        <item quantity="one">%1$d von %2$d Schritt erledigt</item>
+        <item quantity="other">%1$d von %2$d Schritten erledigt</item>
+    </plurals>
+    <plurals name="setup_show_finished_steps">
+        <item quantity="one">Erledigten Schritt anzeigen (%1$d)</item>
+        <item quantity="other">Erledigte Schritte anzeigen (%1$d)</item>
+    </plurals>
+    <string name="setup_hide_finished_steps">Erledigte Schritte ausblenden</string>
+    <string name="setup_looking_for_key">Stick wird gesucht…</string>
+    <string name="setup_starting_helper">Helper wird gestartet…</string>
+
+    <string name="setup_wifi_first_title">Mach diesen Schritt zu Hause, in deinem WLAN</string>
+    <string name="setup_wifi_first_text">Car Droid koppelt sich einmal mit „Debugging über WLAN“ von Android, in einem normalen WLAN mit Internet. Verbinde das Smartphone mit deinem WLAN zu Hause (mit einem Car-Droid-Stick: Zieh ihn vorher ab, sonst verbindet sich das Smartphone mit dem WLAN des Sticks) und komm dann hierher zurück. Danach startet Car Droid seinen Helper von selbst, auch im Auto, ohne WLAN.</string>
+    <string name="setup_wifi_first_button">WLAN-Einstellungen öffnen</string>
+
+    <string name="setup_pairing_move_start">Tippe auf „Kopplung starten“: Die Entwickleroptionen öffnen sich.</string>
+    <string name="setup_pairing_move_wireless_debugging">Öffne „Debugging über WLAN“, schalte es ein und lass es in diesem Netzwerk zu.</string>
+    <string name="setup_pairing_move_pair_with_code">Tippe auf „Gerät über einen Kopplungscode koppeln“: Android zeigt einen sechsstelligen Code.</string>
+    <string name="setup_pairing_move_type_code">Zieh die Benachrichtigungen herunter: Die von Car Droid fragt nach diesem Code. Gib ihn dort ein.</string>
+    <string name="setup_pairing_waiting_for_code">Warte auf den Code in der Benachrichtigung von Car Droid…</string>
+
+    <string name="setup_step_terms_title">Sicherheitsbedingungen akzeptieren</string>
+    <string name="setup_step_terms_text">Car Droid ist für Mitfahrer und für die Nutzung im geparkten Auto gedacht.</string>
+    <string name="setup_step_terms_button">Bedingungen lesen</string>
+
+    <string name="setup_step_notifications_title">Benachrichtigungen zulassen</string>
+    <string name="setup_step_notifications_text">Dort zeigt die App ihren Status und fragt nach dem Kopplungscode für „Debugging über WLAN“.</string>
+    <string name="setup_step_notifications_button">Zulassen</string>
+
+    <string name="setup_step_local_network_title">Lokales Netzwerk zulassen</string>
+    <string name="setup_step_local_network_text">Car Droid erreicht einen Car-Droid-Stick über das WLAN des Sticks.</string>
+    <string name="setup_step_local_network_button">Zulassen</string>
+
+    <string name="setup_step_developer_options_title">Entwickleroptionen einschalten</string>
+    <string name="setup_step_developer_options_text">Tippe unter „Über das Telefon“ (bei Samsung „Softwareinformationen“) siebenmal auf „Build-Nummer“ und komm dann hierher zurück.</string>
+    <string name="setup_step_developer_options_button">„Über das Telefon“ öffnen</string>
+
+    <string name="setup_step_wireless_debugging_title">Debugging über WLAN koppeln</string>
+    <string name="setup_step_wireless_debugging_text">Nur einmal, in deinem WLAN zu Hause. Car Droid startet seinen Helper über „Debugging über WLAN“ von Android, und Android verlangt zuerst eine Kopplung:</string>
+    <string name="setup_step_wireless_debugging_button">Kopplung starten</string>
+
+    <string name="setup_step_helper_title">Helper starten</string>
+    <string name="setup_step_helper_text">Mit ihm zeigt das Auto deine Apps, und sie reagieren auf Berührungen am Bildschirm des Autos. Wird er beendet (das Smartphone am Auto eingesteckt, ein Update), startet Car Droid ihn von selbst wieder, ohne WLAN. Nach einem Neustart des Smartphones braucht der erste Start dein WLAN zu Hause.</string>
+    <string name="setup_step_helper_button">Starten</string>
+
+    <string name="setup_step_key_title">Ein Car-Droid-Stick (optional)</string>
+    <string name="setup_step_key_text">Ein geflashter Car-Droid-Stick gibt Car Droid den ganzen Bildschirm des Autos. Steck ihn ins Auto und verbinde das Smartphone über kabelloses Android Auto: Car Droid koppelt sich von selbst mit ihm.</string>
+    <string name="setup_step_key_button">Stick suchen</string>
+
+    <string name="setup_step_android_auto_tile_title">Car Droid unter den Apps von Android Auto</string>
+    <string name="setup_step_android_auto_tile_text">Android Auto zeigt nur Apps an, die aus Google Play installiert wurden (seine Option „Unbekannte Quellen“ gilt nicht für Car Droid). Car Droid installiert sich einmal neu, mit Google Play als Quelle: Tippe auf „Aktualisieren“, wenn Android fragt.</string>
+    <string name="setup_step_android_auto_tile_button">Einrichten</string>
+
+    <string name="setup_step_accounts_title">Bei deinen Diensten anmelden (optional)</string>
+    <string name="setup_step_accounts_text">Bist du in Chrome auf diesem Smartphone angemeldet, bist du es auch im Auto. Öffne unten „Streamingkonten“ und melde dich einmal an.</string>
+    <string name="setup_step_accounts_button">Dienste anzeigen</string>
+
+    <string name="setup_helper_start_no_answer">Der Helper hat nicht geantwortet. Car Droid versucht es von selbst noch einmal, auch im nächsten WLAN.</string>
+    <string name="setup_helper_start_failed">Der Helper konnte nicht starten: %1$s</string>
+    <string name="setup_helper_error_no_wireless_debugging">kein Debugging über WLAN in diesem Netzwerk</string>
+    <string name="setup_helper_error_adb_not_back">adb ist nach seinem TCP-Modus nicht zurückgekommen</string>
+
+    <string name="setup_pairing_channel">Kopplung des Helpers</string>
+    <string name="setup_pairing_started_title">Helper fürs Auto koppeln</string>
+    <string name="setup_pairing_started_text">Tippe unter „Debugging über WLAN“ auf „Gerät über einen Kopplungscode koppeln“ und gib den Code dann hier ein.</string>
+    <string name="setup_pairing_paired_title">Helper fürs Auto gekoppelt</string>
+    <string name="setup_pairing_paired_text">Ab jetzt startet die App ihren Helper von selbst.</string>
+    <string name="setup_pairing_code_title">Kopplungscode</string>
+    <string name="setup_pairing_code_retry_title">Dieser Code hat nicht funktioniert</string>
+    <string name="setup_pairing_code_text">Gib den sechsstelligen Code ein, den Android anzeigt.</string>
+    <string name="setup_pairing_code_action">Code eingeben</string>
+    <string name="setup_pairing_code_label">Kopplungscode</string>
+
+    <string name="setup_listing_channel">Android Auto</string>
+    <string name="setup_listing_dropped_title">Car Droid fehlt in den Apps von Android Auto</string>
+    <string name="setup_listing_dropped_text">Dieses Update kam nicht über Google Play. Tippe hier und dann auf „Aktualisieren“, um es zurückzuholen.</string>
+
+    <string name="setup_safety_title">Nur für Mitfahrer. Fahr sicher.</string>
+    <string name="setup_safety_heading_first">Nur für Mitfahrer.</string>
+    <string name="setup_safety_heading_second">Fahr sicher.</string>
+    <string name="setup_safety_term_parked">Diese App ist für Mitfahrer und für die Nutzung im geparkten Auto gedacht. Sieh dir während der Fahrt auf dem Bildschirm des Autos nie Videos an und nutze dort nie Apps.</string>
+    <string name="setup_safety_term_pauses">Car Droid pausiert sein Bild während der Fahrt, außer die Nutzung durch Mitfahrer wurde bewusst erlaubt (der Beifahrermodus des Sticks oder dein Ja zur Nutzung durch Mitfahrer in Car Droid in Android Auto); erlaube sie nur für Mitfahrer.</string>
+    <string name="setup_safety_term_risk">Du nutzt die App auf eigene Gefahr. Ihre Autoren übernehmen keinerlei Verantwortung für jegliche Nutzung während der Fahrt oder unter anderen unsicheren oder schädlichen Umständen, ebenso wenig für daraus entstehende Schäden.</string>
+    <string name="setup_safety_term_laws">Befolge die Verkehrsregeln dort, wo du fährst; sie haben Vorrang.</string>
+    <string name="setup_safety_accept">Ich verstehe und akzeptiere</string>
+
+    <string name="setup_passenger_question">Dürfen Mitfahrer während der Fahrt zuschauen?</string>
+    <string name="setup_passenger_term_who">Mitfahrer dürfen während der Fahrt zuschauen, der Fahrer nicht.</string>
+    <string name="setup_passenger_term_yes">Mit deinem Ja zeigt Car Droid in Android Auto sein Bild während der Fahrt weiter. Ohne dein Ja pausiert das Bild, sobald das Auto fährt; der Ton läuft weiter.</string>
+    <string name="setup_passenger_term_change">Du kannst diese Antwort jederzeit unter „Einstellungen“ ändern.</string>
+    <string name="setup_passenger_allow">Für Mitfahrer erlauben</string>
+    <string name="setup_passenger_not_now">Jetzt nicht</string>
+</resources>

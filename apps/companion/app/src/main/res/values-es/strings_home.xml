@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_finish_setup">Termina la configuración</string>
+    <string name="home_helper_not_running">El helper de la app no está en marcha. Permite que la pantalla del coche muestre tus apps y reciba los toques del coche.</string>
+    <string name="home_off">Car Droid está desactivado</string>
+    <string name="home_turn_on_hint">Actívalo: mantiene su helper en marcha para el coche, dentro de Android Auto o con una llave Car Droid.</string>
+    <string name="home_key_refused">La llave ha rechazado la app</string>
+    <string name="home_check_key">Comprueba la llave y vuelve a intentarlo.</string>
+    <string name="home_on_car">En el coche</string>
+    <string name="home_shows_inside_android_auto">Car Droid se muestra dentro de Android Auto.</string>
+    <string name="home_apps_on_car">Tus apps se muestran en la pantalla del coche. Mantén pulsada su esquina para volver a Android Auto.</string>
+    <string name="home_paused_driving">En pausa con el coche en marcha</string>
+    <string name="home_car_moving">El coche está en movimiento: el vídeo espera hasta que se detenga.</string>
+    <string name="home_ready">Listo</string>
+    <string name="home_connected_open_inside">Conectado con %1$s. Car Droid se abre dentro de Android Auto: tócalo entre las apps de Android Auto.</string>
+    <string name="home_connected_show_on_car">Conectado con %1$s. Muestra tus apps en el coche o mantén pulsada la esquina de la pantalla del coche.</string>
+    <string name="home_the_key">la llave</string>
+    <string name="home_pairing_with_key">Vinculando con la llave…</string>
+    <string name="home_connecting_to_key">Conectando con la llave…</string>
+    <string name="home_keep_connected">Mantén el teléfono conectado a la llave (Android Auto inalámbrico).</string>
+    <string name="home_ready_for_car">Listo para el coche</string>
+    <string name="home_open_among_android_auto_apps">En el coche, abre Car Droid entre las apps de Android Auto (por USB o inalámbrico). Si tienes una llave Car Droid, le da toda la pantalla.</string>
+
+    <string name="home_key_did_not_switch">La llave no ha cambiado la pantalla del coche. Mantén pulsada la esquina de la pantalla del coche o vuelve a intentarlo.</string>
+    <string name="home_key_did_not_switch_back">La llave no ha vuelto a Android Auto. Mantén pulsada la esquina de la pantalla del coche para volver a Android Auto.</string>
+    <string name="home_display_did_not_start">La pantalla del coche no se ha iniciado. Vuelve a intentarlo.</string>
+    <string name="home_display_did_not_stop">La pantalla del coche no se ha detenido. Vuelve a intentarlo.</string>
+    <string name="home_helper_did_not_start">El helper no se ha iniciado. Vuelve a intentar la configuración.</string>
+
+    <string name="home_action_set_up">Continuar configuración</string>
+    <string name="home_action_turn_on">Activar</string>
+    <string name="home_action_turn_off">Desactivar</string>
+    <string name="home_action_show_on_car">Mostrar en el coche</string>
+    <string name="home_action_back_to_android_auto">Volver a Android Auto</string>
+    <string name="home_action_try_again">Reintentar</string>
+
+    <string name="home_helper_needed">Car Droid necesita su helper para mostrar tus apps en el coche: abre Car Droid en el teléfono para iniciarlo.</string>
+    <string name="home_key_refused_because">La llave ha rechazado la app: %1$s</string>
+    <string name="home_helper_stopped">El helper se ha detenido y la pantalla del coche lo necesita: vuelve a iniciarlo desde la app.</string>
+
+    <string name="home_not_pairing_code">Esto no es un código de vinculación de Car Droid.</string>
+    <string name="home_pairing_other_version">Este código de vinculación es de otra versión del software de la llave.</string>
+    <string name="home_pairing_no_token">El código de vinculación no contiene un token válido.</string>
+    <string name="home_pairing_no_port">El código de vinculación no contiene un puerto válido.</string>
+    <string name="home_pairing_empty_address">La dirección del código de vinculación está vacía.</string>
+</resources>
