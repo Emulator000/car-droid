@@ -56,9 +56,9 @@ class CarLayoutTest {
 
     @Test
     fun the_split_divider_covers_the_gap_and_gives_the_share_a_finger_asks() {
-        // The gap is 562..570; the divider reaches 14 dp over each app beside it.
+        // The gap is 562..570; the divider reaches 24 dp over each app beside it.
         val l = layers(left, Area.Split(driver = 1, other = 2, share = 0.4f))
-        assertEquals(Box(548, 0, 584, 720), boxOf(l, Target.Divider))
+        assertEquals(Box(538, 0, 594, 720), boxOf(l, Target.Divider))
         // A finger in the gap keeps the share; dragged to the right, the driver's side grows.
         assertEquals(0.4f, splitShareAt(left, 566), 0.002f)
         assertEquals(0.5f, splitShareAt(left, 684), 0.002f)
@@ -68,6 +68,17 @@ class CarLayoutTest {
         // With the rail on the right the driver's side is the right one: dragged left, it grows.
         assertEquals(0.5f, splitShareAt(right, 596), 0.002f)
         assertEquals(1 - 160f / 1184, splitShareAt(right, 0), 0.001f)
+    }
+
+    @Test
+    fun a_tap_on_the_divider_steps_through_three_sizes() {
+        assertEquals(0.5f, nextSplitShare(0.34f))
+        assertEquals(0.66f, nextSplitShare(0.5f))
+        assertEquals(0.34f, nextSplitShare(0.66f))
+        // A dragged size goes on to the next step up, past the largest back to the smallest.
+        assertEquals(0.5f, nextSplitShare(0.42f))
+        assertEquals(0.34f, nextSplitShare(0.8f))
+        assertEquals(0.34f, nextSplitShare(0.2f))
     }
 
     @Test

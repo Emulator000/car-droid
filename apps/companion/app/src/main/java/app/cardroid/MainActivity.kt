@@ -95,6 +95,12 @@ class MainActivity : ComponentActivity() {
         app.cardroid.setup.AndroidAutoListing.start(this)
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Opened while Car Droid is on the car: this screen's task leaves the recent apps too.
+        PhoneRecents.applyNow(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

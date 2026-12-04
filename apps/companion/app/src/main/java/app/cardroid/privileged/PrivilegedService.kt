@@ -390,8 +390,10 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
         // An app already open on another screen (the phone's, most often) keeps its task there and
         // would come back to it instead of the car's display: move that task over first.
         moveTaskHere(component, displayId)
+        // A new task, out of the phone's recent apps (as Android Auto's are): it is on the car, and
+        // picked there it would leave the car for the phone, or a swipe would close it.
         return am(
-            "start", "--display", displayId.toString(), "-f", "0x18000000",
+            "start", "--display", displayId.toString(), "-f", "0x18800000",
             "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-n", component,
         )
     }

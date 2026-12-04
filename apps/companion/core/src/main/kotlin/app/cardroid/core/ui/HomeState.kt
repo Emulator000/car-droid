@@ -33,6 +33,14 @@ data class Status(
     val insideAndroidAutoNow: Boolean = false,
 )
 
+/**
+ * Car Droid's phone screen stays out of the phone's recent apps while Car Droid is on the car
+ * (inside Android Auto, or a key connected), as Android Auto keeps out of them: a swipe or "Close
+ * all" there cannot close it by mistake. Off the car it is listed as any app (setup moves between
+ * it and Android's settings).
+ */
+fun phoneScreenHidden(s: Status) = s.insideAndroidAutoNow || s.link == Link.Connected
+
 /** The phone screen's state, one at a time. */
 enum class Phase { Setup, Off, Looking, Ready, OnCar, Paused, Problem }
 

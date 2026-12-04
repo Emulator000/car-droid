@@ -35,6 +35,7 @@ import app.cardroid.core.shell.Side
 import app.cardroid.core.shell.Target
 import app.cardroid.core.shell.TouchRouter
 import app.cardroid.core.shell.layers
+import app.cardroid.core.shell.nextSplitShare
 import app.cardroid.core.shell.splitShareAt
 import app.cardroid.core.shell.ANDROID_AUTO_BOTTOM_RAIL_DP
 import app.cardroid.core.shell.androidAutoRailIn
@@ -1281,25 +1282,38 @@ class CarShell(
     /**
      * The split's divider dragged: the two apps share the width as the finger says, drawn at their
      * new sizes as it moves (their pictures stretched meanwhile) and laid out for good when it lifts,
-     * so the apps resize once rather than at every step.
+     * so the apps resize once rather than at every step. Tapped, it steps to the next size: inside
+     * Android Auto a drag comes without its starting point, so there the divider is tapped.
      */
     private fun dragDivider(t: SideMsg.Touch) {
         val p = t.pointers.firstOrNull() ?: return
         when (t.kind) {
+            TouchKind.Down -> {
+                dividerFrom = p.x
+                dividerDragged = false
+            }
             TouchKind.Move -> {
+                if (!dividerDragged && abs(p.x - (dividerFrom ?: p.x)) < geometry.dp(DIVIDER_SLOP_DP)) return
+                dividerDragged = true
                 policy.resizeSplit(splitShareAt(geometry, p.x))
                 current = layers(geometry, policy.area)
                 compositor.show(draws(current))
             }
             TouchKind.Up -> {
-                policy.resizeSplit(splitShareAt(geometry, p.x))
+                val split = policy.area as? Area.Split ?: return
+                policy.resizeSplit(if (dividerDragged) splitShareAt(geometry, p.x) else nextSplitShare(split.share))
+                dividerFrom = null
                 SplitSetting.save(context, policy.savedShare)
-                AppLog.i(TAG) { "split resized: ${(policy.area as? Area.Split)?.share}" }
+                AppLog.i(TAG) { "split ${if (dividerDragged) "dragged" else "stepped"} to ${(policy.area as? Area.Split)?.share}" }
                 layout()
             }
             else -> Unit
         }
     }
+
+    /** Where a press on the divider began, and whether it has moved enough to be a drag. */
+    private var dividerFrom: Int? = null
+    private var dividerDragged = false
 
     /** The floating window's handle: drag it, or tap it to dock the window back. */
     private fun drag(t: SideMsg.Touch) {
@@ -1336,6 +1350,9 @@ class CarShell(
         private const val PLAYING_CHECK_MS = 5_000L
         private const val SPLIT_RADIUS_DP = 12
         private const val SPLIT_GRIP_DP = 40
+
+        /** How far a press on the divider moves before it drags rather than taps (a tap on the move shakes). */
+        private const val DIVIDER_SLOP_DP = 12
         private const val IMMERSIVE_EVERY_MS = 1_000L
         private const val CAR_SCREEN_EVERY = 5
         /** About six pictures a second of Android Auto's map: a map, not a film. */

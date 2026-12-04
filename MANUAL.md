@@ -112,9 +112,10 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
   (tap to bring one back), **split screen** (two apps side by side), **floating window**, **full
   screen**, the phone's **recent calls**, and the phone's **settings**. Apps fill the rest of the
   screen.
-- **Split screen sizes**: drag the grip between the two apps to give one more room. Car Droid
-  remembers the size for your next splits; tapping the other app on the rail swaps the sides, and
-  each app keeps its width.
+- **Split screen sizes**: tap the grip between the two apps to step through three sizes (a third,
+  half, two thirds), or drag it with a Car Droid key (inside Android Auto a drag does not reach Car
+  Droid with its starting point, so there you tap). Car Droid remembers the size for your next
+  splits; tapping the other app on the rail swaps the sides, and each app keeps its width.
 - **Android Auto's map** (with *Android Auto's map in the launcher* on): alone it is Android Auto's
   full map, at its own size. Beside another app or floating, it is Android Auto's small card, as
   in Android Auto's own split: it does not drag, and a touch opens the full map. The split button
@@ -126,6 +127,9 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
   fits its half, and the apps on screen stay there and keep playing when you switch between
   Android Auto's layouts. Where the half is too narrow for two apps, the one in front shows alone
   and the split comes back with the whole area. For Android Auto's own map, tap **Maps** in its bar.
+- **Recent apps on the phone**: while Car Droid is on the car, it and the apps it opened there stay
+  out of the phone's recent apps, as Android Auto does, so a swipe or *Close all* cannot close
+  them by mistake.
 - **Streaming services**: sign in once on the phone, in Car Droid's **Streaming accounts**.
   Being signed in to Chrome on the phone means being signed in on the car.
 

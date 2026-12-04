@@ -158,8 +158,11 @@ fun layers(g: Geometry, area: Area): List<Layer> {
     return out
 }
 
-/** How far the split's divider reaches over each app, in dp. */
-const val DIVIDER_REACH_DP = 14
+/**
+ * How far the split's divider reaches over each app, in dp: with the gap about 56 dp to aim at,
+ * enough for a finger on the move (Android asks 48 dp of any touch target).
+ */
+const val DIVIDER_REACH_DP = 24
 
 /** The narrowest an app of a split can be dragged to, in dp. */
 const val MIN_PANE_DP = 160
@@ -176,6 +179,16 @@ fun splitShareAt(g: Geometry, x: Int): Float {
     val least = minOf(g.dp(MIN_PANE_DP), width / 2)
     return driverWidth.coerceIn(least, width - least).toFloat() / width
 }
+
+/** The sizes a tap on the divider steps through: the driver's side a third, half, two thirds. */
+val SPLIT_STEPS = listOf(0.34f, 0.5f, 0.66f)
+
+/**
+ * The next size after [share] for a tap on the divider: the next larger step, after the largest
+ * the smallest. Inside Android Auto a drag reaches Car Droid without its starting point (it starts
+ * at the last tap), so the divider is tapped there rather than dragged.
+ */
+fun nextSplitShare(share: Float): Float = SPLIT_STEPS.firstOrNull { it > share + 0.01f } ?: SPLIT_STEPS.first()
 
 /** Where a new floating window goes: the driver's side, at the bottom. */
 fun floatingStart(g: Geometry): Pair<Int, Int> {
