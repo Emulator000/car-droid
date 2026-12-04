@@ -71,19 +71,39 @@ class CarLayoutTest {
     }
 
     @Test
-    fun a_tap_on_the_grip_moves_it_a_step_the_same_way_turning_back_at_the_ends() {
-        // From navigation's two thirds, halves first, then a third, then back.
-        var share = 0.66f
-        var growing = true
-        val seen = (1..5).map { nextSplitShare(share, growing).also { (s, g) -> share = s; growing = g }.first }
-        assertEquals(listOf(0.5f, 0.34f, 0.5f, 0.66f, 0.5f), seen)
-        // From a third (navigation on the other side) halves too.
-        assertEquals(0.5f to true, nextSplitShare(0.34f, false))
-        // A dragged size goes on to the next step its way, or turns back past the last one.
-        assertEquals(0.5f to true, nextSplitShare(0.42f, true))
-        assertEquals(0.34f to false, nextSplitShare(0.42f, false))
-        assertEquals(0.66f to false, nextSplitShare(0.8f, true))
-        assertEquals(0.34f to true, nextSplitShare(0.2f, false))
+    fun an_arrow_moves_the_divider_to_the_next_tenth_its_way() {
+        // From navigation's two thirds: a tenth either way, then halves.
+        assertEquals(0.6f, splitShareMoved(left, 0.66f, left = true), 0.001f)
+        assertEquals(0.7f, splitShareMoved(left, 0.66f, left = false), 0.001f)
+        assertEquals(0.5f, splitShareMoved(left, 0.6f, left = true), 0.001f)
+        assertEquals(0.3f, splitShareMoved(left, 0.4f, left = true), 0.001f)
+        // Each app keeps 160 dp: the last step stops there, and then the divider stays.
+        assertEquals(160f / 1184, splitShareMoved(left, 0.2f, left = true), 0.001f)
+        assertEquals(160f / 1184, splitShareMoved(left, 160f / 1184, left = true), 0.001f)
+        assertEquals(1 - 160f / 1184, splitShareMoved(left, 0.8f, left = false), 0.001f)
+        // With the rail on the right the driver's side is the right one: the left arrow grows it.
+        assertEquals(0.5f, splitShareMoved(right, 0.4f, left = true), 0.001f)
+        assertEquals(0.3f, splitShareMoved(right, 0.4f, left = false), 0.001f)
+    }
+
+    @Test
+    fun the_split_arrows_sit_beside_the_grip_where_the_divider_can_go() {
+        val split = Area.Split(driver = 1, other = 2, share = 0.4f)
+        assertEquals(layers(left, split), layers(left, split, splitArrows = false))
+        val l = layers(left, split, splitArrows = true)
+        assertEquals(
+            listOf(Target.Shell, Target.App(1), Target.App(2), Target.Divider, Target.SplitArrow(true), Target.SplitArrow(false)),
+            l.map { it.target },
+        )
+        // Round buttons in the middle of the height, either side of the gap (562 to 570).
+        assertEquals(Box(498, 332, 554, 388), boxOf(l, Target.SplitArrow(true)))
+        assertEquals(Box(578, 332, 634, 388), boxOf(l, Target.SplitArrow(false)))
+        // At the end of its way an arrow goes.
+        val narrowest = layers(left, split.copy(share = 160f / 1184), splitArrows = true)
+        assertEquals(listOf(Target.SplitArrow(false)), narrowest.map { it.target }.filterIsInstance<Target.SplitArrow>())
+        // A tap on one reaches it, over the divider and the app under it.
+        val tap = SideMsg.Touch(0, TouchKind.Down, 0, listOf(Pointer(0, 550, 360)))
+        assertEquals(Routed(Target.SplitArrow(true), tap), TouchRouter().route(tap, l))
     }
 
     @Test

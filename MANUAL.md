@@ -113,11 +113,12 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
   screen**, the phone's **recent calls**, and the phone's **settings**. Apps fill the rest of the
   screen. When they do not all fit (a short screen, many apps open), an arrow at the end of the
   rail shows there is more: tap it to scroll.
-- **Split screen sizes**: tap the grip between the two apps to move it a step (a third, half, two
-  thirds), each tap the same way until it turns back at the end, or drag it with a Car Droid key
-  (inside Android Auto a drag does not reach Car Droid with its starting point, so there you tap).
-  Car Droid remembers the size for your next splits; tapping the other app on the rail swaps the
-  sides, and each app keeps its width.
+- **Split screen sizes**: tap the grip between the two apps and two arrows appear beside it; each
+  tap on an arrow moves the grip a tenth of the screen that way, as far as each app keeps a usable
+  width. The arrows go away after a few seconds, or as soon as you touch anything else. With a Car
+  Droid key you can also drag the grip (inside Android Auto a drag does not reach Car Droid with
+  its starting point, so there you use the arrows). Car Droid remembers the size for your next
+  splits; tapping the other app on the rail swaps the sides, and each app keeps its width.
 - **The floating window**: tap the bar above it to move it to the next corner (your side at the
   bottom and at the top, then the other side), or drag it with a Car Droid key. The rail's
   floating window button puts it back beside the other app. When the app under it goes full

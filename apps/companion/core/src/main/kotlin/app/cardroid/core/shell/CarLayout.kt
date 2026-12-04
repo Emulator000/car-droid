@@ -4,6 +4,8 @@ package app.cardroid.core.shell
 import app.cardroid.core.side.SideMsg
 import app.cardroid.core.side.TouchKind
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** A rectangle in the car screen's pixels, right and bottom exclusive. */
@@ -129,14 +131,20 @@ sealed interface Target {
 
     data object Handle : Target
 
-    /** The gap between a split's two apps, a little wider than it: dragged, it resizes them. */
+    /** The gap between a split's two apps, a little wider than it: dragged, it resizes them; tapped, it shows the arrows. */
     data object Divider : Target
+
+    /** A round arrow beside the split's grip, shown by a tap on it: a tap moves the divider a step to the [left] (else right). */
+    data class SplitArrow(val left: Boolean) : Target
 }
 
 data class Layer(val target: Target, val box: Box)
 
-/** The car picture's layers, bottom first: the shell over the whole screen, then the apps. */
-fun layers(g: Geometry, area: Area): List<Layer> {
+/**
+ * The car picture's layers, bottom first: the shell over the whole screen, then the apps; with
+ * [splitArrows] a split's arrows on top, each where the divider can still go its way.
+ */
+fun layers(g: Geometry, area: Area, splitArrows: Boolean = false): List<Layer> {
     val out = mutableListOf(Layer(Target.Shell, Box(0, 0, g.width, g.height)))
     val a = g.appArea
     when (area) {
@@ -163,6 +171,16 @@ fun layers(g: Geometry, area: Area): List<Layer> {
             val gapLeft = minOf(driver.right, other.right)
             val reach = g.dp(DIVIDER_REACH_DP)
             out += Layer(Target.Divider, Box(gapLeft - reach, a.top, gapLeft + g.gapPx + reach, a.bottom))
+            if (splitArrows) {
+                val size = g.dp(SPLIT_ARROW_DP)
+                val space = g.dp(SPLIT_ARROW_SPACE_DP)
+                val top = a.top + (a.height - size) / 2
+                for (left in listOf(true, false)) {
+                    if (splitShareMoved(g, area.share, left) == area.share) continue
+                    val x = if (left) gapLeft - space - size else gapLeft + g.gapPx + space
+                    out += Layer(Target.SplitArrow(left), Box(x, top, x + size, top + size))
+                }
+            }
         }
         is Area.Floating -> {
             out += Layer(Target.App(area.base), a)
@@ -225,20 +243,30 @@ fun splitShareAt(g: Geometry, x: Int): Float {
     return driverWidth.coerceIn(least, width - least).toFloat() / width
 }
 
-/** The sizes a tap on the divider steps through: the driver's side a third, half, two thirds. */
-val SPLIT_STEPS = listOf(0.34f, 0.5f, 0.66f)
+/** The split's arrows: their size (a round button a finger finds) and their distance from the gap, in dp. */
+const val SPLIT_ARROW_DP = 56
+const val SPLIT_ARROW_SPACE_DP = 8
+
+/** How far a tap on a split's arrow moves its divider: a tenth of the width. */
+const val SPLIT_STEP = 0.1f
 
 /**
- * The split's size after [share] for a tap on its grip, and whether it grew: each tap moves the
- * grip one step of [SPLIT_STEPS] the same way ([growing], the driver's side larger), turning back
- * at either end, so halves are one tap from navigation's two thirds and from its third. Inside
- * Android Auto a drag reaches Car Droid without its starting point (it starts at the last tap), so
- * the grip is tapped there rather than dragged.
+ * The driver's share of a split after a tap on its arrow to the [left] (else to the right): the
+ * divider moves to the next tenth of the width that way, each app keeping at least [MIN_PANE_DP];
+ * [share] itself when it can go no further. Inside Android Auto a drag reaches Car Droid without
+ * its starting point (it starts at the last tap), so the divider moves by taps there.
  */
-fun nextSplitShare(share: Float, growing: Boolean): Pair<Float, Boolean> {
-    fun beyond(up: Boolean) = if (up) SPLIT_STEPS.firstOrNull { it > share + 0.01f } else SPLIT_STEPS.lastOrNull { it < share - 0.01f }
-    beyond(growing)?.let { return it to growing }
-    return (beyond(!growing) ?: SPLIT_STEPS[SPLIT_STEPS.size / 2]) to !growing
+fun splitShareMoved(g: Geometry, share: Float, left: Boolean): Float {
+    val width = g.appArea.width - g.gapPx
+    if (width <= 0) return share
+    val least = minOf(g.dp(MIN_PANE_DP), width / 2).toFloat() / width
+    // The left app's share: the arrows go left and right on the screen, whichever side the driver's is.
+    val leftShare = if (g.side == Side.LEFT) share else 1 - share
+    val slack = 0.01f
+    val tenth = if (left) ceil((leftShare - slack) / SPLIT_STEP) - 1 else floor((leftShare + slack) / SPLIT_STEP) + 1
+    val moved = (tenth * SPLIT_STEP).coerceIn(least, 1 - least)
+    if (abs(moved - leftShare) < 0.001f) return share
+    return if (g.side == Side.LEFT) moved else 1 - moved
 }
 
 /** Where a new floating window goes: the driver's side, at the bottom. */
@@ -272,7 +300,7 @@ class TouchRouter {
         }
         val t = target ?: return null
         if (touch.kind == TouchKind.Up) target = null
-        if (t == Target.Handle || t == Target.Divider) return Routed(t, touch)
+        if (t == Target.Handle || t == Target.Divider || t is Target.SplitArrow) return Routed(t, touch)
         val box = layers.firstOrNull { it.target == t }?.box ?: return null
         val local = touch.pointers.map {
             it.copy(x = (it.x - box.left).coerceIn(0, box.width - 1), y = (it.y - box.top).coerceIn(0, box.height - 1))

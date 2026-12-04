@@ -100,8 +100,9 @@ class Compositor(
                 schedule()
             } else {
                 // A display kept on off screen (an app playing): its frame is taken, nothing is
-                // drawn or sent to the car for it.
-                runCatching { texture.updateTexImage() }
+                // drawn or sent to the car for it. Taken, it is there to draw later (a picture
+                // drawn once, as the split's arrows, before it is on show).
+                runCatching { texture.updateTexImage() }.onSuccess { source.ready = true }
             }
         }, handler)
         sources[id] = source

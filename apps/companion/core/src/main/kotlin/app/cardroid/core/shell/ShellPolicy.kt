@@ -46,8 +46,6 @@ class ShellPolicy(private var geometry: Geometry) {
     /** What a full-screen app covers, shown again when it leaves full screen. */
     private var underFullscreen: Area? = null
 
-    /** The way the split's grip goes at the next tap ([nextSplitShare]). */
-    private var splitGrowing = true
 
     fun running(): List<Running> {
         val shown = shownSlots()
@@ -98,9 +96,8 @@ class ShellPolicy(private var geometry: Geometry) {
     fun swap(slot: Int): Boolean {
         val a = area as? Area.Split ?: return false
         if (slot != a.driver && slot != a.other) return false
-        // Mirrored: each app keeps its width on its new side, and the grip its way.
+        // Mirrored: each app keeps its width on its new side.
         wanted = Area.Split(a.other, a.driver, mirror(a.share))
-        splitGrowing = !splitGrowing
         return true
     }
 
@@ -260,12 +257,10 @@ class ShellPolicy(private var geometry: Geometry) {
         savedShare = if (navigationOnlyOther(app(a.driver), app(a.other))) mirror(share) else share
     }
 
-    /** A tap on the split's grip: its next size ([nextSplitShare]), remembered as a drag's is. */
-    fun stepSplit() {
+    /** A tap on the split's arrow to the [left] (else right): the divider a step that way ([splitShareMoved]), remembered as a drag's is. */
+    fun moveSplit(left: Boolean) {
         val a = wanted as? Area.Split ?: return
-        val (share, growing) = nextSplitShare(a.share, splitGrowing)
-        splitGrowing = growing
-        resizeSplit(share)
+        resizeSplit(splitShareMoved(geometry, a.share, left))
     }
 
     /** Drags the floating window, kept inside the app area. */

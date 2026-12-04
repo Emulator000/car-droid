@@ -2,6 +2,12 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.6
+
+- **Arrows for the split's size.** Tap the grip between the two apps and an arrow appears on each
+  side of it: each tap moves the grip a tenth of the screen that way, so you choose where it goes.
+  The arrows go away after a few seconds, or when you touch anything else.
+
 ## 0.1.5
 
 - **Car Droid in nine languages**: English, Arabic, Chinese (Simplified), French, German,

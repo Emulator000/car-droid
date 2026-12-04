@@ -383,18 +383,19 @@ class ShellPolicyTest {
     }
 
     @Test
-    fun the_grip_gives_halves_at_the_first_tap_and_is_remembered() {
+    fun the_split_arrows_move_the_divider_a_tenth_and_the_size_is_remembered() {
         val p = ShellPolicy(g)
         p.open(maps, navigation = true)
         p.open(youtube, navigation = false)
         assertEquals(0.66f, (p.area as Area.Split).share)
-        p.stepSplit()
-        assertEquals(0.5f, (p.area as Area.Split).share)
-        p.stepSplit()
-        assertEquals(0.34f, (p.area as Area.Split).share)
-        p.stepSplit()
-        assertEquals(0.5f, (p.area as Area.Split).share)
-        assertEquals(0.5f, p.savedShare)
+        // Navigation on the left: the left arrow narrows it.
+        p.moveSplit(left = true)
+        assertEquals(0.6f, (p.area as Area.Split).share, 0.001f)
+        p.moveSplit(left = true)
+        assertEquals(0.5f, (p.area as Area.Split).share, 0.001f)
+        p.moveSplit(left = false)
+        assertEquals(0.6f, (p.area as Area.Split).share, 0.001f)
+        assertEquals(0.6f, p.savedShare!!, 0.001f)
     }
 
     @Test

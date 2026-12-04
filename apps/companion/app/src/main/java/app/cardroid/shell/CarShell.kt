@@ -4,6 +4,8 @@ package app.cardroid.shell
 import app.cardroid.debug.AppLog
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.graphics.Paint
+import android.graphics.Path
 import android.os.Handler
 import android.os.SystemClock
 import android.view.KeyEvent
@@ -38,6 +40,8 @@ import app.cardroid.core.shell.TouchRouter
 import app.cardroid.core.shell.floatingSlot
 import app.cardroid.core.shell.layers
 import app.cardroid.core.shell.splitShareAt
+import app.cardroid.core.shell.SPLIT_ARROW_DP
+import app.cardroid.core.brand.BrandTokens
 import app.cardroid.core.shell.ANDROID_AUTO_BOTTOM_RAIL_DP
 import app.cardroid.core.shell.androidAutoRailIn
 import app.cardroid.core.shell.bottomRailFor
@@ -129,6 +133,14 @@ class CarShell(
     private val slots = HashMap<Int, Slot>()
     private val shellSurface = compositor.newSource(SHELL, spec.width, spec.height)
     val shellDisplay = helper.createDisplay(shellSurface, spec.width, spec.height, dpi, false)
+
+    /** The split's two arrows side by side, drawn once at the size the car shows them ([drawSplitArrows]). */
+    private val arrowSurface = compositor.newSource(ARROWS, 2, 1)
+    private var arrowPx = 0
+
+    /** The split's arrows are on show (a tap on its grip); they go after a while unused. */
+    private var splitArrows = false
+    private val hideSplitArrows = Runnable { if (!released) showSplitArrows(false) }
     private var current: List<Layer> = emptyList()
     private var encoding = false
     private var downTimeMs = 0L
@@ -522,6 +534,7 @@ class CarShell(
     fun setPaused(on: Boolean) {
         if (paused == on) return
         paused = on
+        if (on && splitArrows) showSplitArrows(false)
         compositor.show(draws(current))
         publish()
     }
@@ -538,9 +551,14 @@ class CarShell(
     /** A car touch: to the display under its first finger, or a drag of the floating window. */
     fun touch(t: SideMsg.Touch) {
         val routed = router.route(t, current) ?: return
+        // A touch anywhere else puts the split's arrows away, and goes on as usual.
+        if (splitArrows && t.kind == TouchKind.Down && routed.target != Target.Divider && routed.target !is Target.SplitArrow) {
+            showSplitArrows(false)
+        }
         when (val target = routed.target) {
             Target.Handle -> drag(routed.touch)
             Target.Divider -> dragDivider(routed.touch)
+            is Target.SplitArrow -> tapArrow(target.left, routed.touch)
             Target.Shell -> inject(shellDisplay, routed.touch)
             is Target.App -> slots[target.slot]?.let { s ->
                 if (routed.touch.kind == TouchKind.Down) touchedSlot = target.slot
@@ -1117,7 +1135,11 @@ class CarShell(
             sidebarFullscreen = false
             appFullscreen = false
         }
-        val ls = layers(geometry, policy.area)
+        if (policy.area !is Area.Split) {
+            splitArrows = false
+            handler.removeCallbacks(hideSplitArrows)
+        }
+        val ls = layersNow()
         for (l in ls) {
             val target = l.target as? Target.App ?: continue
             val pkg = policy.running().first { it.slot == target.slot }.pkg
@@ -1210,6 +1232,7 @@ class CarShell(
         val splitRadius = geometry.dp(SPLIT_RADIUS_DP).toFloat()
         val handle = ls.firstOrNull { it.target == Target.Handle }?.box
         val out = mutableListOf<Draw>()
+        val arrows = mutableListOf<Draw>()
         for (l in ls) when (val t = l.target) {
             Target.Shell -> out += Draw.Picture(SHELL, l.box, 0f)
             is Target.App -> {
@@ -1234,14 +1257,20 @@ class CarShell(
                 out += Draw.Picture(t.slot, place?.drawBox ?: l.box, radius, place?.fit?.crop()?.toList())
             }
             Target.Handle, Target.Divider -> Unit
+            is Target.SplitArrow -> {
+                val r = l.box.width / 2f
+                val s = geometry.dp(4)
+                arrows += Draw.Shape(SHADOW, Box(l.box.left - s, l.box.top - s, l.box.right + s, l.box.bottom + s), r + s)
+                arrows += Draw.Picture(ARROWS, l.box, r, if (t.left) listOf(0f, 0f, 0.5f, 1f) else listOf(0.5f, 0f, 1f, 1f))
+            }
         }
         if (split != null) out += splitGrip(ls)
-        return out
+        return out + arrows
     }
 
     /**
      * A rounded grip in the middle of the gap between a split's two apps, on a dark halo so it
-     * reads over a bright app as something to touch (a tap steps the split's sizes).
+     * reads over a bright app as something to touch (a tap shows its arrows).
      */
     private fun splitGrip(ls: List<Layer>): List<Draw> {
         val apps = ls.filter { it.target is Target.App }.map { it.box }.sortedBy { it.left }
@@ -1290,8 +1319,8 @@ class CarShell(
     /**
      * The split's divider dragged: the two apps share the width as the finger says, drawn at their
      * new sizes as it moves (their pictures stretched meanwhile) and laid out for good when it lifts,
-     * so the apps resize once rather than at every step. Tapped, it steps to the next size: inside
-     * Android Auto a drag comes without its starting point, so there the divider is tapped.
+     * so the apps resize once rather than at every step. Tapped, it shows its arrows (or puts them
+     * away): inside Android Auto a drag comes without its starting point, so there the arrows move it.
      */
     private fun dragDivider(t: SideMsg.Touch) {
         val p = t.pointers.firstOrNull() ?: return
@@ -1303,20 +1332,111 @@ class CarShell(
             TouchKind.Move -> {
                 if (!dividerDragged && abs(p.x - (dividerFrom ?: p.x)) < geometry.dp(DIVIDER_SLOP_DP)) return
                 dividerDragged = true
+                splitArrows = false
+                handler.removeCallbacks(hideSplitArrows)
                 policy.resizeSplit(splitShareAt(geometry, p.x))
-                current = layers(geometry, policy.area)
+                current = layersNow()
                 compositor.show(draws(current))
             }
             TouchKind.Up -> {
                 if (policy.area !is Area.Split) return
-                if (dividerDragged) policy.resizeSplit(splitShareAt(geometry, p.x)) else policy.stepSplit()
                 dividerFrom = null
+                if (!dividerDragged) {
+                    showSplitArrows(!splitArrows)
+                    return
+                }
+                policy.resizeSplit(splitShareAt(geometry, p.x))
                 SplitSetting.save(context, policy.savedShare)
-                AppLog.i(TAG) { "split ${if (dividerDragged) "dragged" else "stepped"} to ${(policy.area as? Area.Split)?.share}" }
+                AppLog.i(TAG) { "split dragged to ${(policy.area as? Area.Split)?.share}" }
                 layout()
             }
             else -> Unit
         }
+    }
+
+    /** The layers on show: the split's arrows among them while they are out. */
+    private fun layersNow(): List<Layer> = layers(geometry, policy.area, splitArrows && policy.area is Area.Split && !paused)
+
+    /** Shows the split's arrows beside its grip, for [SPLIT_ARROWS_MS] after the last tap on one, or puts them away. */
+    private fun showSplitArrows(on: Boolean) {
+        handler.removeCallbacks(hideSplitArrows)
+        splitArrows = on && policy.area is Area.Split && !paused
+        if (splitArrows) {
+            drawSplitArrows()
+            handler.postDelayed(hideSplitArrows, SPLIT_ARROWS_MS)
+        }
+        current = layersNow()
+        compositor.show(draws(current))
+    }
+
+    /**
+     * A touch on a split's arrow: a tap moves the divider ([moveSplit]); a finger that moved is a
+     * scroll, which inside Android Auto starts where the last tap was (on the arrow), not a tap.
+     */
+    private fun tapArrow(left: Boolean, t: SideMsg.Touch) {
+        val p = t.pointers.firstOrNull() ?: return
+        when (t.kind) {
+            TouchKind.Down -> arrowFrom = p.x to p.y
+            TouchKind.Up -> {
+                val (x, y) = arrowFrom ?: return
+                arrowFrom = null
+                if (abs(p.x - x) + abs(p.y - y) < geometry.dp(DIVIDER_SLOP_DP)) moveSplit(left)
+            }
+            else -> Unit
+        }
+    }
+
+    /** Where a press on a split's arrow began. */
+    private var arrowFrom: Pair<Int, Int>? = null
+
+    /** A tap on a split's arrow: the divider a step that way, remembered for the next splits. */
+    private fun moveSplit(left: Boolean) {
+        if (policy.area !is Area.Split) return
+        policy.moveSplit(left)
+        SplitSetting.save(context, policy.savedShare)
+        AppLog.i(TAG) { "split moved ${if (left) "left" else "right"} to ${(policy.area as? Area.Split)?.share}" }
+        handler.removeCallbacks(hideSplitArrows)
+        handler.postDelayed(hideSplitArrows, SPLIT_ARROWS_MS)
+        layout()
+    }
+
+    /**
+     * The arrows' picture, a left and a right chevron on the button's colour, at the size the car
+     * shows them (the compositor rounds each into a circle); drawn again only when that size changes.
+     */
+    private fun drawSplitArrows() {
+        val size = geometry.dp(SPLIT_ARROW_DP)
+        if (size == arrowPx || size <= 0) return
+        compositor.resizeSource(ARROWS, size * 2, size)
+        val canvas = runCatching { arrowSurface.lockCanvas(null) }.getOrNull() ?: return
+        try {
+            canvas.drawColor(BrandTokens.Dark.surfaceContainerHigh.toInt())
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = BrandTokens.Dark.onSurface.toInt()
+                style = Paint.Style.STROKE
+                strokeWidth = size * 0.08f
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+            }
+            for (i in 0..1) {
+                // Left (i 0) points left, right (i 1) points right.
+                val way = if (i == 0) -1 else 1
+                val cx = size * i + size / 2f
+                val cy = size / 2f
+                val arm = size * 0.1f
+                canvas.drawPath(
+                    Path().apply {
+                        moveTo(cx - way * arm, cy - 2 * arm)
+                        lineTo(cx + way * arm, cy)
+                        lineTo(cx - way * arm, cy + 2 * arm)
+                    },
+                    paint,
+                )
+            }
+        } finally {
+            arrowSurface.unlockCanvasAndPost(canvas)
+        }
+        arrowPx = size
     }
 
     /** Where a press on the divider began, and whether it has moved enough to be a drag. */
@@ -1336,7 +1456,7 @@ class CarShell(
                 dragMoved += abs(p.x - x) + abs(p.y - y)
                 policy.moveFloating(p.x - x, p.y - y)
                 dragFrom = p.x to p.y
-                current = layers(geometry, policy.area)
+                current = layersNow()
                 compositor.show(draws(current))
             }
             TouchKind.Up -> {
@@ -1356,6 +1476,10 @@ class CarShell(
     companion object {
         private const val TAG = "cardroid-car-shell"
         private const val SHELL = 0
+        /** The split's arrows' picture (apps' displays count from 1). */
+        private const val ARROWS = -1
+        /** How long the split's arrows stay out after the last tap on one. */
+        private const val SPLIT_ARROWS_MS = 8_000L
         private const val RADIUS_DP = 16
         /** How often an app kept on off screen is asked whether it still plays. */
         private const val PLAYING_CHECK_MS = 5_000L
