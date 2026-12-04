@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.cardroid.accounts.AccountsCard
 import app.cardroid.adb.WirelessHelper
@@ -164,7 +165,7 @@ class MainActivity : ComponentActivity() {
                     // This version's news, once after an update, once the terms are out of the way.
                     var whatsNew by remember { mutableStateOf(app.cardroid.update.WhatsNew.takeNew(context)) }
                     whatsNew?.takeIf { !terms }?.let { news ->
-                        app.cardroid.update.ChangelogDialog("What's new in Car Droid ${news.version}", listOf(news)) { whatsNew = null }
+                        app.cardroid.update.ChangelogDialog(stringResource(R.string.phone_whats_new_title, news.version), listOf(news)) { whatsNew = null }
                     }
                     Column(
                         Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
@@ -282,15 +283,18 @@ private fun HeroCard(home: Home, showSetup: () -> Unit) {
 }
 
 /** The state in a word or two, for the header's pill. */
-private fun phaseLabel(phase: Phase): String = when (phase) {
-    Phase.Setup -> "Setup needed"
-    Phase.Off -> "Car display off"
-    Phase.Looking -> "Car display on"
-    Phase.Ready -> "Connected"
-    Phase.OnCar -> "On the car"
-    Phase.Paused -> "Paused"
-    Phase.Problem -> "Problem"
-}
+@Composable
+private fun phaseLabel(phase: Phase): String = stringResource(
+    when (phase) {
+        Phase.Setup -> R.string.phone_phase_setup
+        Phase.Off -> R.string.phone_phase_off
+        Phase.Looking -> R.string.phone_phase_looking
+        Phase.Ready -> R.string.phone_phase_ready
+        Phase.OnCar -> R.string.phone_phase_on_car
+        Phase.Paused -> R.string.phone_phase_paused
+        Phase.Problem -> R.string.phone_phase_problem
+    },
+)
 
 /** The pill's colours: ice when ready, the error's container when something is wrong. */
 @Composable
@@ -309,12 +313,21 @@ private fun phasePill(phase: Phase): Pair<Color, Color> {
 private fun DetailsCard(s: Status) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 24.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Details", style = MaterialTheme.typography.titleMedium)
-            Detail("Helper", if (s.helper) "running" else "not running", s.helper)
+            Text(stringResource(R.string.phone_details_title), style = MaterialTheme.typography.titleMedium)
+            Detail(
+                stringResource(R.string.phone_details_helper),
+                stringResource(if (s.helper) R.string.phone_details_helper_running else R.string.phone_details_helper_not_running),
+                s.helper,
+            )
             HorizontalDivider()
-            Detail("Key", s.where?.let { if (s.link.name == "Connected") "connected: $it" else it } ?: "not looked for yet", s.link.name == "Connected")
+            Detail(
+                stringResource(R.string.phone_details_key),
+                s.where?.let { if (s.link.name == "Connected") stringResource(R.string.phone_details_key_connected, it) else it }
+                    ?: stringResource(R.string.phone_details_key_not_looked_for),
+                s.link.name == "Connected",
+            )
             HorizontalDivider()
-            Detail("Car display", s.display ?: "not created yet", s.display != null)
+            Detail(stringResource(R.string.phone_details_car_display), s.display ?: stringResource(R.string.phone_details_car_display_none), s.display != null)
         }
     }
 }
@@ -336,18 +349,17 @@ private fun PassengerRow() {
     var asking by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Passenger use: " + if (allowed) "allowed" else "not allowed", style = MaterialTheme.typography.bodyLarge)
             Text(
-                "Car Droid inside Android Auto: " + if (allowed) {
-                    "the picture stays while the car moves, for passengers only."
-                } else {
-                    "the picture pauses while the car moves."
-                },
+                stringResource(if (allowed) R.string.phone_passenger_allowed else R.string.phone_passenger_not_allowed),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                stringResource(if (allowed) R.string.phone_passenger_allowed_summary else R.string.phone_passenger_not_allowed_summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TextButton(onClick = { asking = true }) { Text("Change") }
+        TextButton(onClick = { asking = true }) { Text(stringResource(R.string.phone_passenger_change)) }
     }
     app.cardroid.safety.PassengerQuestion(asking) { yes ->
         app.cardroid.stream.PassengerSetting.answer(context, yes)
@@ -366,7 +378,8 @@ private fun AndroidAutoAppRow() {
     val context = LocalContext.current
     val listing = app.cardroid.setup.AndroidAutoListing
     var listed by remember { mutableStateOf(listing.listed(context)) }
-    var note by remember { mutableStateOf<String?>(null) }
+    // The answer to Set up, a string resource.
+    var note by remember { mutableStateOf<Int?>(null) }
     // Back from the installer or from the permission page: what Android now records.
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     DisposableEffect(owner) {
@@ -381,13 +394,9 @@ private fun AndroidAutoAppRow() {
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Car Droid in Android Auto's apps", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.phone_aa_listing_title), style = MaterialTheme.typography.bodyLarge)
             Text(
-                note ?: if (listed) {
-                    "Android Auto lists Car Droid. If it is missing there, restart the phone once."
-                } else {
-                    "Android Auto lists only apps installed from Google Play. Car Droid installs itself again once, named so: tap Update when Android asks."
-                },
+                stringResource(note ?: if (listed) R.string.phone_aa_listing_listed else R.string.phone_aa_listing_not_listed),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -395,12 +404,12 @@ private fun AndroidAutoAppRow() {
         if (!listed) {
             TextButton(onClick = {
                 note = when (listing.start(context)) {
-                    app.cardroid.setup.AndroidAutoListing.Start.Started -> "Tap Update. Car Droid restarts; open it again to see the result."
-                    app.cardroid.setup.AndroidAutoListing.Start.NeedsPermission -> "Allow Car Droid to install apps, come back and tap Set up again."
-                    app.cardroid.setup.AndroidAutoListing.Start.Unavailable -> "This phone dropped Google Play's name both ways. Tap Set up to try again from the start.".also { listing.reset(context) }
-                    app.cardroid.setup.AndroidAutoListing.Start.Failed -> "Android's installer could not be started. Is the helper running?"
+                    app.cardroid.setup.AndroidAutoListing.Start.Started -> R.string.phone_aa_listing_started
+                    app.cardroid.setup.AndroidAutoListing.Start.NeedsPermission -> R.string.phone_aa_listing_needs_permission
+                    app.cardroid.setup.AndroidAutoListing.Start.Unavailable -> R.string.phone_aa_listing_unavailable.also { listing.reset(context) }
+                    app.cardroid.setup.AndroidAutoListing.Start.Failed -> R.string.phone_aa_listing_failed
                 }
-            }) { Text("Set up") }
+            }) { Text(stringResource(R.string.phone_aa_listing_set_up)) }
         }
     }
 }
@@ -415,13 +424,9 @@ private fun InsideAndroidAutoRow() {
     var on by remember { mutableStateOf(app.cardroid.stream.InsideAndroidAutoSetting.on(context)) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Inside Android Auto, also with a Car Droid key", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.phone_inside_aa_title), style = MaterialTheme.typography.bodyLarge)
             Text(
-                if (on) {
-                    "Car Droid opens inside Android Auto, among its apps, even with a Car Droid key in the car. No full screen."
-                } else {
-                    "With a Car Droid key in the car, Car Droid takes the whole screen. On: it opens inside Android Auto instead."
-                },
+                stringResource(if (on) R.string.phone_inside_aa_on else R.string.phone_inside_aa_off),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -441,9 +446,9 @@ private fun PerformanceRow() {
     var on by remember { mutableStateOf(app.cardroid.stream.PerformanceSetting.on(context)) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Performance mode", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.phone_performance_title), style = MaterialTheme.typography.bodyLarge)
             Text(
-                "The car's full frame rate and picture quality (60 fps on most cars) and Android Auto's map as fast as the phone can capture it. Uses much more battery and warms the phone.",
+                stringResource(R.string.phone_performance_summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -465,9 +470,9 @@ private fun SoundDelayRow() {
     val context = LocalContext.current
     var ms by remember { mutableStateOf(app.cardroid.stream.SoundDelaySetting.load(context)) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("Sound and picture", style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.phone_sound_delay_title), style = MaterialTheme.typography.bodyLarge)
         Text(
-            "The picture waits $ms ms for the sound while something plays. Raise it if the sound comes after the picture in your car, lower it if it comes before.",
+            stringResource(R.string.phone_sound_delay_summary, ms),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -492,22 +497,22 @@ private fun UpdateCard() {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (s) {
                 is app.cardroid.update.SelfUpdate.State.Available -> {
-                    Text("Car Droid ${s.release.version.removePrefix("v")} is out", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.phone_update_available_title, s.release.version.removePrefix("v")), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Downloaded from the project's GitHub releases and checked before Android installs it. Car Droid stays among Android Auto's apps.",
+                        stringResource(R.string.phone_update_available_summary),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Button(onClick = { app.cardroid.update.SelfUpdate.install(context) }) { Text("Update") }
+                    Button(onClick = { app.cardroid.update.SelfUpdate.install(context) }) { Text(stringResource(R.string.phone_update_button)) }
                 }
                 app.cardroid.update.SelfUpdate.State.Downloading -> {
-                    Text("Downloading the update…", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.phone_update_downloading), style = MaterialTheme.typography.titleMedium)
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
                 is app.cardroid.update.SelfUpdate.State.Failed -> {
-                    Text("The update did not install", style = MaterialTheme.typography.titleMedium)
-                    Text(s.why.replaceFirstChar { it.uppercase() } + ".", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedButton(onClick = { app.cardroid.update.SelfUpdate.checkIfDue(context, force = true) }) { Text("Try again") }
+                    Text(stringResource(R.string.phone_update_failed_title), style = MaterialTheme.typography.titleMedium)
+                    Text(s.arg?.let { stringResource(s.why, it) } ?: stringResource(s.why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedButton(onClick = { app.cardroid.update.SelfUpdate.checkIfDue(context, force = true) }) { Text(stringResource(R.string.phone_update_try_again)) }
                 }
                 app.cardroid.update.SelfUpdate.State.None -> Unit
             }
@@ -524,9 +529,9 @@ private fun UpdatesRow() {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Check for updates", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.phone_updates_title), style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    "Each time Car Droid starts, and every 15 minutes at most while it runs, it asks GitHub for its latest release; nothing about you is sent. A newer version is offered at the top of this screen, never installed without you.",
+                    stringResource(R.string.phone_updates_summary),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -542,13 +547,13 @@ private fun UpdatesRow() {
                 onClick = { app.cardroid.update.SelfUpdate.checkNow(context) },
                 enabled = asked != app.cardroid.update.SelfUpdate.Asked.Asking,
                 modifier = Modifier.offset(x = (-12).dp),
-            ) { Text("Check now") }
+            ) { Text(stringResource(R.string.phone_updates_check_now)) }
             val answer = when (val a = asked) {
                 null -> null
-                app.cardroid.update.SelfUpdate.Asked.Asking -> "Asking GitHub…"
-                is app.cardroid.update.SelfUpdate.Asked.Latest -> "Car Droid ${a.installed} is the latest."
-                is app.cardroid.update.SelfUpdate.Asked.Newer -> "Car Droid ${a.version} is out: Update is at the top."
-                app.cardroid.update.SelfUpdate.Asked.Failed -> "GitHub could not be reached. Try again later."
+                app.cardroid.update.SelfUpdate.Asked.Asking -> stringResource(R.string.phone_updates_asking)
+                is app.cardroid.update.SelfUpdate.Asked.Latest -> stringResource(R.string.phone_updates_latest, a.installed)
+                is app.cardroid.update.SelfUpdate.Asked.Newer -> stringResource(R.string.phone_updates_newer, a.version)
+                app.cardroid.update.SelfUpdate.Asked.Failed -> stringResource(R.string.phone_updates_failed)
             }
             answer?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.offset(x = (-12).dp))
@@ -564,9 +569,9 @@ private fun AndroidAutoMapRow() {
     var on by remember { mutableStateOf(app.cardroid.shell.CarScreenSetting.inLauncher(context)) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Android Auto's map in the launcher", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.phone_aa_map_title), style = MaterialTheme.typography.bodyLarge)
             Text(
-                "Keeps Android Auto drawing in the background so its map sits beside your apps; uses more battery. Off: the Maps tile opens Android Auto.",
+                stringResource(R.string.phone_aa_map_summary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -589,9 +594,9 @@ private fun WirelessHelperRow() {
     val paired = remember { WirelessHelper.isPaired(context) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Start the helper without a PC", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.phone_wireless_helper_title), style = MaterialTheme.typography.bodyLarge)
             Text(
-                if (paired) "Paired with wireless debugging." else "Pair once: in Wireless debugging, tap “Pair device with pairing code” and type the code in our notification.",
+                stringResource(if (paired) R.string.phone_wireless_helper_paired else R.string.phone_wireless_helper_unpaired),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -601,7 +606,7 @@ private fun WirelessHelperRow() {
             runCatching {
                 context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
-        }) { Text(if (paired) "Pair again" else "Pair") }
+        }) { Text(stringResource(if (paired) R.string.phone_wireless_helper_pair_again else R.string.phone_wireless_helper_pair)) }
     }
 }
 
@@ -656,6 +661,7 @@ private fun DebugMenu() {
 @Composable
 private fun VersionRow(unlocked: Boolean, onSwitched: (Boolean) -> Unit) {
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val taps = remember(unlocked) { app.cardroid.core.debug.TapSwitch(on = unlocked) }
     Text(
         "Car Droid ${app.cardroid.BuildConfig.VERSION_NAME}",
@@ -666,18 +672,19 @@ private fun VersionRow(unlocked: Boolean, onSwitched: (Boolean) -> Unit) {
             if (taps.tap(SystemClock.elapsedRealtime())) {
                 val text = if (taps.on) {
                     app.cardroid.debug.DebugSettings.unlock(context)
-                    "Debug page on: ⋮ at the top"
+                    resources.getString(R.string.phone_debug_page_on)
                 } else {
                     app.cardroid.debug.DebugSettings.lock(context)
                     app.cardroid.debug.AppLog.set(context, false)
                     app.cardroid.debug.KeyLogBus.want(false)
-                    "Debug page off"
+                    resources.getString(R.string.phone_debug_page_off)
                 }
                 android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
                 onSwitched(taps.on)
             } else if (taps.left <= 5) {
-                val what = if (taps.on) "turn the debug page off" else "for the debug page"
-                android.widget.Toast.makeText(context, "${taps.left} more taps to $what", android.widget.Toast.LENGTH_SHORT).show()
+                val toGo = if (taps.on) R.plurals.phone_debug_taps_to_turn_off else R.plurals.phone_debug_taps_to_turn_on
+                val text = resources.getQuantityString(toGo, taps.left, taps.left)
+                android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
             }
         }.padding(vertical = 12.dp),
     )
@@ -690,9 +697,9 @@ private fun AdvancedCard(store: TokenStore) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Settings", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.phone_settings_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 // Its label lines up with the card's content edge rather than its own padding.
-                TextButton(onClick = { open = !open }, modifier = Modifier.offset(x = 12.dp)) { Text(if (open) "Hide" else "Show") }
+                TextButton(onClick = { open = !open }, modifier = Modifier.offset(x = 12.dp)) { Text(stringResource(if (open) R.string.phone_card_hide else R.string.phone_card_show)) }
             }
             AnimatedVisibility(open) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {

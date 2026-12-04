@@ -3,7 +3,9 @@ package app.cardroid.update
 
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.annotation.StringRes
 import androidx.core.content.edit
+import app.cardroid.R
 import app.cardroid.core.update.AppRelease
 import app.cardroid.core.update.CHECK_EVERY_MS
 import app.cardroid.core.update.appReleaseOf
@@ -44,8 +46,13 @@ object SelfUpdate {
         data object None : State
         data class Available(val release: AppRelease, val apkUrl: String) : State
         data object Downloading : State
-        data class Failed(val why: String) : State
+
+        /** Why the update did not install: the sentence [why] (a string resource), with [arg] if it takes one. */
+        data class Failed(@StringRes val why: Int, val arg: String? = null) : State
     }
+
+    /** A failure the update card names: [why] with [arg]; [message], in English, goes to the log. */
+    private class Failure(@StringRes val why: Int, message: String, val arg: String? = null) : Exception(message)
 
     private val flow = MutableStateFlow<State>(State.None)
     val state: StateFlow<State> = flow
@@ -143,15 +150,25 @@ object SelfUpdate {
             val result = runCatching {
                 val file = OwnApkProvider.updateFile(app)
                 download(available.apkUrl, file, available.release)
-                check(sameSigner(app, file)) { "the download is not signed as Car Droid is" }
+                if (!sameSigner(app, file)) throw Failure(R.string.phone_update_failed_signer, "the download is not signed as Car Droid is")
                 AndroidAutoListing.start(app, OwnApkProvider.UPDATE_URI)
             }
             result.onFailure { AppLog.w(TAG, "update", it) }
             flow.value = when (val start = result.getOrNull()) {
                 AndroidAutoListing.Start.Started -> available
-                null -> State.Failed(result.exceptionOrNull()?.message ?: "the download failed")
-                else -> State.Failed("Android's installer did not start ($start)")
+                null -> failed(result.exceptionOrNull())
+                else -> State.Failed(R.string.phone_update_failed_installer, start.toString())
             }
+        }
+    }
+
+    /** What the update card says about [e]: our sentence for a failure of ours, else Android's own words. */
+    private fun failed(e: Throwable?): State.Failed {
+        val message = e?.message
+        return when {
+            e is Failure -> State.Failed(e.why, e.arg)
+            message != null -> State.Failed(R.string.phone_update_failed_other, message.replaceFirstChar { it.uppercase() })
+            else -> State.Failed(R.string.phone_update_failed_download)
         }
     }
 
@@ -173,9 +190,9 @@ object SelfUpdate {
         val sum = digest.digest().joinToString("") { "%02x".format(it) }
         if (part.length() != release.size || sum != release.sha256) {
             part.delete()
-            error("the download does not match the release's checksum")
+            throw Failure(R.string.phone_update_failed_checksum, "the download does not match the release's checksum")
         }
-        check(part.renameTo(file)) { "could not keep the download" }
+        if (!part.renameTo(file)) throw Failure(R.string.phone_update_failed_keep, "could not keep the download")
     }
 
     /** The downloaded APK is signed with the certificate this app is signed with (Android checks it again). */
@@ -213,7 +230,7 @@ object SelfUpdate {
             // GitHub's page for the latest release moves when a release comes out.
             useCaches = false
             setRequestProperty("User-Agent", AGENT)
-            if (responseCode !in 200..299) error("GitHub answered $responseCode")
+            if (responseCode !in 200..299) throw Failure(R.string.phone_update_failed_github, "GitHub answered $responseCode", responseCode.toString())
         }
 
     private fun get(url: String): String = open(url).inputStream.bufferedReader().use { it.readText() }

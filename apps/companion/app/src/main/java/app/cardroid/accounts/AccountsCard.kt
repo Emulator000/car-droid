@@ -32,7 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import app.cardroid.R
 import app.cardroid.browser.PhoneSignInActivity
 import app.cardroid.core.sites.rankSites
 import app.cardroid.core.sites.shippedSites
@@ -55,14 +57,14 @@ fun AccountsCard(open: Boolean, onOpen: (Boolean) -> Unit) {
         Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Streaming accounts", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.phone_accounts_title), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Signed in to Chrome on this phone means signed in on the car. Sign in here once.",
+                        stringResource(R.string.phone_accounts_summary),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                TextButton(onClick = { onOpen(!open) }, modifier = Modifier.offset(x = 12.dp)) { Text(if (open) "Hide" else "Show") }
+                TextButton(onClick = { onOpen(!open) }, modifier = Modifier.offset(x = 12.dp)) { Text(stringResource(if (open) R.string.phone_card_hide else R.string.phone_card_show)) }
             }
             AnimatedVisibility(open) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -72,10 +74,10 @@ fun AccountsCard(open: Boolean, onOpen: (Boolean) -> Unit) {
                             Column(Modifier.weight(1f)) {
                                 Text(s.site.name, style = MaterialTheme.typography.bodyLarge)
                                 if (s.installed) {
-                                    Text("Its app is on this phone", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(R.string.phone_accounts_app_installed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
-                            FilledTonalButton(onClick = { signIn(context, s.site.url) }) { Text("Sign in") }
+                            FilledTonalButton(onClick = { signIn(context, s.site.url) }) { Text(stringResource(R.string.phone_accounts_sign_in)) }
                         }
                     }
                 }

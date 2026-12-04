@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+    The phone app's own screens: the main screen, its cards and settings, the update card and
+    What's new. Product names (Car Droid, Android Auto, Google Play, GitHub, Chrome, Wi-Fi) stay as
+    they are in every language. Text inside <xliff:g> is a command or a name: keep it unchanged.
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- What's new, once after an update: the dialog's title. %1$s: the version, e.g. 0.1.4. -->
+    <string name="phone_whats_new_title">What\'s new in Car Droid %1$s</string>
+    <!-- The button that closes the What's new dialog. -->
+    <string name="phone_changelog_ok">OK</string>
+
+    <!-- The main screen's state, a word or two in a small pill at the top. -->
+    <string name="phone_phase_setup">Setup needed</string>
+    <string name="phone_phase_off">Car display off</string>
+    <string name="phone_phase_looking">Car display on</string>
+    <string name="phone_phase_ready">Connected</string>
+    <string name="phone_phase_on_car">On the car</string>
+    <string name="phone_phase_paused">Paused</string>
+    <string name="phone_phase_problem">Problem</string>
+
+    <!-- The Details card: a label on the left, its value on the right. -->
+    <string name="phone_details_title">Details</string>
+    <!-- The helper: Car Droid's small background program with the shell's rights. -->
+    <string name="phone_details_helper">Helper</string>
+    <string name="phone_details_helper_running">running</string>
+    <string name="phone_details_helper_not_running">not running</string>
+    <!-- The Car Droid key, the adapter plugged into the car. -->
+    <string name="phone_details_key">Key</string>
+    <!-- %1$s: where the key is, as the car display service says it (e.g. "the key on this Wi-Fi"). -->
+    <string name="phone_details_key_connected">connected: %1$s</string>
+    <string name="phone_details_key_not_looked_for">not looked for yet</string>
+    <!-- Its value is the display's size, e.g. 1280×720. -->
+    <string name="phone_details_car_display">Car display</string>
+    <string name="phone_details_car_display_none">not created yet</string>
+
+    <!-- Settings: passenger use, the user's answer to the passenger question. -->
+    <string name="phone_passenger_allowed">Passenger use: allowed</string>
+    <string name="phone_passenger_not_allowed">Passenger use: not allowed</string>
+    <string name="phone_passenger_allowed_summary">Car Droid inside Android Auto: the picture stays while the car moves, for passengers only.</string>
+    <string name="phone_passenger_not_allowed_summary">Car Droid inside Android Auto: the picture pauses while the car moves.</string>
+    <!-- Button: asks the passenger question again. -->
+    <string name="phone_passenger_change">Change</string>
+
+    <!-- Settings: Car Droid among Android Auto's apps. "Update" is the button of Android's own installer: use the phone's word for it. -->
+    <string name="phone_aa_listing_title">Car Droid in Android Auto\'s apps</string>
+    <string name="phone_aa_listing_listed">Android Auto lists Car Droid. If it is missing there, restart the phone once.</string>
+    <string name="phone_aa_listing_not_listed">Android Auto lists only apps installed from Google Play. Car Droid installs itself again once, named so: tap Update when Android asks.</string>
+    <!-- What happened after the user tapped Set up (phone_aa_listing_set_up). -->
+    <string name="phone_aa_listing_started">Tap Update. Car Droid restarts; open it again to see the result.</string>
+    <string name="phone_aa_listing_needs_permission">Allow Car Droid to install apps, come back and tap Set up again.</string>
+    <string name="phone_aa_listing_unavailable">This phone dropped Google Play\'s name both ways. Tap Set up to try again from the start.</string>
+    <string name="phone_aa_listing_failed">Android\'s installer could not be started. Is the helper running?</string>
+    <!-- Button, short: the sentences above name it. -->
+    <string name="phone_aa_listing_set_up">Set up</string>
+
+    <!-- Settings: a switch. A Car Droid key is the adapter plugged into the car. -->
+    <string name="phone_inside_aa_title">Inside Android Auto, also with a Car Droid key</string>
+    <string name="phone_inside_aa_on">Car Droid opens inside Android Auto, among its apps, even with a Car Droid key in the car. No full screen.</string>
+    <!-- "On:" is the switch beside this text turned on. -->
+    <string name="phone_inside_aa_off">With a Car Droid key in the car, Car Droid takes the whole screen. On: it opens inside Android Auto instead.</string>
+
+    <!-- Settings: a switch. -->
+    <string name="phone_performance_title">Performance mode</string>
+    <string name="phone_performance_summary">The car\'s full frame rate and picture quality (60 fps on most cars) and Android Auto\'s map as fast as the phone can capture it. Uses much more battery and warms the phone.</string>
+
+    <!-- Settings: a slider for how long the car's picture waits for its sound. -->
+    <string name="phone_sound_delay_title">Sound and picture</string>
+    <!-- %1$d: the slider's value in milliseconds (ms), e.g. 200. -->
+    <string name="phone_sound_delay_summary">The picture waits %1$d ms for the sound while something plays. Raise it if the sound comes after the picture in your car, lower it if it comes before.</string>
+
+    <!-- The update card at the top of the main screen. %1$s: the new version, e.g. 0.1.4. -->
+    <string name="phone_update_available_title">Car Droid %1$s is out</string>
+    <string name="phone_update_available_summary">Downloaded from the project\'s GitHub releases and checked before Android installs it. Car Droid stays among Android Auto\'s apps.</string>
+    <!-- Button, short: phone_updates_newer names it. -->
+    <string name="phone_update_button">Update</string>
+    <string name="phone_update_downloading">Downloading the update…</string>
+    <string name="phone_update_failed_title">The update did not install</string>
+    <!-- Button: looks for the update again. -->
+    <string name="phone_update_try_again">Try again</string>
+
+    <!-- Why the update did not install, under phone_update_failed_title. -->
+    <string name="phone_update_failed_signer">The download is not signed as Car Droid is.</string>
+    <string name="phone_update_failed_checksum">The download does not match the release\'s checksum.</string>
+    <string name="phone_update_failed_keep">Could not keep the download.</string>
+    <string name="phone_update_failed_download">The download failed.</string>
+    <!-- %1$s: the HTTP status code GitHub answered with, e.g. 404. -->
+    <string name="phone_update_failed_github">GitHub answered %1$s.</string>
+    <!-- %1$s: why Android's installer did not start, a code name in English (e.g. NeedsPermission). -->
+    <string name="phone_update_failed_installer">Android\'s installer did not start (%1$s).</string>
+    <!-- %1$s: Android's own words for the failure (a network error, often in English): only the full stop is ours. -->
+    <string name="phone_update_failed_other">%1$s.</string>
+
+    <!-- Settings: a switch, then a button and the answer to it. -->
+    <string name="phone_updates_title">Check for updates</string>
+    <string name="phone_updates_summary">Each time Car Droid starts, and every 15 minutes at most while it runs, it asks GitHub for its latest release; nothing about you is sent. A newer version is offered at the top of this screen, never installed without you.</string>
+    <!-- Button. -->
+    <string name="phone_updates_check_now">Check now</string>
+    <string name="phone_updates_asking">Asking GitHub…</string>
+    <!-- %1$s: the version installed, e.g. 0.1.4. -->
+    <string name="phone_updates_latest">Car Droid %1$s is the latest.</string>
+    <!-- %1$s: the new version, e.g. 0.1.5. "Update" is the update card's button (phone_update_button). -->
+    <string name="phone_updates_newer">Car Droid %1$s is out: Update is at the top.</string>
+    <string name="phone_updates_failed">GitHub could not be reached. Try again later.</string>
+
+    <!-- Settings: a switch. "Maps tile": the Maps tile in Car Droid's car launcher. -->
+    <string name="phone_aa_map_title">Android Auto\'s map in the launcher</string>
+    <string name="phone_aa_map_summary">Keeps Android Auto drawing in the background so its map sits beside your apps; uses more battery. Off: the Maps tile opens Android Auto.</string>
+
+    <!-- Settings: the helper started through Android's wireless debugging. -->
+    <string name="phone_wireless_helper_title">Start the helper without a PC</string>
+    <string name="phone_wireless_helper_paired">Paired with wireless debugging.</string>
+    <!-- "Wireless debugging" and "Pair device with pairing code" are Android's own settings: use the phone's words for them. -->
+    <string name="phone_wireless_helper_unpaired">Pair once: in Wireless debugging, tap “Pair device with pairing code” and type the code in our notification.</string>
+    <!-- Buttons. -->
+    <string name="phone_wireless_helper_pair">Pair</string>
+    <string name="phone_wireless_helper_pair_again">Pair again</string>
+
+    <!-- The settings card, folded until Show is tapped. -->
+    <string name="phone_settings_title">Settings</string>
+    <!-- Buttons that unfold and fold a card (Settings, Streaming accounts). -->
+    <string name="phone_card_show">Show</string>
+    <string name="phone_card_hide">Hide</string>
+
+    <!-- A toast after ten quick taps on the version at the bottom. "⋮" is the menu button at the top. -->
+    <string name="phone_debug_page_on">Debug page on: ⋮ at the top</string>
+    <string name="phone_debug_page_off">Debug page off</string>
+    <!-- A toast while the user taps the version at the bottom. %1$d: taps still needed (5 or fewer). -->
+    <plurals name="phone_debug_taps_to_turn_on">
+        <item quantity="one">%1$d more tap for the debug page</item>
+        <item quantity="other">%1$d more taps for the debug page</item>
+    </plurals>
+    <plurals name="phone_debug_taps_to_turn_off">
+        <item quantity="one">%1$d more tap to turn the debug page off</item>
+        <item quantity="other">%1$d more taps to turn the debug page off</item>
+    </plurals>
+
+    <!-- The Streaming accounts card: video services signed in to in Chrome on the phone. -->
+    <string name="phone_accounts_title">Streaming accounts</string>
+    <string name="phone_accounts_summary">Signed in to Chrome on this phone means signed in on the car. Sign in here once.</string>
+    <!-- Under a service's name: the service's own app is installed. -->
+    <string name="phone_accounts_app_installed">Its app is on this phone</string>
+    <!-- Button beside each service. -->
+    <string name="phone_accounts_sign_in">Sign in</string>
+
+    <!-- Settings: pairing with a Car Droid agent running on a PC (for development), by a QR code. -->
+    <string name="phone_pairing_title">Pair with a desk agent</string>
+    <string name="phone_pairing_none">A key pairs by itself. For an agent on a PC, scan the code <xliff:g id="command">cardroid-key pairing-qr</xliff:g> shows.</string>
+    <!-- %1$s: the agent's address, e.g. 192.168.1.20. %2$s: its port number, e.g. 5288. -->
+    <string name="phone_pairing_agent">Paired with the agent at %1$s, port %2$s.</string>
+    <!-- %1$s: the key's port number, e.g. 5288. -->
+    <string name="phone_pairing_key">Paired with the key on this Wi-Fi, port %1$s.</string>
+    <!-- Shown over the camera while scanning. -->
+    <string name="phone_pairing_scan_prompt">Point the camera at the code <xliff:g id="command">cardroid-key pairing-qr</xliff:g> shows</string>
+    <!-- Buttons. -->
+    <string name="phone_pairing_scan">Scan a code</string>
+    <string name="phone_pairing_scan_again">Scan again</string>
+    <string name="phone_pairing_forget">Forget the key</string>
+</resources>

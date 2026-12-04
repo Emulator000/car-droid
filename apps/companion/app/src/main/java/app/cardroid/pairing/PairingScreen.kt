@@ -17,9 +17,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import app.cardroid.R
 import app.cardroid.core.Pairing
 import app.cardroid.core.parsePairing
 
@@ -44,19 +46,20 @@ fun PairingCard(store: TokenStore, modifier: Modifier = Modifier, onChanged: (Pa
     }
     val options = ScanOptions()
         .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-        .setPrompt("Point the camera at the code cardroid-key pairing-qr shows")
+        .setPrompt(stringResource(R.string.phone_pairing_scan_prompt))
         .setBeepEnabled(false)
         .setOrientationLocked(false)
 
     // A section of the settings card, not a card of its own.
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Pair with a desk agent", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.phone_pairing_title), style = MaterialTheme.typography.bodyLarge)
             val p = paired
             Text(
                 if (p == null) {
-                    "A key pairs by itself. For an agent on a PC, scan the code cardroid-key pairing-qr shows."
+                    stringResource(R.string.phone_pairing_none)
                 } else {
-                    "Paired with ${p.host?.let { "the agent at $it" } ?: "the key on this Wi-Fi"}, port ${p.port}."
+                    p.host?.let { stringResource(R.string.phone_pairing_agent, it, p.port.toString()) }
+                        ?: stringResource(R.string.phone_pairing_key, p.port.toString())
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -65,13 +68,13 @@ fun PairingCard(store: TokenStore, modifier: Modifier = Modifier, onChanged: (Pa
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                OutlinedButton(onClick = { scan.launch(options) }) { Text(if (p == null) "Scan a code" else "Scan again") }
+                OutlinedButton(onClick = { scan.launch(options) }) { Text(stringResource(if (p == null) R.string.phone_pairing_scan else R.string.phone_pairing_scan_again)) }
                 if (p != null) {
                     OutlinedButton(onClick = {
                         store.clear()
                         paired = null
                         onChanged(null)
-                    }) { Text("Forget the key") }
+                    }) { Text(stringResource(R.string.phone_pairing_forget)) }
                 }
             }
     }
