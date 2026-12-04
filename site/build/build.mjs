@@ -142,7 +142,7 @@ ${langs.length > 1 ? `The home, how it works, safety, download and FAQ pages are
   Content-Type: text/plain; charset=utf-8
 `);
   // Old or shared addresses.
-  writeFileSync(join(dir, '_redirects'), `/pt-BR/* /pt-br/:splat 301\n/manual.html /manual/ 301\n/github ${REPO} 302\n/releases ${REPO}/releases 302\n`);
+  writeFileSync(join(dir, '_redirects'), `/pt-BR/* /pt-br/:splat 301\n/zh-CN/* /zh-cn/:splat 301\n/manual.html /manual/ 301\n/github ${REPO} 302\n/releases ${REPO}/releases 302\n`);
 
   const missing = [...new Set(written.flatMap((w) => [...w.html.matchAll(/(?:src|href)="(\/(?:media|cards)\/[^"?#]+)"/g)].map((m) => m[1])))].filter((p) => !existsSync(join(dir, p)));
   return { pages: written.length, missing };

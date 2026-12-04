@@ -90,7 +90,7 @@
             android:name=".browser.CarBrowserActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:label="Car browser"
+            android:label="@string/car_browser_label"
             android:documentLaunchMode="intoExisting"
             android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden" />
@@ -98,7 +98,7 @@
         <activity
             android:name=".browser.PhoneSignInActivity"
             android:exported="false"
-            android:label="Sign in for the car"
+            android:label="@string/car_sign_in_label"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden" />
 
         <service
@@ -121,7 +121,7 @@
         <service
             android:name=".car.PhoneAppsCarAppService"
             android:exported="true"
-            android:label="Phone apps">
+            android:label="@string/car_phone_apps">
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
                 <category android:name="androidx.car.app.category.IOT" />

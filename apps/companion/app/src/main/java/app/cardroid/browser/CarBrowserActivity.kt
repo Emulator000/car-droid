@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
@@ -38,6 +39,7 @@ import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import app.cardroid.R
 import app.cardroid.core.sites.chromeUserAgent
 import app.cardroid.core.sites.desktopUserAgent
 import app.cardroid.core.sites.keepsInside
@@ -133,14 +135,14 @@ open class CarBrowserActivity : ComponentActivity() {
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Text(
-                                if (forSignIn) "Sign in for the car: $title" else title,
+                                if (forSignIn) stringResource(R.string.car_browser_sign_in_title, title) else title,
                                 style = MaterialTheme.typography.titleMedium,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
                             )
-                            TextButton(onClick = { web.reload() }) { Text("Reload") }
-                            Text("Desktop site", style = MaterialTheme.typography.bodyMedium)
+                            TextButton(onClick = { web.reload() }) { Text(stringResource(R.string.car_browser_reload)) }
+                            Text(stringResource(R.string.car_browser_desktop_site), style = MaterialTheme.typography.bodyMedium)
                             Switch(checked = desktop, onCheckedChange = {
                                 desktop = it
                                 prefs().edit { putBoolean(DESKTOP + host, it) }

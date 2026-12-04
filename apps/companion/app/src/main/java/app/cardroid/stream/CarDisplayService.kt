@@ -30,6 +30,7 @@ import app.cardroid.core.side.SideSession
 import app.cardroid.core.side.backoffMs
 import app.cardroid.core.stream.CarControl
 import app.cardroid.core.stream.Command
+import app.cardroid.ui.text
 import app.cardroid.core.stream.StreamController
 import app.cardroid.core.ui.Link
 import app.cardroid.pairing.TokenStore
@@ -126,9 +127,9 @@ class CarDisplayService : Service() {
         store = TokenStore(this)
         power = getSystemService(PowerManager::class.java)
         app.cardroid.setup.AndroidAutoListing.checkOnce(this)
-        startForeground(NOTIFICATION, notification("Ready for the car"), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        startForeground(NOTIFICATION, notification(getString(R.string.car_notification_ready)), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         getSystemService(DisplayManager::class.java).registerDisplayListener(displays, handler)
-        CarStatusBoard.update { it.copy(running = true, link = Link.Looking, where = KeyConnector.where(store.load()), problem = null) }
+        CarStatusBoard.update { it.copy(running = true, link = Link.Looking, where = KeyConnector.where(this, store.load()), problem = null) }
         // Android Auto's map in the launcher: the key keeps Android Auto drawing (asked at every welcome).
         if (CarScreenSetting.inLauncher(this)) controller.onAndroidAutoMap(true)
         controller.onPerformance(PerformanceSetting.on(this))
@@ -151,7 +152,7 @@ class CarDisplayService : Service() {
         if (Helper.service == null) {
             Helper.request()
             handler.postDelayed(helperWatch, HELPER_GRACE_MS)
-            CarStatusBoard.update { it.copy(problem = "The helper is not running: the car display needs it to show apps and take the car's touches.") }
+            CarStatusBoard.update { it.copy(problem = getString(R.string.car_problem_no_helper)) }
         }
         handler.post(tick)
         connectSoon(0)
@@ -228,7 +229,7 @@ class CarDisplayService : Service() {
         val pairing = store.load()
         val helper = privileged
         connector.execute {
-            val result = runCatching { KeyConnector.open(pairing, helper) }
+            val result = runCatching { KeyConnector.open(this, pairing, helper) }
             handler.post {
                 connecting = false
                 val socket = result.getOrNull()
@@ -243,7 +244,7 @@ class CarDisplayService : Service() {
                     CarStatusBoard.update {
                         it.copy(
                             link = Link.Looking,
-                            where = KeyConnector.where(pairing),
+                            where = KeyConnector.where(this, pairing),
                             problem = if (late) why else null,
                             detail = if (late) null else why,
                         )
@@ -257,7 +258,7 @@ class CarDisplayService : Service() {
     }
 
     private fun started(socket: java.net.Socket, pairing: Pairing?) {
-        AppLog.i(TAG) { "connected to ${KeyConnector.where(pairing)}" }
+        AppLog.i(TAG) { "connected to ${pairing?.host?.let { "the agent at $it" } ?: "the key on this Wi-Fi"}" }
         attempts = 0
         lookingSince = null
         val s = SideSession(pairing?.token, CLIENT_NAME)
@@ -269,9 +270,9 @@ class CarDisplayService : Service() {
         )
         s.start(SystemClock.elapsedRealtime()).forEach { transport?.send(it) }
         CarStatusBoard.update {
-            it.copy(link = if (pairing?.token == null) Link.Pairing else Link.Connecting, where = KeyConnector.where(pairing), problem = null, detail = null)
+            it.copy(link = if (pairing?.token == null) Link.Pairing else Link.Connecting, where = KeyConnector.where(this, pairing), problem = null, detail = null)
         }
-        notify("Connected to ${KeyConnector.where(pairing)}")
+        notify(getString(R.string.car_notification_connected, KeyConnector.where(this, pairing)))
     }
 
     private fun handle(out: SideSession.Output) {
@@ -286,7 +287,7 @@ class CarDisplayService : Service() {
             when (event) {
                 is SessionEvent.Welcomed -> CarStatusBoard.update { it.copy(link = Link.Connected, problem = null) }
                 is SessionEvent.StatusIn -> CarStatusBoard.update { it.copy(mode = event.status.mode, pending = null) }
-                is SessionEvent.Rejected -> CarStatusBoard.update { it.copy(link = Link.Refused, problem = "The key refused the app: ${event.reason}") }
+                is SessionEvent.Rejected -> CarStatusBoard.update { it.copy(link = Link.Refused, problem = getString(R.string.car_problem_key_refused, event.reason)) }
                 else -> Unit
             }
             run(controller.onSession(event, SystemClock.elapsedRealtime()))
@@ -314,7 +315,7 @@ class CarDisplayService : Service() {
         run(controller.onSession(SessionEvent.Lost, SystemClock.elapsedRealtime()))
         CarStatusBoard.update { if (it.link == Link.Refused) it.copy(mode = null) else it.copy(link = Link.Looking, mode = null) }
         if (!stopping) {
-            notify("Ready for the car")
+            notify(getString(R.string.car_notification_ready))
             connectSoon(backoffMs(attempts++))
         }
     }
@@ -377,7 +378,7 @@ class CarDisplayService : Service() {
     private fun run(commands: List<Command>) {
         for (c in commands) runCatching { execute(c) }.onFailure {
             AppLog.e(TAG, "command $c", it)
-            CarStatusBoard.update { s -> s.copy(problem = "Could not ${describe(c)}: ${it.message ?: it.javaClass.simpleName}") }
+            CarStatusBoard.update { s -> s.copy(problem = getString(problemFor(c), it.message ?: it.javaClass.simpleName)) }
         }
     }
 
@@ -385,7 +386,7 @@ class CarDisplayService : Service() {
         val p = privileged
         when (c) {
             is Command.CreateDisplay -> {
-                val helper = p ?: error("the helper is not running")
+                val helper = p ?: error(getString(R.string.car_error_helper_not_running))
                 val e = Encoder(c.encoder) { video -> if (transport?.send(video) == false) encoder?.requestKeyframe() }
                 encoder = e
                 val sh = runCatching {
@@ -427,23 +428,26 @@ class CarDisplayService : Service() {
             Command.ShowChooser -> shell?.showChooser()
             is Command.Send -> transport?.send(c.msg)
             is Command.Notify -> {
-                notify(c.text)
-                CarStatusBoard.update { it.copy(problem = c.text) }
+                // The core names the notice; it reads in the user's language here.
+                val text = c.words.text(this)
+                notify(text)
+                CarStatusBoard.update { it.copy(problem = text) }
             }
             is Command.StoreToken -> store.save(Pairing(store.load()?.host, store.load()?.port ?: PORT, c.token))
             Command.ForgetToken -> store.clear()
         }
     }
 
-    private fun describe(c: Command) = when (c) {
-        is Command.CreateDisplay -> "create the car display"
-        Command.ReleaseDisplay -> "release the car display"
-        is Command.Encode, Command.RequestKeyframe -> "drive the video encoder"
-        is Command.Touch, is Command.InjectKey -> "pass the car's touch on"
-        is Command.Panel -> "switch the phone's screen"
-        Command.StartLauncher -> "show the car launcher"
-        Command.ShowChooser -> "show the choice on the car"
-        else -> "talk to the key"
+    /** The problem shown when [c] failed, with one argument: the reason. */
+    private fun problemFor(c: Command) = when (c) {
+        is Command.CreateDisplay -> R.string.car_problem_create_display
+        Command.ReleaseDisplay -> R.string.car_problem_release_display
+        is Command.Encode, Command.RequestKeyframe -> R.string.car_problem_encoder
+        is Command.Touch, is Command.InjectKey -> R.string.car_problem_touch
+        is Command.Panel -> R.string.car_problem_panel
+        Command.StartLauncher -> R.string.car_problem_launcher
+        Command.ShowChooser -> R.string.car_problem_chooser
+        else -> R.string.car_problem_key
     }
 
     @Suppress("DEPRECATION")
@@ -475,7 +479,7 @@ class CarDisplayService : Service() {
 
     private fun notification(text: String): Notification {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Car display", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.car_notification_channel), NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(
             this, 1, Intent(this, CarDisplayService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
@@ -486,7 +490,7 @@ class CarDisplayService : Service() {
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, "Stop", stop).build())
+            .addAction(Notification.Action.Builder(null, getString(R.string.car_notification_stop), stop).build())
             .build()
     }
 

@@ -10,6 +10,7 @@ import android.view.KeyEvent
 import android.view.Surface
 import app.cardroid.ICarDisplay
 import app.cardroid.ICarDisplayListener
+import app.cardroid.R
 import app.cardroid.core.display.DisplaySpec
 import app.cardroid.core.display.toMotion
 import app.cardroid.core.shell.Area
@@ -446,7 +447,7 @@ class CarShell(
     private val checkPlaying = Runnable { attachVisible() }
 
     init {
-        check(shellDisplay >= 0) { "Android refused the car display" }
+        check(shellDisplay >= 0) { context.getString(R.string.car_error_display_refused) }
         helper.setListener(listener)
         runCatching { helper.showImeOn(shellDisplay) }
         ShellBus.actions = actions

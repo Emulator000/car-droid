@@ -41,6 +41,7 @@ for (const a of document.querySelectorAll('a[data-lang]')) a.addEventListener('c
     const inner = document.createElement('div');
     inner.className = 'wrap';
     inner.lang = o.code;
+    inner.dir = o.dir ?? 'ltr';
     const text = document.createElement('span');
     text.textContent = o.text;
     const go = document.createElement('a');

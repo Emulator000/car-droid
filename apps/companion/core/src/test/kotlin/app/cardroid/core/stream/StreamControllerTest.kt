@@ -12,6 +12,8 @@ import app.cardroid.core.side.SessionEvent
 import app.cardroid.core.side.SideMsg
 import app.cardroid.core.side.StreamOffer
 import app.cardroid.core.side.TouchKind
+import app.cardroid.core.ui.Line
+import app.cardroid.core.ui.Words
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -258,7 +260,8 @@ class StreamControllerTest {
         c.onSession(SessionEvent.Welcomed(offer))
         val out = c.onUserStart()
         assertTrue(startMirror !in out)
-        assertTrue(out.any { it is Command.Notify })
+        // Named, so the app says it in the user's language.
+        assertTrue(Command.Notify(Words(Line.HelperNeeded)) in out)
     }
 
     @Test

@@ -77,7 +77,7 @@ export function shell(page, { sprite }) {
     : '';
   const nav = NAV.map(([p, label]) => `<a href="${href(p)}"${p === path ? ' aria-current="page"' : ''}>${t(label)}</a>`).join('');
   const langMenu = translated && langs.length > 1
-    ? `<details class="langs"><summary aria-label="${t('Language')}">${icon('language')}<span>${esc(l.code === 'pt-BR' ? 'PT' : l.code.toUpperCase())}</span></summary><ul>${langs.map((x) => `<li><a href="${pathIn(x, path)}" hreflang="${x.code}" lang="${x.code}" data-lang="${x.code}"${x.code === l.code ? ' aria-current="true"' : ''}>${esc(x.name)}</a></li>`).join('')}</ul></details>`
+    ? `<details class="langs"><summary aria-label="${t('Language')}">${icon('language')}<span>${esc(l.code.split('-')[0].toUpperCase())}</span></summary><ul>${langs.map((x) => `<li><a href="${pathIn(x, path)}" hreflang="${x.code}" lang="${x.code}" data-lang="${x.code}"${x.code === l.code ? ' aria-current="true"' : ''}>${esc(x.name)}</a></li>`).join('')}</ul></details>`
     : '';
   const themes = `<div class="theme" role="group" aria-label="${t('Theme')}">${[['system', 'auto', 'Follow the system'], ['light', 'sun', 'Light'], ['dark', 'moon', 'Dark']]
     .map(([id, ico, label]) => `<button type="button" data-theme-choice="${id}" aria-pressed="${id === 'system'}" title="${t(label)}" aria-label="${t(label)}">${icon(ico)}</button>`).join('')}</div>`;
@@ -86,7 +86,8 @@ export function shell(page, { sprite }) {
   const offers = translated
     ? JSON.stringify(langs.filter((x) => x.code !== l.code).map((x) => {
       useLanguage(x);
-      const o = { code: x.code, href: pathIn(x, path), text: tr('This page is also in English.'), go: tr('Read it in English'), stay: tr('No, thanks') };
+      // In the offered language, and in its direction (an English offer on an Arabic page reads left to right).
+      const o = { code: x.code, dir: x.rtl ? 'rtl' : 'ltr', href: pathIn(x, path), text: tr('This page is also in English.'), go: tr('Read it in English'), stay: tr('No, thanks') };
       return o;
     })).replace(/</g, '\\u003c')
     : '[]';
@@ -99,7 +100,7 @@ export function shell(page, { sprite }) {
   const md = l.code === 'en' && !page.noindex ? `<link rel="alternate" type="text/markdown" href="${path === '/' ? '/index.md' : `${path.replace(/\/$/, '')}.md`}">` : '';
 
   return `<!doctype html>
-<html lang="${l.code}" dir="ltr">
+<html lang="${l.code}" dir="${l.rtl ? 'rtl' : 'ltr'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

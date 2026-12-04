@@ -103,6 +103,14 @@ drifts). Accepting Android SDK licences is the user's decision, never an agent's
   only claims of what ships. Pictures are captures of the real app (emulator, no accounts or
   personal data), never mock-ups. The download page lists the latest GitHub release: never write
   checksums by hand.
+- **Languages.** The app speaks English, Arabic, Chinese (Simplified), French, German, Italian,
+  Japanese, Portuguese (Brazil) and Spanish. Every text it shows is a string resource in
+  `app/src/main/res/values/strings_<area>.xml` (English) with its translations in
+  `values-<lang>/`; the core module names what it says (`core.ui.Line`, mapped in `ui/Words.kt`)
+  instead of writing English. Changing an English text means translating it again in every
+  language; a new one needs all of them (lint's MissingTranslation). Arabic reads right to left:
+  use start/end, never left/right, except where the car's side is meant (the rail, the driver's
+  side). The debug page and the PC test hooks stay English. The website has the same languages.
 - **Docs.** Keep `README.md`, `docs/development.md`, `MANUAL.md` and this file up to date when the
   architecture, the workflow or what users do changes. Each release has its section in
   `CHANGELOG.md`, in the users' words, written before the tag: the app shows it after an update.

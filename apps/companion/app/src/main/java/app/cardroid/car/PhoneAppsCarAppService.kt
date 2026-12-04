@@ -11,6 +11,7 @@ import androidx.car.app.model.Action
 import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.Template
 import androidx.car.app.validation.HostValidator
+import app.cardroid.R
 import app.cardroid.stream.CarDisplayService
 
 /**
@@ -48,9 +49,9 @@ private class SwitchScreen(car: CarContext) : Screen(car) {
         runCatching { CarDisplayService.start(carContext, CarDisplayService.ACTION_MIRROR) }
     }
 
-    override fun onGetTemplate(): Template = MessageTemplate.Builder("Opening your phone apps on this screen…")
-        .setTitle("Phone apps")
+    override fun onGetTemplate(): Template = MessageTemplate.Builder(carContext.getString(R.string.car_phone_apps_opening))
+        .setTitle(carContext.getString(R.string.car_phone_apps))
         .setHeaderAction(Action.APP_ICON)
-        .addAction(Action.Builder().setTitle("Open again").setOnClickListener { switch() }.build())
+        .addAction(Action.Builder().setTitle(carContext.getString(R.string.car_phone_apps_open_again)).setOnClickListener { switch() }.build())
         .build()
 }

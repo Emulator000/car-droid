@@ -13,6 +13,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import androidx.annotation.StringRes
 import androidx.core.content.edit
 import app.cardroid.R
 import app.cardroid.core.helper.helperShellCommand
@@ -69,7 +70,7 @@ object WirelessHelper {
                 notifyAskCode(app)
             }
         }.also { it.start() }
-        notify(app, "Pair the car helper", "In Wireless debugging, tap “Pair device with pairing code”, then type the code here.", ask = false)
+        notify(app, R.string.setup_pairing_started_title, R.string.setup_pairing_started_text, ask = false)
     }
 
     /** The code the user typed in the notification. */
@@ -83,7 +84,7 @@ object WirelessHelper {
                 prefs(app).edit { putBoolean("paired", true) }
                 mdns?.stop()
                 mdns = null
-                notify(app, "Car helper paired", "The app starts its helper by itself from now on.", ask = false)
+                notify(app, R.string.setup_pairing_paired_title, R.string.setup_pairing_paired_text, ask = false)
                 start(app)
             } else {
                 notifyAskCode(app, retry = true)
@@ -147,14 +148,15 @@ object WirelessHelper {
                     val wifi = connected(app) ?: run {
                         restartWirelessDebugging(app)
                         connected(app)
-                    } ?: error("no wireless debugging on this network")
+                    } ?: throw StartError(R.string.setup_helper_error_no_wireless_debugging, "no wireless debugging on this network")
                     // Over Wi-Fi (at home, or the key's): adb's TCP mode on, until the phone restarts.
                     // It restarts adbd once; the helper then starts through the loopback.
                     manager = if (openLocalPort(wifi)) {
                         // Closing the dropped connection may hang as its stream did.
                         bounded(CLOSE_WAIT_MS) { runCatching { wifi.close() } }
                         Thread.sleep(LOCAL_PORT_SETTLE_MS)
-                        local(app)?.also { via = "the phone's own adb port" } ?: connected(app) ?: error("adb did not come back after its TCP mode")
+                        local(app)?.also { via = "the phone's own adb port" } ?: connected(app)
+                            ?: throw StartError(R.string.setup_helper_error_adb_not_back, "adb did not come back after its TCP mode")
                     } else {
                         wifi
                     }
@@ -177,11 +179,13 @@ object WirelessHelper {
                 if (Helper.service != null) {
                     AppLog.i(TAG) { "helper started through $via" }
                 } else {
-                    startFailure = "The helper did not answer. Car Droid tries again by itself, also on the next Wi-Fi."
+                    startFailure = app.getString(R.string.setup_helper_start_no_answer)
                     AppLog.w(TAG, "helper start: the command ran, but no helper answered")
                 }
             } catch (e: Exception) {
-                startFailure = "The helper could not start: ${e.message}"
+                // The user reads the reason in their language; the log keeps it in English.
+                val reason = if (e is StartError) app.getString(e.text) else e.message
+                startFailure = app.getString(R.string.setup_helper_start_failed, reason)
                 AppLog.w(TAG, "helper start failed: ${e.message}")
             } finally {
                 synchronized(this) { if (startedAt == attempt) startedAt = null }
@@ -191,6 +195,9 @@ object WirelessHelper {
             start()
         }
     }
+
+    /** A start that failed for a reason of its own: [text] for the user, the message for the log. */
+    private class StartError(@StringRes val text: Int, message: String) : IllegalStateException(message)
 
     /** A manager connected to the phone's own wireless debugging, or null when nothing answers. */
     private fun connected(app: Context): Manager? {
@@ -275,27 +282,29 @@ object WirelessHelper {
     private fun notifyAskCode(context: Context, retry: Boolean = false) {
         notify(
             context,
-            if (retry) "That code did not work" else "Pairing code",
-            "Type the six-digit code Android shows.",
+            if (retry) R.string.setup_pairing_code_retry_title else R.string.setup_pairing_code_title,
+            R.string.setup_pairing_code_text,
             ask = true,
         )
     }
 
-    private fun notify(context: Context, title: String, text: String, ask: Boolean) {
+    private fun notify(context: Context, @StringRes title: Int, @StringRes text: Int, ask: Boolean) {
         val nm = context.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Helper pairing", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.setup_pairing_channel), NotificationManager.IMPORTANCE_HIGH))
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(title)
-            .setContentText(text)
+            .setContentTitle(context.getString(title))
+            .setContentText(context.getString(text))
             .setOnlyAlertOnce(true)
         if (ask) {
             val reply = PendingIntent.getBroadcast(
                 context, 0, Intent(context, PairingCodeReceiver::class.java),
                 PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            val input = RemoteInput.Builder(KEY_CODE).setLabel("Pairing code").build()
-            builder.addAction(Notification.Action.Builder(null, "Enter code", reply).addRemoteInput(input).build())
+            val input = RemoteInput.Builder(KEY_CODE).setLabel(context.getString(R.string.setup_pairing_code_label)).build()
+            builder.addAction(
+                Notification.Action.Builder(null, context.getString(R.string.setup_pairing_code_action), reply).addRemoteInput(input).build(),
+            )
         }
         nm.notify(NOTIFICATION, builder.build())
     }

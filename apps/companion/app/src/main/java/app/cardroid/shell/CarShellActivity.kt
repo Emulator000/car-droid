@@ -12,6 +12,7 @@ import android.telephony.TelephonyManager
 import android.text.format.DateFormat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -91,6 +92,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -125,7 +128,7 @@ class CarApp(val label: String, val pkg: String, val activity: String, val icon:
  * A recent app or service in the launcher's Continue row. A service says it is the website, as in
  * the Watch panel: its app of the same name (YouTube's, for one) can be there too.
  */
-class RecentItem(val key: String, val label: String, val icon: ImageBitmap?, val note: String = "Continue", val open: () -> Unit)
+class RecentItem(val key: String, val label: String, val icon: ImageBitmap?, @androidx.annotation.StringRes val note: Int = R.string.car_continue_card, val open: () -> Unit)
 
 /** A streaming service as the launcher shows it. */
 class CarSite(val site: StreamingSite, val icon: ImageBitmap?, val installed: Boolean)
@@ -241,8 +244,8 @@ private fun Sidebar(ui: ShellUi, icons: Map<String, ImageBitmap>) {
             Clock()
             Spacer(Modifier.height(6.dp))
         }
-        RailButton(R.drawable.ic_rail_home, "Home", selected = ui.launcher) { a?.home() }
-        RailButton(R.drawable.ic_rail_back, "Back") { a?.back() }
+        RailButton(R.drawable.ic_rail_home, stringResource(R.string.car_rail_home), selected = ui.launcher) { a?.home() }
+        RailButton(R.drawable.ic_rail_back, stringResource(R.string.car_rail_back)) { a?.back() }
         ScrollingRail(
             Modifier.weight(1f).fillMaxWidth(),
             vertical = true,
@@ -256,9 +259,9 @@ private fun Sidebar(ui: ShellUi, icons: Map<String, ImageBitmap>) {
                 }
             },
             end = {
-                if (ui.canSplit) RailButton(R.drawable.ic_rail_split, "Split screen", selected = ui.split) { a?.toggleSplit() }
-                if (ui.canFloat) RailButton(R.drawable.ic_rail_float, "Floating window", selected = ui.floating) { a?.toggleFloat() }
-                if (ui.canFullscreen) RailButton(R.drawable.ic_rail_fullscreen, "Full screen (Back leaves it)") { a?.fullscreenFromSidebar() }
+                if (ui.canSplit) RailButton(R.drawable.ic_rail_split, stringResource(R.string.car_rail_split), selected = ui.split) { a?.toggleSplit() }
+                if (ui.canFloat) RailButton(R.drawable.ic_rail_float, stringResource(R.string.car_rail_float), selected = ui.floating) { a?.toggleFloat() }
+                if (ui.canFullscreen) RailButton(R.drawable.ic_rail_fullscreen, stringResource(R.string.car_rail_fullscreen)) { a?.fullscreenFromSidebar() }
                 // Inside Android Auto its own rail is right there: no button back to it.
                 if (!ui.insideAndroidAuto) AndroidAutoButton { a?.androidAuto() }
                 if (compact) {
@@ -326,7 +329,7 @@ private fun RailArrow(icon: Int, rotation: Float, vertical: Boolean, modifier: M
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(icon), contentDescription = "More", tint = brand.onField, modifier = Modifier.size(28.dp).rotate(rotation))
+        Icon(painterResource(icon), contentDescription = stringResource(R.string.car_rail_more), tint = brand.onField, modifier = Modifier.size(28.dp).rotate(rotation))
     }
 }
 
@@ -344,8 +347,8 @@ private fun BottomRail(ui: ShellUi, icons: Map<String, ImageBitmap>, height: and
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        RailButton(R.drawable.ic_rail_home, "Home", selected = ui.launcher) { a?.home() }
-        RailButton(R.drawable.ic_rail_back, "Back") { a?.back() }
+        RailButton(R.drawable.ic_rail_home, stringResource(R.string.car_rail_home), selected = ui.launcher) { a?.home() }
+        RailButton(R.drawable.ic_rail_back, stringResource(R.string.car_rail_back)) { a?.back() }
         ScrollingRail(
             Modifier.weight(1f).fillMaxHeight(),
             vertical = false,
@@ -359,9 +362,9 @@ private fun BottomRail(ui: ShellUi, icons: Map<String, ImageBitmap>, height: and
                 }
             },
             end = {
-                if (ui.canSplit) RailButton(R.drawable.ic_rail_split, "Split screen", selected = ui.split) { a?.toggleSplit() }
-                if (ui.canFloat) RailButton(R.drawable.ic_rail_float, "Floating window", selected = ui.floating) { a?.toggleFloat() }
-                if (ui.canFullscreen) RailButton(R.drawable.ic_rail_fullscreen, "Full screen (Back leaves it)") { a?.fullscreenFromSidebar() }
+                if (ui.canSplit) RailButton(R.drawable.ic_rail_split, stringResource(R.string.car_rail_split), selected = ui.split) { a?.toggleSplit() }
+                if (ui.canFloat) RailButton(R.drawable.ic_rail_float, stringResource(R.string.car_rail_float), selected = ui.floating) { a?.toggleFloat() }
+                if (ui.canFullscreen) RailButton(R.drawable.ic_rail_fullscreen, stringResource(R.string.car_rail_fullscreen)) { a?.fullscreenFromSidebar() }
                 if (!ui.insideAndroidAuto) AndroidAutoButton { a?.androidAuto() }
             },
         )
@@ -479,7 +482,7 @@ private fun Chooser(onAndroidAuto: () -> Unit, onCarDroid: () -> Unit) {
             Text("Car Droid", fontSize = sp(0.034f), fontWeight = FontWeight.ExtraBold, color = brand.onField)
         }
         Text(
-            "Choose what the car shows",
+            stringResource(R.string.car_chooser_title),
             modifier = Modifier.padding(start = margin, top = h * 0.29f - h * 0.062f),
             style = MaterialTheme.typography.headlineMedium,
             fontSize = sp(0.062f),
@@ -488,7 +491,7 @@ private fun Chooser(onAndroidAuto: () -> Unit, onCarDroid: () -> Unit) {
         )
         HomeTile(
             name = "Android Auto",
-            line = "Maps, calls and music",
+            line = stringResource(R.string.car_chooser_android_auto_line),
             panel = brand.ink,
             ink = brand.paper,
             quiet = androidx.compose.ui.graphics.lerp(brand.paper, brand.ink, 0.7f),
@@ -512,7 +515,7 @@ private fun Chooser(onAndroidAuto: () -> Unit, onCarDroid: () -> Unit) {
         }
         HomeTile(
             name = "Car Droid",
-            line = "Apps, web and video from your phone",
+            line = stringResource(R.string.car_chooser_car_droid_line),
             panel = brand.paper,
             ink = brand.ink,
             quiet = androidx.compose.ui.graphics.lerp(brand.ink, brand.paper, 0.7f),
@@ -528,7 +531,7 @@ private fun Chooser(onAndroidAuto: () -> Unit, onCarDroid: () -> Unit) {
                 size = androidx.compose.ui.geometry.Size(q * 2f, q * 2f))
         }
         Text(
-            "Android Auto opens by itself in $left seconds",
+            pluralStringResource(R.plurals.car_chooser_countdown, left, left),
             modifier = Modifier.padding(start = margin, top = h * 0.93f - h * 0.026f),
             fontSize = sp(0.026f),
             color = brand.onFieldVariant,
@@ -586,14 +589,14 @@ private fun PausedCard() {
     ) {
         Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(120.dp))
         Text(
-            "Paused while the car moves",
+            stringResource(R.string.car_paused_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.ExtraBold,
             color = brand.onField,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "The sound keeps playing. Passenger use can be allowed in Car Droid on the phone.",
+            stringResource(R.string.car_paused_text),
             style = MaterialTheme.typography.bodyLarge,
             color = brand.onFieldVariant,
         )
@@ -629,7 +632,7 @@ private fun StatusCluster(s: PhoneState) {
         s.batteryPct?.let { pct ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 BatteryGlyph(pct, s.charging, if (s.charging) brand.shape2 else if (pct <= 15) colors.error else brand.onField, brand.onFieldVariant)
-                Text("$pct%", style = MaterialTheme.typography.labelMedium, color = brand.onFieldVariant)
+                Text(stringResource(R.string.car_battery_percent, pct), style = MaterialTheme.typography.labelMedium, color = brand.onFieldVariant)
             }
         }
     }
@@ -648,7 +651,7 @@ private fun PhoneButtons(stacked: Boolean) {
                 Modifier.size(if (stacked) 44.dp else 34.dp).clip(CircleShape).clickable { openRecentCalls(context) },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(R.drawable.ic_rail_call), contentDescription = "Recent calls", tint = brand.onField, modifier = Modifier.size(18.dp))
+                Icon(painterResource(R.drawable.ic_rail_call), contentDescription = stringResource(R.string.car_rail_recent_calls), tint = brand.onField, modifier = Modifier.size(18.dp))
             }
         }
         // The phone's own settings, in a window on the car.
@@ -656,7 +659,7 @@ private fun PhoneButtons(stacked: Boolean) {
             Modifier.size(if (stacked) 44.dp else 40.dp).clip(CircleShape).clickable { openPhoneSettings(context) },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.ic_rail_settings), contentDescription = "Phone settings", tint = brand.onField, modifier = Modifier.size(22.dp))
+            Icon(painterResource(R.drawable.ic_rail_settings), contentDescription = stringResource(R.string.car_rail_phone_settings), tint = brand.onField, modifier = Modifier.size(22.dp))
         }
     }
     if (stacked) {
@@ -730,7 +733,7 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
     val recent = remember(apps, sites, recentVersion) {
         Recent.get(context).mapNotNull { pkg ->
             apps.firstOrNull { it.pkg == pkg }?.let { app -> RecentItem(pkg, app.label, app.icon) { a?.open(app.pkg, app.activity) } }
-                ?: sites.firstOrNull { CarShell.sitePkg(it.site.name) == pkg }?.let { s -> RecentItem(pkg, s.site.name, s.icon, "Website") { a?.openSite(s.site) } }
+                ?: sites.firstOrNull { CarShell.sitePkg(it.site.name) == pkg }?.let { s -> RecentItem(pkg, s.site.name, s.icon, R.string.car_continue_card_website) { a?.openSite(s.site) } }
         }.take(8)
     }
     val desktop = remember { hasDesktop(context) }
@@ -844,7 +847,7 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) { Header(query, { query = it }, desktop) { a?.desktop() } }
             if (loading && q.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle("Continue") }
+                item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(stringResource(R.string.car_section_continue)) }
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         repeat(3) { Skeleton(Modifier.size(width = 300.dp, height = 124.dp), RoundedCornerShape(24.dp)) }
@@ -856,8 +859,8 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
             if (!loading && q.isEmpty() && (recent.isNotEmpty() || navs.isNotEmpty())) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     SectionTitle(
-                        "Continue",
-                        action = ("Close all" to {
+                        stringResource(R.string.car_section_continue),
+                        action = (stringResource(R.string.car_close_all) to {
                             a?.closeAll()
                             recentVersion += 1
                         }).takeIf { recent.isNotEmpty() },
@@ -898,12 +901,12 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
                 }
             }
             if (loading && q.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle("Your apps") }
+                item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(stringResource(R.string.car_section_your_apps)) }
                 items(SKELETON_TILES) { Skeleton(Modifier.fillMaxWidth().height(134.dp), RoundedCornerShape(24.dp)) }
             }
             if (!loading && shownApps.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    SectionTitle(if (q.isEmpty()) "Your apps" else "Apps matching “${query.trim()}”", shownApps.size)
+                    SectionTitle(if (q.isEmpty()) stringResource(R.string.car_section_your_apps) else stringResource(R.string.car_apps_matching, query.trim()), shownApps.size)
                 }
                 items(shownApps, key = { it.pkg }) { app ->
                     AppTile(app, Modifier.graphicsLayer { alpha = appear }.dragToArrange(arrange, "app:${app.pkg}", app.label, app.icon, fromWatch = false, onDrop = ::drop)) {
@@ -914,7 +917,7 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
             if (q.isNotEmpty() && shownApps.isEmpty() && shownEntries.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        "Nothing called “${query.trim()}”",
+                        stringResource(R.string.car_nothing_called, query.trim()),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 24.dp, start = 8.dp),
@@ -935,7 +938,7 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    "Drop here to take it out of Watch",
+                    stringResource(R.string.car_watch_remove_zone),
                     style = MaterialTheme.typography.titleMedium,
                     color = if (over) colors.onErrorContainer else colors.onSurface,
                 )
@@ -947,19 +950,19 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
 }
 
 /** The Watch panel's entries: a service, or an app the user dropped in. */
-private class WatchEntry(val key: String, val label: String, val icon: ImageBitmap?, val note: String, val open: () -> Unit)
+private class WatchEntry(val key: String, val label: String, val icon: ImageBitmap?, @StringRes val note: Int, val open: () -> Unit)
 
 private fun watchEntry(key: String, sites: List<CarSite>, apps: List<CarApp>, a: ShellActions?): WatchEntry? = when {
     key.startsWith("site:") -> sites.firstOrNull { "site:${it.site.name}" == key }?.let { s ->
         val note = when {
-            s.site.seen == Seen.APP_ONLY -> "Site may ask for its app"
-            s.installed -> "Your account"
-            else -> "Website"
+            s.site.seen == Seen.APP_ONLY -> R.string.car_watch_note_app_only
+            s.installed -> R.string.car_watch_note_account
+            else -> R.string.car_watch_note_website
         }
         WatchEntry(key, s.site.name, s.icon, note) { a?.openSite(s.site) }
     }
     else -> apps.firstOrNull { "app:${it.pkg}" == key }?.let { app ->
-        WatchEntry(key, app.label, app.icon, "App") { a?.open(app.pkg, app.activity) }
+        WatchEntry(key, app.label, app.icon, R.string.car_watch_note_app) { a?.open(app.pkg, app.activity) }
     }
 }
 
@@ -1045,10 +1048,11 @@ private fun DragGhost(drag: DragState, at: Offset) {
 }
 
 /** The time of day, for the header's greeting. */
-private fun greeting(): String = when (java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) {
-    in 5..11 -> "Good morning"
-    in 12..17 -> "Good afternoon"
-    else -> "Good evening"
+@StringRes
+private fun greeting(): Int = when (java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)) {
+    in 5..11 -> R.string.car_greeting_morning
+    in 12..17 -> R.string.car_greeting_afternoon
+    else -> R.string.car_greeting_evening
 }
 
 /**
@@ -1059,14 +1063,18 @@ private fun greeting(): String = when (java.util.Calendar.getInstance().get(java
 private fun Header(query: String, onQuery: (String) -> Unit, desktop: Boolean, onDesktop: () -> Unit) {
     val brand = LocalBrand.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    val today = remember(locale) { java.text.SimpleDateFormat("EEEE d MMMM", locale).format(Date()) }
+    // English as it always read ("Thursday 4 December"); other languages in their own order.
+    val today = remember(locale) {
+        val pattern = if (locale.language == "en") "EEEE d MMMM" else android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
+        java.text.SimpleDateFormat(pattern, locale).format(Date())
+    }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(brand.field)) {
         CornerShapes(scale = 0.55f)
         Column(Modifier.padding(start = 28.dp, end = 28.dp, top = 26.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 app.cardroid.ui.Monogram(48.dp)
                 Column {
-                    Text(greeting(), style = MaterialTheme.typography.headlineLarge, color = brand.onField)
+                    Text(stringResource(greeting()), style = MaterialTheme.typography.headlineLarge, color = brand.onField)
                     Text(today.replaceFirstChar { it.titlecase(locale) }, style = MaterialTheme.typography.bodyLarge, color = brand.onFieldVariant)
                 }
             }
@@ -1079,7 +1087,7 @@ private fun Header(query: String, onQuery: (String) -> Unit, desktop: Boolean, o
                 ) {
                     Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = brand.onFieldVariant, modifier = Modifier.size(24.dp))
                     Box(Modifier.weight(1f)) {
-                        if (query.isEmpty()) Text("Search apps and services", style = MaterialTheme.typography.bodyLarge, color = brand.onFieldVariant)
+                        if (query.isEmpty()) Text(stringResource(R.string.car_search_hint), style = MaterialTheme.typography.bodyLarge, color = brand.onFieldVariant)
                         BasicTextField(
                             query,
                             onQuery,
@@ -1090,7 +1098,7 @@ private fun Header(query: String, onQuery: (String) -> Unit, desktop: Boolean, o
                         )
                     }
                     if (query.isNotEmpty()) {
-                        Text("Clear", style = MaterialTheme.typography.labelLarge, color = brand.shape2, modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onQuery("") }.padding(8.dp))
+                        Text(stringResource(R.string.car_search_clear), style = MaterialTheme.typography.labelLarge, color = brand.shape2, modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onQuery("") }.padding(8.dp))
                     }
                 }
                 if (desktop) {
@@ -1100,7 +1108,7 @@ private fun Header(query: String, onQuery: (String) -> Unit, desktop: Boolean, o
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Icon(painterResource(R.drawable.ic_rail_desktop), contentDescription = null, tint = brand.ink, modifier = Modifier.size(24.dp))
-                        Text("Desktop", style = MaterialTheme.typography.titleMedium, color = brand.ink)
+                        Text(stringResource(R.string.car_desktop), style = MaterialTheme.typography.titleMedium, color = brand.ink)
                     }
                 }
             }
@@ -1171,14 +1179,14 @@ private fun WatchPanel(
         }
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Watch", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = brand.ink)
-                Pill("For passengers only — drive safe!", background = brand.ink, color = brand.shape2)
+                Text(stringResource(R.string.car_watch_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = brand.ink)
+                Pill(stringResource(R.string.car_watch_badge), background = brand.ink, color = brand.shape2)
                 if (drag != null) {
-                    Text("Hold and drag to arrange", style = MaterialTheme.typography.bodyMedium, color = brand.ink.copy(alpha = 0.6f))
+                    Text(stringResource(R.string.car_watch_arrange_hint), style = MaterialTheme.typography.bodyMedium, color = brand.ink.copy(alpha = 0.6f))
                 }
                 if (hidden > 0) {
                     Text(
-                        if (hidden == 1) "Show 1 hidden" else "Show $hidden hidden",
+                        pluralStringResource(R.plurals.car_watch_show_hidden, hidden, hidden),
                         style = MaterialTheme.typography.labelLarge,
                         color = brand.ink,
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(brand.paper.copy(alpha = 0.6f))
@@ -1193,7 +1201,7 @@ private fun WatchPanel(
                 }
             } else if (entries.isEmpty()) {
                 Text(
-                    "Hold an app and drag it here to watch it from this panel.",
+                    stringResource(R.string.car_watch_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     color = brand.ink.copy(alpha = 0.7f),
                     modifier = Modifier.padding(vertical = 24.dp),
@@ -1244,13 +1252,13 @@ private fun WatchCard(e: WatchEntry, modifier: Modifier) {
             }
         }
         Text(e.label, style = MaterialTheme.typography.titleSmall, color = brand.paper, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        Text(e.note, style = MaterialTheme.typography.labelSmall, color = brand.paper.copy(alpha = 0.7f), maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(e.note), style = MaterialTheme.typography.labelSmall, color = brand.paper.copy(alpha = 0.7f), maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
 
 /** A recent app or service as a paper card, a cobalt disc cropped in its corner. */
 @Composable
-private fun ContinueCard(label: String, note: String, icon: ImageBitmap?, onClick: () -> Unit, onClose: () -> Unit) {
+private fun ContinueCard(label: String, @androidx.annotation.StringRes note: Int, icon: ImageBitmap?, onClick: () -> Unit, onClose: () -> Unit) {
     val brand = LocalBrand.current
     Box(Modifier.size(width = 300.dp, height = 124.dp).clip(RoundedCornerShape(24.dp)).background(brand.paper).clickable(onClick = onClick)) {
         Canvas(Modifier.matchParentSize()) {
@@ -1261,7 +1269,7 @@ private fun ContinueCard(label: String, note: String, icon: ImageBitmap?, onClic
             if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)))
             Column(Modifier.weight(1f).padding(end = 36.dp)) {
                 Text(label, style = MaterialTheme.typography.titleLarge, color = brand.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(note, style = MaterialTheme.typography.bodyMedium, color = brand.ink.copy(alpha = 0.6f))
+                Text(stringResource(note), style = MaterialTheme.typography.bodyMedium, color = brand.ink.copy(alpha = 0.6f))
             }
         }
         // Out of Continue (and closed on the car if it runs there).
@@ -1291,7 +1299,7 @@ private fun NavigationCard(app: CarApp, onClick: () -> Unit) {
             Image(app.icon, contentDescription = null, modifier = Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)))
             Column(Modifier.weight(1f)) {
                 Text(app.label, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("Android Auto's map", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
+                Text(stringResource(R.string.car_navigation_card), style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
             }
         }
     }

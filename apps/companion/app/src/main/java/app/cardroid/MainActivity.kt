@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.dp
 import app.cardroid.accounts.AccountsCard
 import app.cardroid.adb.WirelessHelper
 import app.cardroid.core.ui.Action
+import app.cardroid.ui.label
+import app.cardroid.ui.text
 import app.cardroid.core.ui.Home
 import app.cardroid.core.ui.Pending
 import app.cardroid.core.ui.Phase
@@ -225,15 +227,6 @@ private fun perform(context: Context, action: Action) {
     }
 }
 
-private fun Action.label(): String = when (this) {
-    Action.SetUp -> "Continue setup"
-    Action.TurnOn -> "Turn on"
-    Action.TurnOff -> "Turn off"
-    Action.ShowOnCar -> "Show on the car"
-    Action.BackToAndroidAuto -> "Back to Android Auto"
-    Action.TryAgain -> "Try again"
-}
-
 @Composable
 private fun HeroCard(home: Home, showSetup: () -> Unit) {
     val context = LocalContext.current
@@ -249,12 +242,12 @@ private fun HeroCard(home: Home, showSetup: () -> Unit) {
                 app.cardroid.ui.Pill(phaseLabel(home.phase), background = pillBg, color = pillFg)
                 if (home.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.5.dp, color = onContainer)
             }
-            Text(home.title, style = MaterialTheme.typography.headlineMedium, color = onContainer)
-            Text(home.subtitle, style = MaterialTheme.typography.bodyLarge, color = onContainer)
+            Text(home.title.text(), style = MaterialTheme.typography.headlineMedium, color = onContainer)
+            Text(home.subtitle.text(), style = MaterialTheme.typography.bodyLarge, color = onContainer)
             home.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = brand.onFieldVariant) }
             home.problem?.let {
                 Surface(color = colors.errorContainer, contentColor = colors.onErrorContainer, shape = RoundedCornerShape(12.dp)) {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
+                    Text(it.text(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
                 }
             }
             Row(

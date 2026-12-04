@@ -46,15 +46,16 @@ function shoot(name, html, w, h, out, transparent = false) {
   execFileSync(chrome, args, { stdio: 'ignore' });
 }
 
-function card(title, sub) {
+/** A page's card in language [l]: Arabic's reads right to left, its shapes mirrored, the brand's lockup as it is. */
+function card(title, sub, l) {
   const len = title.length;
   const size = len > 44 ? 62 : len > 30 ? 74 : 86;
-  return `<!doctype html><meta charset="utf-8"><style>${fontFaces}
+  return `<!doctype html><html lang="${l.code}" dir="${l.rtl ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>${fontFaces}
 html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
 body { position: relative; box-sizing: border-box; padding: 72px 80px; background: ${P.field}; color: ${P.paper}; display: flex; flex-direction: column; justify-content: space-between; }
-.disc { position: absolute; right: -110px; top: -170px; width: 470px; height: 470px; border-radius: 50%; background: ${P.accent2}; }
-.drop { position: absolute; right: 250px; top: -160px; width: 190px; height: 390px; border-radius: 0 0 999px 999px; background: ${P.accent1}; }
-.brand { position: relative; display: flex; align-items: center; gap: 18px; font: 700 34px/1 U; letter-spacing: -0.01em; }
+.disc { position: absolute; inset-inline-end: -110px; top: -170px; width: 470px; height: 470px; border-radius: 50%; background: ${P.accent2}; }
+.drop { position: absolute; inset-inline-end: 250px; top: -160px; width: 190px; height: 390px; border-radius: 0 0 999px 999px; background: ${P.accent1}; }
+.brand { position: relative; direction: ltr; align-self: flex-start; display: flex; align-items: center; gap: 18px; font: 700 34px/1 U; letter-spacing: -0.01em; }
 h1 { position: relative; margin: 0; max-width: 16ch; font: 800 ${size}px/1.02 U; letter-spacing: -0.02em; }
 p { position: relative; margin: 0; display: flex; justify-content: space-between; gap: 24px; font: 500 26px/1.3 I; color: ${P.accent2}; } p b { font-weight: 500; color: ${P.paper}; }
 </style><div class="disc"></div><div class="drop"></div><div class="brand">${markSvg(64)}Car Droid</div><h1>${esc(title)}</h1><p><span>${esc(sub)}</span><b>cardroid.cc</b></p>`;
@@ -68,7 +69,7 @@ for (const l of available()) {
     const out = join(cards, `${slugOf(p.path)}-${l.code}.png`);
     if (!all && existsSync(out)) continue;
     const title = tr(p.cardTitle ?? p.title);
-    shoot(`${slugOf(p.path)}-${l.code}`, card(title, tr('Works with Android Auto. Free and open source.')), 1200, 630, out);
+    shoot(`${slugOf(p.path)}-${l.code}`, card(title, tr('Works with Android Auto. Free and open source.'), l), 1200, 630, out);
     n++;
   }
 }

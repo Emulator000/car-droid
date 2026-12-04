@@ -24,24 +24,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
+import app.cardroid.R
 import app.cardroid.ui.BrandField
 import app.cardroid.ui.LocalBrand
 import app.cardroid.ui.Wordmark
 
 /** The safety terms, shown once before first use and kept readable in Settings. */
 object Safety {
-    const val TITLE = "For passengers only. Drive safe."
+    /** The terms' title on one line (Settings' card). */
+    val TITLE: String
+        @Composable get() = stringResource(R.string.setup_safety_title)
 
+    /** The terms, in order: string resources. */
     val TERMS = listOf(
-        "This app is for passengers and for use while parked. Never watch video or use apps on the car screen while driving.",
-        "Car Droid pauses its picture while the car moves unless passenger use was allowed on purpose (the key's passenger mode, or your yes to passenger use in Car Droid inside Android Auto); allow it only for passengers.",
-        "You use the app at your own risk. Its authors accept no responsibility for any use while driving or in any other unsafe or harmful condition, nor for any damage that follows.",
-        "Obey the traffic laws where you drive; they come first.",
+        R.string.setup_safety_term_parked,
+        R.string.setup_safety_term_pauses,
+        R.string.setup_safety_term_risk,
+        R.string.setup_safety_term_laws,
     )
 
     private const val PREFS = "safety"
@@ -70,7 +75,7 @@ private fun Term(text: String, marker: Color, color: Color) {
 fun SafetyText() {
     val brand = LocalBrand.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (t in Safety.TERMS) Term(t, brand.shape1, MaterialTheme.colorScheme.onSurface)
+        for (t in Safety.TERMS) Term(stringResource(t), brand.shape1, MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -95,27 +100,27 @@ fun PassengerQuestion(visible: Boolean, onAnswer: (Boolean) -> Unit) {
             ) {
                 Wordmark(markSize = 32.dp)
                 Spacer(Modifier.height(48.dp))
-                Text("Passengers watching while the car moves?", style = MaterialTheme.typography.displaySmall, color = brand.onField)
-                Term("Passengers may watch while the car moves; the driver must not.", brand.shape2, brand.onField)
+                Text(stringResource(R.string.setup_passenger_question), style = MaterialTheme.typography.displaySmall, color = brand.onField)
+                Term(stringResource(R.string.setup_passenger_term_who), brand.shape2, brand.onField)
                 Term(
-                    "With your yes, Car Droid inside Android Auto keeps showing its picture while the car moves. Without it, the picture pauses as soon as the car moves; the sound keeps playing.",
+                    stringResource(R.string.setup_passenger_term_yes),
                     brand.shape2,
                     brand.onField,
                 )
-                Term("You can change this answer at any time in Settings.", brand.shape2, brand.onField)
+                Term(stringResource(R.string.setup_passenger_term_change), brand.shape2, brand.onField)
                 Spacer(Modifier.weight(1f).height(24.dp))
                 Button(
                     onClick = { onAnswer(true) },
                     colors = ButtonDefaults.buttonColors(containerColor = brand.shape2, contentColor = brand.ink),
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                 ) {
-                    Text("Allow for passengers", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.setup_passenger_allow), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
                 androidx.compose.material3.OutlinedButton(
                     onClick = { onAnswer(false) },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                 ) {
-                    Text("Not now", style = MaterialTheme.typography.titleMedium, color = brand.onField)
+                    Text(stringResource(R.string.setup_passenger_not_now), style = MaterialTheme.typography.titleMedium, color = brand.onField)
                 }
             }
         }
@@ -144,11 +149,11 @@ fun SafetyGate(visible: Boolean, onAccept: () -> Unit) {
                 Wordmark(markSize = 32.dp)
                 Spacer(Modifier.height(48.dp))
                 Column {
-                    Text("For passengers only.", style = MaterialTheme.typography.displaySmall, color = brand.onField)
-                    Text("Drive safe.", style = MaterialTheme.typography.displaySmall, color = brand.shape2)
+                    Text(stringResource(R.string.setup_safety_heading_first), style = MaterialTheme.typography.displaySmall, color = brand.onField)
+                    Text(stringResource(R.string.setup_safety_heading_second), style = MaterialTheme.typography.displaySmall, color = brand.shape2)
                 }
                 Spacer(Modifier.height(8.dp))
-                for (t in Safety.TERMS) Term(t, brand.shape2, brand.onField)
+                for (t in Safety.TERMS) Term(stringResource(t), brand.shape2, brand.onField)
                 Spacer(Modifier.weight(1f).height(24.dp))
                 Button(
                     onClick = {
@@ -158,7 +163,7 @@ fun SafetyGate(visible: Boolean, onAccept: () -> Unit) {
                     colors = ButtonDefaults.buttonColors(containerColor = brand.shape2, contentColor = brand.ink),
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                 ) {
-                    Text("I understand and accept", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.setup_safety_accept), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

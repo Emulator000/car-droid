@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+    The setup guide, the safety terms, the passenger question and the wireless helper's pairing.
+    Product names (Car Droid, Android Auto, Google Play, Chrome, Wi-Fi, adb) stay as they are. Where
+    a text names a screen or a button of Android's own (Developer options, Wireless debugging,
+    “Pair device with pairing code”, Build number, About phone), use the wording Android shows in
+    the language.
+-->
+<resources>
+
+    <!-- The setup guide's card, on the app's main screen. -->
+
+    <!-- The card's title while steps are left. -->
+    <string name="setup_guide_title">Set up Car Droid</string>
+    <!-- The card's title once every required step is done. -->
+    <string name="setup_guide_title_complete">All set</string>
+    <!-- Under the title once every required step is done. -->
+    <string name="setup_guide_complete">Every required step is done.</string>
+    <!--
+        Under the title while steps are left. %1$d: the required steps done; %2$d: the required
+        steps in all, which picks the plural form.
+    -->
+    <plurals name="setup_guide_progress">
+        <item quantity="one">%1$d of %2$d step done</item>
+        <item quantity="other">%1$d of %2$d steps done</item>
+    </plurals>
+    <!-- A button that shows the finished steps again. %1$d: how many steps are finished. -->
+    <plurals name="setup_show_finished_steps">
+        <item quantity="one">Show finished steps (%1$d)</item>
+        <item quantity="other">Show finished steps (%1$d)</item>
+    </plurals>
+    <!-- A button that hides the finished steps again. -->
+    <string name="setup_hide_finished_steps">Hide finished steps</string>
+    <!-- Next to a spinner, on the key's step, while the car display looks for a Car Droid key. -->
+    <string name="setup_looking_for_key">Looking for the key…</string>
+    <!-- Next to a spinner, on the helper's step, while the helper starts. -->
+    <string name="setup_starting_helper">Starting the helper…</string>
+
+    <!-- The step that waits for an ordinary Wi-Fi with internet before wireless debugging. -->
+    <string name="setup_wifi_first_title">Do this step at home, on your Wi-Fi</string>
+    <string name="setup_wifi_first_text">Car Droid pairs with Android\'s wireless debugging once, on an ordinary Wi-Fi with internet. Connect the phone to your home Wi-Fi (with a Car Droid key: unplug it first, or the phone joins the key\'s Wi-Fi), then come back here. Afterwards Car Droid starts its helper by itself, in the car too, without Wi-Fi.</string>
+    <!-- The button that opens Android's Wi-Fi settings. -->
+    <string name="setup_wifi_first_button">Open Wi-Fi settings</string>
+
+    <!--
+        The wireless-debugging pairing, as Android shows it: four moves shown as a numbered list,
+        1 to 4, under the pairing step's explanation.
+    -->
+    <!-- Move 1. “Start pairing” is the step's own button (setup_step_wireless_debugging_button). -->
+    <string name="setup_pairing_move_start">Tap Start pairing: Developer options open.</string>
+    <!-- Move 2. -->
+    <string name="setup_pairing_move_wireless_debugging">Open Wireless debugging, turn it on and allow it on this network.</string>
+    <!-- Move 3. -->
+    <string name="setup_pairing_move_pair_with_code">Tap “Pair device with pairing code”: Android shows a six-digit code.</string>
+    <!-- Move 4. -->
+    <string name="setup_pairing_move_type_code">Pull down the notifications: Car Droid\'s asks for that code. Type it there.</string>
+    <!-- Next to a spinner under the moves, once the pairing was started. -->
+    <string name="setup_pairing_waiting_for_code">Waiting for the code in Car Droid\'s notification…</string>
+
+    <!-- The guide's steps: each with its title, what it is for and what to do, and its button. -->
+
+    <string name="setup_step_terms_title">Accept the safety terms</string>
+    <string name="setup_step_terms_text">Car Droid is for passengers and for use while parked.</string>
+    <string name="setup_step_terms_button">Read the terms</string>
+
+    <string name="setup_step_notifications_title">Allow notifications</string>
+    <string name="setup_step_notifications_text">The app shows its status there, and asks there for the wireless-debugging pairing code.</string>
+    <string name="setup_step_notifications_button">Allow</string>
+
+    <string name="setup_step_local_network_title">Allow the local network</string>
+    <string name="setup_step_local_network_text">Car Droid reaches a Car Droid key over the key\'s Wi-Fi.</string>
+    <string name="setup_step_local_network_button">Allow</string>
+
+    <string name="setup_step_developer_options_title">Turn on developer options</string>
+    <!-- About phone, Software information and Build number: Android's own settings, as named on the phone. -->
+    <string name="setup_step_developer_options_text">In About phone (Software information on Samsung), tap Build number seven times, then come back here.</string>
+    <string name="setup_step_developer_options_button">Open About phone</string>
+
+    <string name="setup_step_wireless_debugging_title">Pair wireless debugging</string>
+    <!-- Ends with a colon: the numbered pairing moves (setup_pairing_move_*) follow. -->
+    <string name="setup_step_wireless_debugging_text">Once only, on your home Wi-Fi. Car Droid starts its helper through Android\'s wireless debugging, and Android asks to pair it first:</string>
+    <string name="setup_step_wireless_debugging_button">Start pairing</string>
+
+    <string name="setup_step_helper_title">Start the helper</string>
+    <string name="setup_step_helper_text">It lets the car show your apps and take the car\'s touches. If it stops (the phone plugged into the car, an update), Car Droid starts it again by itself, without Wi-Fi. After a phone restart, the first start needs your home Wi-Fi.</string>
+    <string name="setup_step_helper_button">Start</string>
+
+    <string name="setup_step_key_title">A Car Droid key (optional)</string>
+    <string name="setup_step_key_text">A flashed Car Droid key gives Car Droid the car\'s whole screen. Plug it into the car and connect the phone with wireless Android Auto: Car Droid pairs with it by itself.</string>
+    <string name="setup_step_key_button">Look for a key</string>
+
+    <string name="setup_step_android_auto_tile_title">Car Droid among Android Auto\'s apps</string>
+    <!-- "Unknown sources": Android Auto's own developer setting. Update: the button of Android's installer. -->
+    <string name="setup_step_android_auto_tile_text">Android Auto lists only apps installed from Google Play (its \"Unknown sources\" does not cover Car Droid). Car Droid installs itself again once, named so: tap Update when Android asks.</string>
+    <string name="setup_step_android_auto_tile_button">Set up</string>
+
+    <string name="setup_step_accounts_title">Sign in to your services (optional)</string>
+    <!-- Streaming accounts: the title of a section further down the app's main screen. -->
+    <string name="setup_step_accounts_text">Signed in to Chrome on this phone means signed in on the car. Open Streaming accounts below and sign in once.</string>
+    <string name="setup_step_accounts_button">Show services</string>
+
+    <!-- The helper's start through wireless debugging: shown in red on the helper's step. -->
+
+    <string name="setup_helper_start_no_answer">The helper did not answer. Car Droid tries again by itself, also on the next Wi-Fi.</string>
+    <!--
+        %1$s: why, either one of the setup_helper_error_* texts below or a message from the system,
+        which may be in English.
+    -->
+    <string name="setup_helper_start_failed">The helper could not start: %1$s</string>
+    <!-- A reason in setup_helper_start_failed. -->
+    <string name="setup_helper_error_no_wireless_debugging">no wireless debugging on this network</string>
+    <!-- A reason in setup_helper_start_failed: adb's TCP mode is the phone's own adb port. -->
+    <string name="setup_helper_error_adb_not_back">adb did not come back after its TCP mode</string>
+
+    <!-- The pairing's notifications: the pairing code is typed into them. -->
+
+    <!-- The notification channel's name, in Android's settings for the app. -->
+    <string name="setup_pairing_channel">Helper pairing</string>
+    <!-- Notification title once the pairing was started. -->
+    <string name="setup_pairing_started_title">Pair the car helper</string>
+    <!-- Wireless debugging and “Pair device with pairing code”: Android's own wording. -->
+    <string name="setup_pairing_started_text">In Wireless debugging, tap “Pair device with pairing code”, then type the code here.</string>
+    <!-- Notification title once paired. -->
+    <string name="setup_pairing_paired_title">Car helper paired</string>
+    <string name="setup_pairing_paired_text">The app starts its helper by itself from now on.</string>
+    <!-- Notification title when the pairing dialog is open and the code is asked for. -->
+    <string name="setup_pairing_code_title">Pairing code</string>
+    <!-- Notification title when the code typed did not pair. -->
+    <string name="setup_pairing_code_retry_title">That code did not work</string>
+    <string name="setup_pairing_code_text">Type the six-digit code Android shows.</string>
+    <!-- The notification's button that opens a field for the code. -->
+    <string name="setup_pairing_code_action">Enter code</string>
+    <!-- The hint in that field. -->
+    <string name="setup_pairing_code_label">Pairing code</string>
+
+    <!-- Car Droid among Android Auto's apps, after an update that dropped it. -->
+
+    <!-- The notification channel's name, in Android's settings for the app: the product's name. -->
+    <string name="setup_listing_channel">Android Auto</string>
+    <string name="setup_listing_dropped_title">Car Droid left Android Auto\'s apps</string>
+    <!-- Update: the button of Android's installer. -->
+    <string name="setup_listing_dropped_text">This update did not come through Google Play. Tap, then Update, to put it back.</string>
+
+    <!-- The safety terms: legal and safety wording, translate faithfully. -->
+
+    <!-- The terms' title on one line, above them in Settings. -->
+    <string name="setup_safety_title">For passengers only. Drive safe.</string>
+    <!--
+        The same title on the full-screen terms shown before first use, on two lines of different
+        colours: this line first...
+    -->
+    <string name="setup_safety_heading_first">For passengers only.</string>
+    <!-- ...then this one. -->
+    <string name="setup_safety_heading_second">Drive safe.</string>
+    <!-- The terms, in this order, as a list. -->
+    <string name="setup_safety_term_parked">This app is for passengers and for use while parked. Never watch video or use apps on the car screen while driving.</string>
+    <string name="setup_safety_term_pauses">Car Droid pauses its picture while the car moves unless passenger use was allowed on purpose (the key\'s passenger mode, or your yes to passenger use in Car Droid inside Android Auto); allow it only for passengers.</string>
+    <string name="setup_safety_term_risk">You use the app at your own risk. Its authors accept no responsibility for any use while driving or in any other unsafe or harmful condition, nor for any damage that follows.</string>
+    <string name="setup_safety_term_laws">Obey the traffic laws where you drive; they come first.</string>
+    <!-- The one button under the terms: accepting them. -->
+    <string name="setup_safety_accept">I understand and accept</string>
+
+    <!-- The passenger question, a full screen of its own after the terms. -->
+
+    <string name="setup_passenger_question">Passengers watching while the car moves?</string>
+    <!-- The points under the question, in this order, as a list. -->
+    <string name="setup_passenger_term_who">Passengers may watch while the car moves; the driver must not.</string>
+    <string name="setup_passenger_term_yes">With your yes, Car Droid inside Android Auto keeps showing its picture while the car moves. Without it, the picture pauses as soon as the car moves; the sound keeps playing.</string>
+    <!-- Settings: the settings on Car Droid's own main screen. -->
+    <string name="setup_passenger_term_change">You can change this answer at any time in Settings.</string>
+    <!-- The yes. -->
+    <string name="setup_passenger_allow">Allow for passengers</string>
+    <!-- The no. -->
+    <string name="setup_passenger_not_now">Not now</string>
+</resources>

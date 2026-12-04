@@ -12,6 +12,10 @@ export const LANGS = [
   { code: 'pt-BR', dir: 'pt-br', name: 'Português (Brasil)', og: 'pt_BR' },
   { code: 'fr', dir: 'fr', name: 'Français', og: 'fr_FR' },
   { code: 'de', dir: 'de', name: 'Deutsch', og: 'de_DE' },
+  { code: 'zh-CN', dir: 'zh-cn', name: '简体中文', og: 'zh_CN' },
+  { code: 'ja', dir: 'ja', name: '日本語', og: 'ja_JP' },
+  // Read right to left: the pages say so (dir="rtl"), and site.css lays out by start and end.
+  { code: 'ar', dir: 'ar', name: 'العربية', og: 'ar_AR', rtl: true },
 ];
 
 /** The pages built in every language; the rest are English everywhere. */

@@ -47,12 +47,13 @@ enum class Phase { Setup, Off, Looking, Ready, OnCar, Paused, Problem }
 /** What the phone's screen shows: a title, a line, one main action, and whether it is busy. */
 data class Home(
     val phase: Phase,
-    val title: String,
-    val subtitle: String,
+    val title: Words,
+    val subtitle: Words,
     val primary: Action,
     val secondary: Action? = null,
     val busy: Boolean = false,
-    val problem: String? = null,
+    val problem: Words? = null,
+    /** Why the key is not reached yet, in the service's words. */
     val detail: String? = null,
 )
 
@@ -67,55 +68,55 @@ private fun Pending.answered(s: Status): Boolean = when (action) {
     Action.SetUp -> s.helper
 }
 
-private fun Action.unanswered(): String = when (this) {
-    Action.ShowOnCar -> "The key did not switch the car's screen. Hold the car screen's corner, or try again."
-    Action.BackToAndroidAuto -> "The key did not switch back. Hold the car screen's corner to return to Android Auto."
-    Action.TurnOn, Action.TryAgain -> "The car display did not start. Try again."
-    Action.TurnOff -> "The car display did not stop. Try again."
-    Action.SetUp -> "The helper did not start. Try the setup again."
-}
+private fun Action.unanswered(): Words = Words(
+    when (this) {
+        Action.ShowOnCar -> Line.KeyDidNotSwitch
+        Action.BackToAndroidAuto -> Line.KeyDidNotSwitchBack
+        Action.TurnOn, Action.TryAgain -> Line.DisplayDidNotStart
+        Action.TurnOff -> Line.DisplayDidNotStop
+        Action.SetUp -> Line.HelperDidNotStart
+    },
+)
+
+private fun said(text: String?) = text?.let { Words(Line.Said, it) }
 
 /** The phone screen for [s] at [nowMs]. */
 fun homeOf(s: Status, nowMs: Long): Home {
     val base = when {
         !s.helper -> Home(
             Phase.Setup,
-            "Finish setting up",
-            "The app's helper is not running. It lets the car display show your apps and take the car's touches.",
+            Words(Line.FinishSetup),
+            Words(Line.HelperNotRunning),
             Action.SetUp,
             secondary = if (s.running) Action.TurnOff else null,
         )
-        !s.running -> Home(Phase.Off, "Car Droid is off", "Turn it on: it keeps its helper running for the car, inside Android Auto or with a Car Droid key.", Action.TurnOn)
-        s.link == Link.Refused -> Home(Phase.Problem, "The key refused the app", "Check the key, then try again.", Action.TryAgain, Action.TurnOff, problem = s.problem)
+        !s.running -> Home(Phase.Off, Words(Line.Off), Words(Line.TurnOnHint), Action.TurnOn)
+        s.link == Link.Refused -> Home(Phase.Problem, Words(Line.KeyRefused), Words(Line.CheckKey), Action.TryAgain, Action.TurnOff)
         s.insideAndroidAutoNow && s.mode != Mode.Mirror && s.mode != Mode.PausedDriving ->
-            Home(Phase.OnCar, "On the car", "Car Droid shows inside Android Auto.", Action.TurnOff)
+            Home(Phase.OnCar, Words(Line.OnCar), Words(Line.ShowsInsideAndroidAuto), Action.TurnOff)
         s.link == Link.Connected -> when (s.mode) {
-            Mode.Mirror -> Home(Phase.OnCar, "On the car", "Your apps show on the car's screen. Hold its corner to return to Android Auto.", Action.BackToAndroidAuto, Action.TurnOff)
-            Mode.PausedDriving -> Home(Phase.Paused, "Paused while driving", "The car is moving: video waits until it stops.", Action.BackToAndroidAuto, Action.TurnOff)
+            Mode.Mirror -> Home(Phase.OnCar, Words(Line.OnCar), Words(Line.AppsOnCar), Action.BackToAndroidAuto, Action.TurnOff)
+            Mode.PausedDriving -> Home(Phase.Paused, Words(Line.PausedDriving), Words(Line.CarMoving), Action.BackToAndroidAuto, Action.TurnOff)
+            // The blank is where the key is (the app says "the key" when the service does not know).
             else -> if (s.insideAndroidAuto) {
-                Home(Phase.Ready, "Ready", "Connected to ${s.where ?: "the key"}. Car Droid opens inside Android Auto: tap it among Android Auto's apps.", Action.TurnOff)
+                Home(Phase.Ready, Words(Line.Ready), Words(Line.ConnectedOpenInside, s.where), Action.TurnOff)
             } else {
-                Home(Phase.Ready, "Ready", "Connected to ${s.where ?: "the key"}. Show your apps on the car, or hold the car screen's corner.", Action.ShowOnCar, Action.TurnOff)
+                Home(Phase.Ready, Words(Line.Ready), Words(Line.ConnectedShowOnCar, s.where), Action.ShowOnCar, Action.TurnOff)
             }
         }
         // A key being reached: a short wait.
         s.link == Link.Pairing || s.link == Link.Connecting -> Home(
             Phase.Looking,
-            if (s.link == Link.Pairing) "Pairing with the key…" else "Connecting to the key…",
-            "Keep the phone connected to the key (wireless Android Auto).",
+            Words(if (s.link == Link.Pairing) Line.PairingWithKey else Line.ConnectingToKey),
+            Words(Line.KeepConnected),
             Action.TurnOff,
             busy = true,
         )
         // No key in reach: normal, a key is optional. Any car with Android Auto works.
-        else -> Home(
-            Phase.Looking,
-            "Ready for the car",
-            "In the car, open Car Droid among Android Auto's apps (USB or wireless). A Car Droid key, if you have one, gives it the whole screen.",
-            Action.TurnOff,
-        )
+        else -> Home(Phase.Looking, Words(Line.ReadyForCar), Words(Line.OpenAmongAndroidAutoApps), Action.TurnOff)
     }.let { h ->
         // During setup the guide says what to do; the service's own complaints would only repeat it.
-        if (h.phase == Phase.Setup) h.copy(problem = null, detail = null) else h.copy(problem = s.problem, detail = s.detail)
+        if (h.phase == Phase.Setup) h.copy(problem = null, detail = null) else h.copy(problem = said(s.problem), detail = s.detail)
     }
     val p = s.pending ?: return base
     if (p.answered(s)) return base

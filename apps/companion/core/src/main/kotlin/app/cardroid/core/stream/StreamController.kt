@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.cardroid.core.stream
 
+import app.cardroid.core.ui.Line
+import app.cardroid.core.ui.Words
 import app.cardroid.core.display.DisplaySpec
 import app.cardroid.core.display.EncoderSpec
 import app.cardroid.core.display.MainDisplay
@@ -48,7 +50,8 @@ sealed interface Command {
     data class Send(val msg: SideMsg) : Command
 
     /** Tell the user (the service's notification). */
-    data class Notify(val text: String) : Command
+    /** A notice for the user (a notification, and the phone screen's problem line). */
+    data class Notify(val words: Words) : Command
 
     /** Keep the token the key handed over (automatic pairing). */
     class StoreToken(val token: ByteArray) : Command {
@@ -75,8 +78,8 @@ const val CHOOSER_GAP_MS = 120_000L
 /** With no choice made, Android Auto comes back after this long. */
 const val CHOOSER_TIMEOUT_MS = 10_000L
 
-/** Why the car cannot show the phone's apps now. */
-const val HELPER_NEEDED = "Car Droid needs its helper to show your apps on the car: open Car Droid on the phone to start it."
+/** Why the car cannot show the phone's apps now: the helper is needed (opening the app starts it). */
+val HELPER_NEEDED = Words(Line.HelperNeeded)
 
 
 /** The buttons of the rail the app draws on the car display. */
@@ -238,7 +241,7 @@ class StreamController {
             is SessionEvent.KeyLogIn -> {}
             is SessionEvent.Rejected -> {
                 if (event.reason == "bad token") out += Command.ForgetToken
-                out += Command.Notify("The key refused the app: ${event.reason}")
+                out += Command.Notify(Words(Line.KeyRefusedBecause, event.reason))
             }
             SessionEvent.Lost -> {
                 if (mode == Mode.Mirror) mirrorLostAtMs = nowMs
@@ -263,7 +266,7 @@ class StreamController {
             mode = null
             sync(out)
             out += Command.Send(SideMsg.Bye)
-            out += Command.Notify("The helper stopped, and the car display needs it: start it again from the app.")
+            out += Command.Notify(Words(Line.HelperStopped))
         }
         return out
     }

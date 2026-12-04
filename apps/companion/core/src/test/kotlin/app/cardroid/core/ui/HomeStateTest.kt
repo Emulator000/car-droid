@@ -42,7 +42,7 @@ class HomeStateTest {
         val h = homeOf(ready.copy(link = Link.Looking, mode = null, where = null), nowMs = 0)
         assertEquals(Phase.Looking, h.phase)
         assertFalse(h.busy)
-        assertEquals("Ready for the car", h.title)
+        assertEquals(Words(Line.ReadyForCar), h.title)
         assertEquals(Action.TurnOff, h.primary)
     }
 
@@ -72,7 +72,7 @@ class HomeStateTest {
         assertNull(waiting.problem)
         val late = homeOf(asked, nowMs = 1_000 + PENDING_TIMEOUT_MS)
         assertFalse(late.busy)
-        assertEquals("The key did not switch the car's screen. Hold the car screen's corner, or try again.", late.problem)
+        assertEquals(Words(Line.KeyDidNotSwitch), late.problem)
         // Done when the key reports the mirror.
         assertFalse(homeOf(asked.copy(mode = Mode.Mirror), nowMs = 3_000).busy)
     }
@@ -82,7 +82,7 @@ class HomeStateTest {
         val h = homeOf(ready.copy(link = Link.Refused, problem = "The key refused the app: bad token", mode = null), 0)
         assertEquals(Phase.Problem, h.phase)
         assertEquals(Action.TryAgain, h.primary)
-        assertEquals("The key refused the app: bad token", h.problem)
+        assertEquals(Words(Line.Said, "The key refused the app: bad token"), h.problem)
     }
 
     @Test
@@ -109,5 +109,14 @@ class HomeStateTest {
         assertEquals(Phase.Ready, h.phase)
         assertEquals(Action.TurnOff, h.primary)
         assertEquals(null, h.secondary)
+    }
+
+    @Test
+    fun where_the_key_is_fills_the_ready_line() {
+        val h = homeOf(ready, 0)
+        assertEquals(Words(Line.Ready), h.title)
+        assertEquals(Words(Line.ConnectedShowOnCar, "the key on this Wi-Fi"), h.subtitle)
+        // Unknown: the app says "the key".
+        assertEquals(Words(Line.ConnectedOpenInside, null), homeOf(ready.copy(where = null, insideAndroidAuto = true), 0).subtitle)
     }
 }

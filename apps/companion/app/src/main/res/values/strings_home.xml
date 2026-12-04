@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phone's main screen as the core module decides it (app.cardroid.core.ui.Line), and the
+     car display service's notices. Mapped in ui/Words.kt. -->
+<resources>
+    <!-- Main screen: titles and the line under each. -->
+    <string name="home_finish_setup">Finish setting up</string>
+    <string name="home_helper_not_running">The app\'s helper is not running. It lets the car display show your apps and take the car\'s touches.</string>
+    <string name="home_off">Car Droid is off</string>
+    <string name="home_turn_on_hint">Turn it on: it keeps its helper running for the car, inside Android Auto or with a Car Droid key.</string>
+    <string name="home_key_refused">The key refused the app</string>
+    <string name="home_check_key">Check the key, then try again.</string>
+    <string name="home_on_car">On the car</string>
+    <string name="home_shows_inside_android_auto">Car Droid shows inside Android Auto.</string>
+    <string name="home_apps_on_car">Your apps show on the car\'s screen. Hold its corner to return to Android Auto.</string>
+    <string name="home_paused_driving">Paused while driving</string>
+    <string name="home_car_moving">The car is moving: video waits until it stops.</string>
+    <string name="home_ready">Ready</string>
+    <!-- %1$s: where the key is ("the key on this Wi-Fi", "the agent at 192.168.1.20", or home_the_key). -->
+    <string name="home_connected_open_inside">Connected to %1$s. Car Droid opens inside Android Auto: tap it among Android Auto\'s apps.</string>
+    <!-- %1$s: where the key is, as above. -->
+    <string name="home_connected_show_on_car">Connected to %1$s. Show your apps on the car, or hold the car screen\'s corner.</string>
+    <!-- Fills "Connected to %1$s" when the service does not say where the key is. -->
+    <string name="home_the_key">the key</string>
+    <string name="home_pairing_with_key">Pairing with the key…</string>
+    <string name="home_connecting_to_key">Connecting to the key…</string>
+    <string name="home_keep_connected">Keep the phone connected to the key (wireless Android Auto).</string>
+    <string name="home_ready_for_car">Ready for the car</string>
+    <string name="home_open_among_android_auto_apps">In the car, open Car Droid among Android Auto\'s apps (USB or wireless). A Car Droid key, if you have one, gives it the whole screen.</string>
+
+    <!-- A button pressed and not answered in time. -->
+    <string name="home_key_did_not_switch">The key did not switch the car\'s screen. Hold the car screen\'s corner, or try again.</string>
+    <string name="home_key_did_not_switch_back">The key did not switch back. Hold the car screen\'s corner to return to Android Auto.</string>
+    <string name="home_display_did_not_start">The car display did not start. Try again.</string>
+    <string name="home_display_did_not_stop">The car display did not stop. Try again.</string>
+    <string name="home_helper_did_not_start">The helper did not start. Try the setup again.</string>
+
+    <!-- Main screen buttons (core Action). -->
+    <string name="home_action_set_up">Continue setup</string>
+    <string name="home_action_turn_on">Turn on</string>
+    <string name="home_action_turn_off">Turn off</string>
+    <string name="home_action_show_on_car">Show on the car</string>
+    <string name="home_action_back_to_android_auto">Back to Android Auto</string>
+    <string name="home_action_try_again">Try again</string>
+
+    <!-- The car display service's notices (a notification, and the main screen's problem line). -->
+    <string name="home_helper_needed">Car Droid needs its helper to show your apps on the car: open Car Droid on the phone to start it.</string>
+    <!-- %1$s: the key's reason, a short technical phrase in English such as "bad token". -->
+    <string name="home_key_refused_because">The key refused the app: %1$s</string>
+    <string name="home_helper_stopped">The helper stopped, and the car display needs it: start it again from the app.</string>
+
+    <!-- A scanned pairing code (QR) that cannot be read, shown under the pairing settings. -->
+    <string name="home_not_pairing_code">This is not a Car Droid pairing code.</string>
+    <string name="home_pairing_other_version">This pairing code is from another version of the key\'s software.</string>
+    <string name="home_pairing_no_token">The pairing code carries no valid token.</string>
+    <string name="home_pairing_no_port">The pairing code carries no valid port.</string>
+    <string name="home_pairing_empty_address">The pairing code\'s address is empty.</string>
+</resources>

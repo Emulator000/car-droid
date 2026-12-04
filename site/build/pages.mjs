@@ -31,7 +31,7 @@ function phone(name, alt, { dark = null } = {}) {
  * for a phone there. Services that refuse a phone's browser are not listed.
  */
 const SITES_TSV = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'apps', 'companion', 'core', 'src', 'main', 'resources', 'streaming-sites.tsv');
-const COUNTRIES = { en: ['US', 'GB'], it: ['IT'], es: ['ES'], 'pt-BR': ['BR'], fr: ['FR'], de: ['DE'] };
+const COUNTRIES = { en: ['US', 'GB'], it: ['IT'], es: ['ES'], 'pt-BR': ['BR'], fr: ['FR'], de: ['DE'], 'zh-CN': ['CN'], ja: ['JP'], ar: ['SA', 'AE', 'EG'] };
 const SERVICES = readFileSync(SITES_TSV, 'utf8').split('\n')
   .filter((l) => l.trim() && !l.startsWith('#'))
   .map((l) => l.split('\t'))
@@ -465,7 +465,10 @@ function download() {
       ${files.length ? `<ul class="files">${files.map((f) => fileRow(f, rel)).join('')}</ul>` : rel.version ? `<p class="soon">${th('Not part of this release. <a href="{repo}/releases">All releases</a>', { repo: REPO })}</p>` : ''}
     </section>`;
   };
-  const version = rel.version ? `<p class="page-head__meta">${t('Version {v}, released {date}.', { v: rel.version, date: rel.date })}</p>` : '';
+  // The version and the ISO date isolated left to right: in an Arabic sentence the date's parts
+  // would otherwise be laid out right to left (2026-12-04 shown as 04-12-2026).
+  const ltr = (v) => `<bdi dir="ltr">${esc(v)}</bdi>`;
+  const version = rel.version ? `<p class="page-head__meta">${th('Version {v}, released {date}.', { v: ltr(rel.version), date: ltr(rel.date) })}</p>` : '';
   const cert = rel.apkCertSha256 ? `<p class="fine">${t('The APK is signed with the certificate whose SHA-256 fingerprint is:')} <code class="wrapcode">${esc(rel.apkCertSha256)}</code></p>` : '';
   // Obtainium (an app that installs updates from GitHub releases) through its redirect page, as its
   // documentation suggests: it opens Obtainium with Car Droid filled in, or offers to install it.

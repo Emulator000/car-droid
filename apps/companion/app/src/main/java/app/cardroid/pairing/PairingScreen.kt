@@ -24,6 +24,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import app.cardroid.R
 import app.cardroid.core.Pairing
 import app.cardroid.core.parsePairing
+import app.cardroid.ui.text
 
 /**
  * Pairing with a key: scan the QR code `cardroid-key pairing-qr` shows on the PC. Shows which key
@@ -32,7 +33,7 @@ import app.cardroid.core.parsePairing
 @Composable
 fun PairingCard(store: TokenStore, modifier: Modifier = Modifier, onChanged: (Pairing?) -> Unit = {}) {
     var paired by remember { mutableStateOf(store.load()) }
-    var problem by remember { mutableStateOf<String?>(null) }
+    var problem by remember { mutableStateOf<app.cardroid.core.ui.Words?>(null) }
     val scan = rememberLauncherForActivityResult(ScanContract()) { result ->
         val text = result.contents ?: return@rememberLauncherForActivityResult
         runCatching { parsePairing(text) }
@@ -42,7 +43,7 @@ fun PairingCard(store: TokenStore, modifier: Modifier = Modifier, onChanged: (Pa
                 problem = null
                 onChanged(it)
             }
-            .onFailure { problem = it.message }
+            .onFailure { problem = (it as? app.cardroid.core.PairingCodeError)?.words ?: app.cardroid.core.ui.Words(app.cardroid.core.ui.Line.Said, it.message.orEmpty()) }
     }
     val options = ScanOptions()
         .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
@@ -65,7 +66,7 @@ fun PairingCard(store: TokenStore, modifier: Modifier = Modifier, onChanged: (Pa
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             problem?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                Text(it.text(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
                 OutlinedButton(onClick = { scan.launch(options) }) { Text(stringResource(if (p == null) R.string.phone_pairing_scan else R.string.phone_pairing_scan_again)) }

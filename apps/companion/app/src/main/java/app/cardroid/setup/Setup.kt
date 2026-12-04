@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -37,10 +38,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
+import app.cardroid.R
 import app.cardroid.adb.WirelessHelper
 import app.cardroid.core.setup.Guide
 import app.cardroid.core.setup.SetupFacts
@@ -107,60 +111,60 @@ private fun onOrdinaryWifi(context: Context): Boolean = runCatching {
 }.getOrDefault(false)
 
 /** The step that waits for an ordinary Wi-Fi: what to do first. */
-private val WIFI_FIRST = Copy(
-    "Do this step at home, on your Wi-Fi",
-    "Car Droid pairs with Android's wireless debugging once, on an ordinary Wi-Fi with internet. Connect the phone to your home Wi-Fi (with a Car Droid key: unplug it first, or the phone joins the key's Wi-Fi), then come back here. Afterwards Car Droid starts its helper by itself, in the car too, without Wi-Fi.",
-    "Open Wi-Fi settings",
-)
+private val WIFI_FIRST = Copy(R.string.setup_wifi_first_title, R.string.setup_wifi_first_text, R.string.setup_wifi_first_button)
 
 /** The wireless-debugging pairing, as Android shows it, one move at a time. */
 private val PAIRING_MOVES = listOf(
-    "Tap Start pairing: Developer options open.",
-    "Open Wireless debugging, turn it on and allow it on this network.",
-    "Tap “Pair device with pairing code”: Android shows a six-digit code.",
-    "Pull down the notifications: Car Droid's asks for that code. Type it there.",
+    R.string.setup_pairing_move_start,
+    R.string.setup_pairing_move_wireless_debugging,
+    R.string.setup_pairing_move_pair_with_code,
+    R.string.setup_pairing_move_type_code,
 )
 
 /** A step's words: its title, what it is for and what to do, and its button. */
-private class Copy(val title: String, val text: String, val button: String?)
+private class Copy(@StringRes val title: Int, @StringRes val text: Int, @StringRes val button: Int?)
 
 private fun copyOf(step: Step): Copy = when (step) {
-    Step.Terms -> Copy("Accept the safety terms", "Car Droid is for passengers and for use while parked.", "Read the terms")
+    Step.Terms -> Copy(R.string.setup_step_terms_title, R.string.setup_step_terms_text, R.string.setup_step_terms_button)
     Step.Notifications -> Copy(
-        "Allow notifications",
-        "The app shows its status there, and asks there for the wireless-debugging pairing code.",
-        "Allow",
+        R.string.setup_step_notifications_title,
+        R.string.setup_step_notifications_text,
+        R.string.setup_step_notifications_button,
     )
-    Step.LocalNetwork -> Copy("Allow the local network", "Car Droid reaches a Car Droid key over the key's Wi-Fi.", "Allow")
+    Step.LocalNetwork -> Copy(
+        R.string.setup_step_local_network_title,
+        R.string.setup_step_local_network_text,
+        R.string.setup_step_local_network_button,
+    )
     Step.DeveloperOptions -> Copy(
-        "Turn on developer options",
-        "In About phone (Software information on Samsung), tap Build number seven times, then come back here.",
-        "Open About phone",
+        R.string.setup_step_developer_options_title,
+        R.string.setup_step_developer_options_text,
+        R.string.setup_step_developer_options_button,
     )
     Step.WirelessDebugging -> Copy(
-        "Pair wireless debugging",
-        "Once only, on your home Wi-Fi. Car Droid starts its helper through Android's wireless debugging, and Android asks to pair it first:",
-        "Start pairing",
+        R.string.setup_step_wireless_debugging_title,
+        R.string.setup_step_wireless_debugging_text,
+        R.string.setup_step_wireless_debugging_button,
     )
     Step.Helper -> Copy(
-        "Start the helper",
-        "It lets the car show your apps and take the car's touches. If it stops (the phone plugged into the car, an update), Car Droid starts it again by itself, without Wi-Fi. After a phone restart, the first start needs your home Wi-Fi.",
-        "Start",
+        R.string.setup_step_helper_title,
+        R.string.setup_step_helper_text,
+        R.string.setup_step_helper_button,
     )
     Step.Key -> Copy(
-        "A Car Droid key (optional)",
-        "A flashed Car Droid key gives Car Droid the car's whole screen. Plug it into the car and connect the phone with wireless Android Auto: Car Droid pairs with it by itself.",
-        "Look for a key",
+        R.string.setup_step_key_title,
+        R.string.setup_step_key_text,
+        R.string.setup_step_key_button,
     )
     Step.AndroidAutoTile -> Copy(
-        "Car Droid among Android Auto's apps",
-        "Android Auto lists only apps installed from Google Play (its \"Unknown sources\" does not cover Car Droid). Car Droid installs itself again once, named so: tap Update when Android asks.",
-        "Set up",
+        R.string.setup_step_android_auto_tile_title,
+        R.string.setup_step_android_auto_tile_text,
+        R.string.setup_step_android_auto_tile_button,
     )
     Step.Accounts -> Copy(
-        "Sign in to your services (optional)",
-        "Signed in to Chrome on this phone means signed in on the car. Open Streaming accounts below and sign in once.",
-        "Show services",
+        R.string.setup_step_accounts_title,
+        R.string.setup_step_accounts_text,
+        R.string.setup_step_accounts_button,
     )
 }
 
@@ -246,10 +250,14 @@ fun SetupGuideCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(if (guide.complete) "All set" else "Set up Car Droid", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(if (guide.complete) R.string.setup_guide_title_complete else R.string.setup_guide_title), style = MaterialTheme.typography.titleLarge)
                 val done = guide.requiredTotal - guide.requiredLeft
                 Text(
-                    if (guide.complete) "Every required step is done." else "$done of ${guide.requiredTotal} steps done",
+                    if (guide.complete) {
+                        stringResource(R.string.setup_guide_complete)
+                    } else {
+                        pluralStringResource(R.plurals.setup_guide_progress, guide.requiredTotal, done, guide.requiredTotal)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
@@ -265,13 +273,13 @@ fun SetupGuideCard(
                 Marker(view.state)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        copy.title,
+                        stringResource(copy.title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = if (view.state == StepState.Next) FontWeight.SemiBold else FontWeight.Medium,
                         color = if (view.state == StepState.Later) colors.onSurfaceVariant else colors.onSurface,
                     )
                     if (view.state == StepState.Next || view.state == StepState.Optional) {
-                        Text(copy.text, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                        Text(stringResource(copy.text), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                         if (view.step == Step.WirelessDebugging && !wifiFirst) {
                             PairingMoves()
                         }
@@ -280,7 +288,7 @@ fun SetupGuideCard(
                         if (waiting) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = brand.shape1)
-                                Text("Looking for the key…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
+                                Text(stringResource(R.string.setup_looking_for_key), style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
                             }
                         }
                         // A step at work locks its button: the helper while it starts, the pairing for
@@ -292,13 +300,14 @@ fun SetupGuideCard(
                         if (helperStarting) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = brand.shape1)
-                                Text("Starting the helper…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
+                                Text(stringResource(R.string.setup_starting_helper), style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
                             }
                         }
                         if (view.step == Step.Helper && !helperStarting) {
                             WirelessHelper.startFailure?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.error) }
                         }
-                        copy.button?.takeIf { !waiting && !helperStarting }?.let { label ->
+                        copy.button?.takeIf { !waiting && !helperStarting }?.let { button ->
+                            val label = stringResource(button)
                             val enabled = !pairingFresh && !recentlyTapped
                             val act = {
                                 tapped[view.step] = System.currentTimeMillis()
@@ -317,7 +326,15 @@ fun SetupGuideCard(
         }
         val doneCount = guide.steps.count { it.state == StepState.Done }
         if (doneCount > 0) {
-            TextButton(onClick = { showDone = !showDone }) { Text(if (showDone) "Hide finished steps" else "Show finished steps ($doneCount)") }
+            TextButton(onClick = { showDone = !showDone }) {
+                Text(
+                    if (showDone) {
+                        stringResource(R.string.setup_hide_finished_steps)
+                    } else {
+                        pluralStringResource(R.plurals.setup_show_finished_steps, doneCount, doneCount)
+                    },
+                )
+            }
         }
     }
 }
@@ -334,7 +351,7 @@ private fun PairingMoves() {
                 Box(Modifier.size(22.dp).background(brand.shape2, CircleShape), contentAlignment = Alignment.Center) {
                     Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = brand.ink)
                 }
-                Text(move, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
+                Text(stringResource(move), style = MaterialTheme.typography.bodyMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
             }
         }
         // Started in the last ten minutes: the code is what is missing.
@@ -342,7 +359,7 @@ private fun PairingMoves() {
         if (started > 0 && System.currentTimeMillis() - started < 10 * 60_000) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 androidx.compose.material3.CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = brand.shape1)
-                Text("Waiting for the code in Car Droid's notification…", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                Text(stringResource(R.string.setup_pairing_waiting_for_code), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
         }
     }

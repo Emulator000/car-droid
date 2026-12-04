@@ -118,6 +118,15 @@ android {
         manifest.srcFile("src/debug/AndroidManifest.xml")
     }
 
+    androidResources {
+        // Android's per-app language setting lists the app's languages (from the values-* folders;
+        // res/resources.properties names English as the default one).
+        generateLocaleConfig = true
+        // Only these languages, the libraries' own words included: a screen is never half in a
+        // language the app does not speak.
+        localeFilters += listOf("en", "ar", "de", "es", "fr", "it", "ja", "pt-rBR", "zh-rCN")
+    }
+
     buildFeatures {
         compose = true
         aidl = true

@@ -155,7 +155,9 @@ object AndroidAutoListing {
             return
         }
         AppLog.i(TAG) { "the update dropped Google Play's name: offering to set it again" }
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Android Auto", NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL, context.getString(app.cardroid.R.string.setup_listing_channel), NotificationManager.IMPORTANCE_DEFAULT),
+        )
         val open = PendingIntent.getActivity(
             context, 0,
             Intent(ACTION_SET_UP).setClassName(context, "app.cardroid.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -165,8 +167,8 @@ object AndroidAutoListing {
             NOTIFICATION,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(app.cardroid.R.drawable.ic_launcher_monochrome)
-                .setContentTitle("Car Droid left Android Auto's apps")
-                .setContentText("This update did not come through Google Play. Tap, then Update, to put it back.")
+                .setContentTitle(context.getString(app.cardroid.R.string.setup_listing_dropped_title))
+                .setContentText(context.getString(app.cardroid.R.string.setup_listing_dropped_text))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build(),

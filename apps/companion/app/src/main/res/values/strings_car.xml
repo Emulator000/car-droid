@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The car's screen (the car shell, its launcher and rail, the car browser), Car Droid inside
+     Android Auto, and the car display service's notification and status texts. -->
+<resources>
+
+    <!-- The car shell's rail. Spoken labels (content descriptions) of its round icon buttons. -->
+    <string name="car_rail_home">Home</string>
+    <string name="car_rail_back">Back</string>
+    <!-- Spoken label of the arrow at either end of the rail when it scrolls: more buttons that way. -->
+    <string name="car_rail_more">More</string>
+    <string name="car_rail_split">Split screen</string>
+    <string name="car_rail_float">Floating window</string>
+    <!-- The button that shows the app full screen; the car's Back button leaves full screen. -->
+    <string name="car_rail_fullscreen">Full screen (Back leaves it)</string>
+    <!-- Opens the phone's call history in a window on the car. -->
+    <string name="car_rail_recent_calls">Recent calls</string>
+    <!-- Opens the phone's own Settings app in a window on the car. -->
+    <string name="car_rail_phone_settings">Phone settings</string>
+    <!-- The phone's battery level beside its battery icon in the narrow rail. %1$d: the percentage. -->
+    <string name="car_battery_percent">%1$d%%</string>
+
+    <!-- The choice the car shows when a Car Droid key welcomed the app: Android Auto or Car Droid. -->
+    <string name="car_chooser_title">Choose what the car shows</string>
+    <!-- Under "Android Auto" on its tile. -->
+    <string name="car_chooser_android_auto_line">Maps, calls and music</string>
+    <!-- Under "Car Droid" on its tile. -->
+    <string name="car_chooser_car_droid_line">Apps, web and video from your phone</string>
+    <!-- A countdown under the two tiles. %1$d: seconds left. -->
+    <plurals name="car_chooser_countdown">
+        <item quantity="one">Android Auto opens by itself in %1$d second</item>
+        <item quantity="other">Android Auto opens by itself in %1$d seconds</item>
+    </plurals>
+
+    <!-- Over the whole car shell while the car moves and passenger use is not allowed. -->
+    <string name="car_paused_title">Paused while the car moves</string>
+    <string name="car_paused_text">The sound keeps playing. Passenger use can be allowed in Car Droid on the phone.</string>
+
+    <!-- The launcher's greeting in its header, by the time of day. -->
+    <string name="car_greeting_morning">Good morning</string>
+    <string name="car_greeting_afternoon">Good afternoon</string>
+    <string name="car_greeting_evening">Good evening</string>
+    <!-- The launcher's search field, before anything is typed. -->
+    <string name="car_search_hint">Search apps and services</string>
+    <!-- Empties the launcher's search field. -->
+    <string name="car_search_clear">Clear</string>
+    <!-- Opens the phone's own second-screen desktop on the car. -->
+    <string name="car_desktop">Desktop</string>
+
+    <!-- The launcher's section of recent apps and services (a title). -->
+    <string name="car_section_continue">Continue</string>
+    <!-- Clears the Continue section. -->
+    <string name="car_close_all">Close all</string>
+    <!-- On a card in the Continue section, under the app's or service's name: open it again where it was. -->
+    <string name="car_continue_card">Continue</string>
+    <!-- The note on a Continue card for a streaming service opened as a website (not its app). -->
+    <string name="car_continue_card_website">Website</string>
+    <!-- On a card in the Continue section, under a navigation app's name: its map as Android Auto draws it. -->
+    <string name="car_navigation_card">Android Auto\'s map</string>
+    <!-- The launcher's section of all the phone's apps (a title). -->
+    <string name="car_section_your_apps">Your apps</string>
+    <!-- The apps section's title while searching. %1$s: what the user typed. -->
+    <string name="car_apps_matching">Apps matching “%1$s”</string>
+    <!-- When a search finds nothing. %1$s: what the user typed. -->
+    <string name="car_nothing_called">Nothing called “%1$s”</string>
+
+    <!-- The launcher's panel of streaming services and video apps (its title). -->
+    <string name="car_watch_title">Watch</string>
+    <!-- A badge beside the Watch panel's title. -->
+    <string name="car_watch_badge">For passengers only — drive safe!</string>
+    <!-- Beside the Watch panel's title: its cards can be held and dragged into another order. -->
+    <string name="car_watch_arrange_hint">Hold and drag to arrange</string>
+    <!-- A button that brings back the cards taken out of the Watch panel. %1$d: how many. -->
+    <plurals name="car_watch_show_hidden">
+        <item quantity="one">Show %1$d hidden</item>
+        <item quantity="other">Show %1$d hidden</item>
+    </plurals>
+    <!-- In the Watch panel when it holds nothing. -->
+    <string name="car_watch_empty">Hold an app and drag it here to watch it from this panel.</string>
+    <!-- Over the place where a card dragged out of the Watch panel is dropped to leave it. -->
+    <string name="car_watch_remove_zone">Drop here to take it out of Watch</string>
+    <!-- Short notes under a card's name in the Watch panel (one short line). -->
+    <!-- A service whose site may send the user to its phone app instead of playing. -->
+    <string name="car_watch_note_app_only">Site may ask for its app</string>
+    <!-- A service whose phone app is installed, so the user likely has an account. -->
+    <string name="car_watch_note_account">Your account</string>
+    <!-- A service that opens as a website. -->
+    <string name="car_watch_note_website">Website</string>
+    <!-- An app the user dropped into the Watch panel. -->
+    <string name="car_watch_note_app">App</string>
+
+    <!-- The car browser for the streaming services: its name in the system, and its bar. -->
+    <string name="car_browser_label">Car browser</string>
+    <!-- The same browser on the phone, to sign in to a service for the car: its name in the system. -->
+    <string name="car_sign_in_label">Sign in for the car</string>
+    <!-- The browser's bar on the phone while signing in. %1$s: the page's title. -->
+    <string name="car_browser_sign_in_title">Sign in for the car: %1$s</string>
+    <string name="car_browser_reload">Reload</string>
+    <!-- Beside a switch: the site as a computer's browser gets it, rather than the phone version. -->
+    <string name="car_browser_desktop_site">Desktop site</string>
+
+    <!-- The tile in Android Auto's own app grid that switches the car to the phone apps, and its screen's title. -->
+    <string name="car_phone_apps">Phone apps</string>
+    <string name="car_phone_apps_opening">Opening your phone apps on this screen…</string>
+    <string name="car_phone_apps_open_again">Open again</string>
+
+    <!-- Car Droid inside Android Auto: its messages there. -->
+    <!-- When a Car Droid key in the car already shows Car Droid on the whole screen. "Maps" is
+         Android Auto's map app in the list below the message. -->
+    <string name="car_auto_key_full_screen">Car Droid uses this car\'s whole screen. For Android Auto\'s map, choose Maps below.</string>
+    <!-- A button under that message: the car shows Car Droid full screen. -->
+    <string name="car_auto_full_screen">Full screen</string>
+    <string name="car_auto_needs_helper">Car Droid\'s helper is not running yet. It starts by itself as soon as the phone is on your home Wi-Fi or a Car Droid key\'s Wi-Fi.</string>
+    <string name="car_auto_no_touchscreen">Car Droid needs a car with a touchscreen.</string>
+    <string name="car_auto_starting">Starting…</string>
+
+    <!-- The car display service's notification. -->
+    <string name="car_notification_channel">Car display</string>
+    <string name="car_notification_ready">Ready for the car</string>
+    <!-- %1$s: where the key is, car_where_key or car_where_agent. -->
+    <string name="car_notification_connected">Connected to %1$s</string>
+    <!-- The notification's action: turns the car display off. -->
+    <string name="car_notification_stop">Stop</string>
+
+    <!-- Where the app looks for the key, put into other sentences ("Connected to …"). -->
+    <!-- A Car Droid agent on a computer. %1$s: its address. -->
+    <string name="car_where_agent">the agent at %1$s</string>
+    <string name="car_where_key">the key on this Wi-Fi</string>
+
+    <!-- Status texts on the phone's screen while it looks for the key. -->
+    <string name="car_not_nearby_helper">Car Droid\'s helper is not running yet.</string>
+    <string name="car_not_nearby_no_key">No Car Droid key in reach (a key is optional).</string>
+    <!-- %1$s: where (car_where_key or car_where_agent), %2$d: the network port, %3$s: the system's reason (English). -->
+    <string name="car_cannot_reach">cannot reach %1$s (port %2$d): %3$s</string>
+    <!-- The same when Android blocked the connection: the app needs the local network permission. -->
+    <string name="car_cannot_reach_blocked">cannot reach %1$s (port %2$d): %3$s (Android blocked it: allow the app to find devices on the local network)</string>
+
+    <!-- Problems the phone's screen shows. -->
+    <string name="car_problem_no_helper">The helper is not running: the car display needs it to show apps and take the car\'s touches.</string>
+    <!-- %1$s: the reason the key gave (English, from the key). -->
+    <string name="car_problem_key_refused">The key refused the app: %1$s</string>
+    <!-- Something the app does for the car failed. %1$s: the reason (often a technical text in English). -->
+    <string name="car_problem_create_display">Could not create the car display: %1$s</string>
+    <string name="car_problem_release_display">Could not release the car display: %1$s</string>
+    <string name="car_problem_encoder">Could not drive the video encoder: %1$s</string>
+    <string name="car_problem_touch">Could not pass the car\'s touch on: %1$s</string>
+    <string name="car_problem_panel">Could not switch the phone\'s screen: %1$s</string>
+    <string name="car_problem_launcher">Could not show the car launcher: %1$s</string>
+    <string name="car_problem_chooser">Could not show the choice on the car: %1$s</string>
+    <string name="car_problem_key">Could not talk to the key: %1$s</string>
+    <!-- Reasons put after "Could not create the car display: ". -->
+    <string name="car_error_helper_not_running">the helper is not running</string>
+    <string name="car_error_display_refused">Android refused the car display</string>
+</resources>
