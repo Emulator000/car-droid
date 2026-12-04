@@ -19,14 +19,11 @@ class ReleasesTest {
     }
 
     @Test
-    fun the_latest_release_is_read_from_github() {
-        val body = """{"tag_name":"v0.1.3","name":"Car Droid 0.1.3","assets":[
-            {"name":"release.json","browser_download_url":"https://github.com/x/releases/download/v0.1.3/release.json"},
-            {"name":"cardroid-v0.1.3.apk","browser_download_url":"https://github.com/x/releases/download/v0.1.3/cardroid-v0.1.3.apk"}]}"""
-        val r = gitHubReleaseOf(body)!!
-        assertEquals("v0.1.3", r.tag)
-        assertEquals("https://github.com/x/releases/download/v0.1.3/release.json", r.assets["release.json"])
-        assertNull(gitHubReleaseOf("""{"message":"Not Found"}"""))
+    fun releases_are_plain_downloads_not_api_answers() {
+        assertEquals("https://github.com/Emulator000/car-droid/releases/latest/download/release.json", latestReleaseJsonUrl())
+        val apk = "https://github.com/Emulator000/car-droid/releases/download/v0.1.4/cardroid-v0.1.4.apk"
+        assertEquals(apk, releaseFileUrl("v0.1.4", "cardroid-v0.1.4.apk"))
+        assertEquals(apk, releaseFileUrl("0.1.4", "cardroid-v0.1.4.apk"))
     }
 
     @Test
@@ -43,7 +40,8 @@ class ReleasesTest {
     }
 
     @Test
-    fun github_is_asked_twice_a_day_at_most() {
+    fun github_is_asked_when_the_app_opens_every_quarter_of_an_hour_at_most() {
+        assertEquals(15 * 60_000L, CHECK_EVERY_MS)
         val now = 100 * CHECK_EVERY_MS
         assertEquals(true, checkDue(0, now))
         assertEquals(false, checkDue(now - CHECK_EVERY_MS / 2, now))

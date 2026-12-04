@@ -11,25 +11,28 @@ import kotlinx.serialization.json.long
 /** The project whose GitHub releases the app updates itself from. */
 const val RELEASES_REPO = "Emulator000/car-droid"
 
-/** At most this often the app asks GitHub for its latest release. */
-const val CHECK_EVERY_MS = 12 * 60 * 60_000L
+/**
+ * While the app runs, at most this often it asks GitHub again for its latest release (each start
+ * asks at once): coming back to its screen picks up a new release, switching screens asks once.
+ */
+const val CHECK_EVERY_MS = 15 * 60_000L
 
 /** The phone app in a release, as the release's release.json lists it. */
 data class AppRelease(val version: String, val apk: String, val size: Long, val sha256: String)
 
-/** A release on GitHub: its tag and its files by name (their download addresses). */
-data class GitHubRelease(val tag: String, val assets: Map<String, String>)
-
 private val json = Json { ignoreUnknownKeys = true }
 
-/** GitHub's answer for the latest release (`/repos/<repo>/releases/latest`), or null. */
-fun gitHubReleaseOf(body: String): GitHubRelease? = runCatching {
-    val root = json.parseToJsonElement(body).jsonObject
-    val assets = root["assets"]!!.jsonArray.map { it.jsonObject }.associate {
-        it["name"]!!.jsonPrimitive.content to it["browser_download_url"]!!.jsonPrimitive.content
-    }
-    GitHubRelease(root["tag_name"]!!.jsonPrimitive.content, assets)
-}.getOrNull()
+/**
+ * The latest release's release.json, a plain download from GitHub's release page rather than an
+ * answer of GitHub's API, which allows a phone only 60 questions an hour.
+ */
+fun latestReleaseJsonUrl(repo: String = RELEASES_REPO) = "https://github.com/$repo/releases/latest/download/release.json"
+
+/** A file of the release [version] ("v0.1.4", the release's tag, or "0.1.4"). */
+fun releaseFileUrl(version: String, name: String, repo: String = RELEASES_REPO): String {
+    val tag = if (version.startsWith("v")) version else "v$version"
+    return "https://github.com/$repo/releases/download/$tag/$name"
+}
 
 /** The app's APK in a release's release.json (the list the website reads), or null. */
 fun appReleaseOf(releaseJson: String): AppRelease? = runCatching {

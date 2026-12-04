@@ -5,11 +5,12 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.edit
 import app.cardroid.core.update.AppRelease
-import app.cardroid.core.update.RELEASES_REPO
+import app.cardroid.core.update.CHECK_EVERY_MS
 import app.cardroid.core.update.appReleaseOf
 import app.cardroid.core.update.checkDue
-import app.cardroid.core.update.gitHubReleaseOf
 import app.cardroid.core.update.isNewer
+import app.cardroid.core.update.latestReleaseJsonUrl
+import app.cardroid.core.update.releaseFileUrl
 import app.cardroid.debug.AppLog
 import app.cardroid.setup.AndroidAutoListing
 import app.cardroid.setup.OwnApkProvider
@@ -22,9 +23,9 @@ import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 /**
- * Car Droid updates itself from its GitHub releases: at most twice a day (the user can turn it
- * off) it asks GitHub for the latest release and reads its release.json, the list the website
- * reads too. A newer app is downloaded only when the user asks, checked against the SHA-256 the
+ * Car Droid updates itself from its GitHub releases: each time it starts, and every quarter of an
+ * hour at most while it runs (the user can turn it off), it downloads the latest release's
+ * release.json, the list the website reads too. A newer app is downloaded only when the user asks, checked against the SHA-256 the
  * release lists and against the certificate this app is signed with, and installed through the
  * same step that keeps Car Droid among Android Auto's apps (Google Play named as installer): the
  * user confirms Android's update once. Nothing about the user is sent: GitHub sees an address
@@ -48,6 +49,17 @@ object SelfUpdate {
 
     private val flow = MutableStateFlow<State>(State.None)
     val state: StateFlow<State> = flow
+
+    /** The answer to a check the user asked for (Settings' Check now). */
+    sealed interface Asked {
+        data object Asking : Asked
+        data class Latest(val installed: String) : Asked
+        data class Newer(val version: String) : Asked
+        data object Failed : Asked
+    }
+
+    private val askedFlow = MutableStateFlow<Asked?>(null)
+    val asked: StateFlow<Asked?> = askedFlow
     private val worker = Executors.newSingleThreadExecutor()
 
     fun enabled(context: Context) = prefs(context).getBoolean(ENABLED, true)
@@ -57,12 +69,20 @@ object SelfUpdate {
         if (on) checkIfDue(context, force = true) else flow.value = State.None
     }
 
-    /** Asks GitHub when it is time (or now, [force]), off the main thread. */
+    /** Whether this run of the app has asked GitHub yet. */
+    @Volatile private var askedThisRun = false
+
+    /**
+     * Asks GitHub when it is time, off the main thread: at the app's first screen after it starts,
+     * then every [CHECK_EVERY_MS] at most while it runs (or now, [force]).
+     */
     fun checkIfDue(context: Context, force: Boolean = false) {
         val app = context.applicationContext
         if (!enabled(app)) return
         val now = System.currentTimeMillis()
-        if (!force && !checkDue(prefs(app).getLong(LAST_CHECK, 0L), now) && flow.value !is State.Failed) {
+        val due = !askedThisRun || checkDue(prefs(app).getLong(LAST_CHECK, 0L), now)
+        askedThisRun = true
+        if (!force && !due && flow.value !is State.Failed) {
             // Not time to ask again: what the last answer offered, after the app restarted.
             if (flow.value == State.None) restore(app)
             return
@@ -73,11 +93,28 @@ object SelfUpdate {
         }
     }
 
-    private fun check(context: Context) {
-        val latest = gitHubReleaseOf(get("https://api.github.com/repos/$RELEASES_REPO/releases/latest", json = true)) ?: return
-        val list = latest.assets["release.json"] ?: return
-        val release = appReleaseOf(get(list)) ?: return
-        val apkUrl = latest.assets[release.apk] ?: return
+    /** Asks GitHub now, whether or not automatic checks are on, and keeps the answer for [asked]. */
+    fun checkNow(context: Context) {
+        val app = context.applicationContext
+        if (askedFlow.value == Asked.Asking) return
+        askedFlow.value = Asked.Asking
+        worker.execute {
+            val now = System.currentTimeMillis()
+            val release = runCatching { check(app) }.onFailure { AppLog.w(TAG, "update check", it) }.getOrNull()
+            prefs(app).edit { putLong(LAST_CHECK, now) }
+            val installed = installedVersion(app)
+            askedFlow.value = when {
+                release == null -> Asked.Failed
+                isNewer(release.version, installed) -> Asked.Newer(release.version.removePrefix("v"))
+                else -> Asked.Latest(installed)
+            }
+        }
+    }
+
+    /** The latest release's app, offered when newer than this one; null when GitHub's list is unreadable. */
+    private fun check(context: Context): AppRelease? {
+        val release = appReleaseOf(get(latestReleaseJsonUrl())) ?: return null
+        val apkUrl = releaseFileUrl(release.version, release.apk)
         val installed = installedVersion(context)
         AppLog.i(TAG) { "latest release ${release.version}, installed $installed" }
         val newer = isNewer(release.version, installed)
@@ -87,6 +124,7 @@ object SelfUpdate {
             if (newer) putString(AVAILABLE, listOf(release.version, release.apk, release.size, release.sha256, apkUrl).joinToString("\n")) else remove(AVAILABLE)
         }
         flow.value = if (newer) State.Available(release, apkUrl) else State.None
+        return release
     }
 
     /** The update the last answer offered, while it is still newer than the app installed. */
@@ -167,17 +205,18 @@ object SelfUpdate {
     private fun installedVersion(context: Context) =
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "0"
 
-    private fun open(url: String, json: Boolean = false): HttpURLConnection =
+    private fun open(url: String): HttpURLConnection =
         (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
             instanceFollowRedirects = true
+            // GitHub's page for the latest release moves when a release comes out.
+            useCaches = false
             setRequestProperty("User-Agent", AGENT)
-            if (json) setRequestProperty("Accept", "application/vnd.github+json")
             if (responseCode !in 200..299) error("GitHub answered $responseCode")
         }
 
-    private fun get(url: String, json: Boolean = false): String = open(url, json).inputStream.bufferedReader().use { it.readText() }
+    private fun get(url: String): String = open(url).inputStream.bufferedReader().use { it.readText() }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

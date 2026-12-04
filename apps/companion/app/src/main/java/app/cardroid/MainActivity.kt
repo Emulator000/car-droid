@@ -515,24 +515,45 @@ private fun UpdateCard() {
     }
 }
 
-/** Whether Car Droid looks for its newer releases on GitHub. */
+/** Whether Car Droid looks for its newer releases on GitHub, and a check at once. */
 @Composable
 private fun UpdatesRow() {
     val context = LocalContext.current
     var on by remember { mutableStateOf(app.cardroid.update.SelfUpdate.enabled(context)) }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Check for updates", style = MaterialTheme.typography.bodyLarge)
-            Text(
-                "Twice a day at most, Car Droid asks GitHub for its latest release; nothing about you is sent. A newer version is offered here, never installed without you.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    val asked by app.cardroid.update.SelfUpdate.asked.collectAsState()
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Check for updates", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    "Each time Car Droid starts, and every 15 minutes at most while it runs, it asks GitHub for its latest release; nothing about you is sent. A newer version is offered at the top of this screen, never installed without you.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = on, onCheckedChange = {
+                on = it
+                app.cardroid.update.SelfUpdate.setEnabled(context, it)
+            })
         }
-        Switch(checked = on, onCheckedChange = {
-            on = it
-            app.cardroid.update.SelfUpdate.setEnabled(context, it)
-        })
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Its label lines up with the row's text rather than its own padding.
+            TextButton(
+                onClick = { app.cardroid.update.SelfUpdate.checkNow(context) },
+                enabled = asked != app.cardroid.update.SelfUpdate.Asked.Asking,
+                modifier = Modifier.offset(x = (-12).dp),
+            ) { Text("Check now") }
+            val answer = when (val a = asked) {
+                null -> null
+                app.cardroid.update.SelfUpdate.Asked.Asking -> "Asking GitHub…"
+                is app.cardroid.update.SelfUpdate.Asked.Latest -> "Car Droid ${a.installed} is the latest."
+                is app.cardroid.update.SelfUpdate.Asked.Newer -> "Car Droid ${a.version} is out: Update is at the top."
+                app.cardroid.update.SelfUpdate.Asked.Failed -> "GitHub could not be reached. Try again later."
+            }
+            answer?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.offset(x = (-12).dp))
+            }
+        }
     }
 }
 

@@ -2,6 +2,12 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.5
+
+- **A new version shows up as soon as you open Car Droid.** It used to look for updates twice a
+  day at most; now it looks each time it starts, and every 15 minutes at most while it runs.
+  Settings has **Check now** too.
+
 ## 0.1.4
 
 - **The rail scrolls.** On a short screen, or with many apps open, the rail lists every app you
