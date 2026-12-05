@@ -107,4 +107,6 @@
     <string name="phone_pairing_scan">Code scannen</string>
     <string name="phone_pairing_scan_again">Erneut scannen</string>
     <string name="phone_pairing_forget">Stick vergessen</string>
+
+    <string name="phone_launcher_layout_title">Startbildschirm im Auto</string>
 </resources>

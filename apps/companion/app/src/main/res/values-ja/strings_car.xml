@@ -91,4 +91,18 @@
     <string name="car_problem_key">アダプターと通信できませんでした：%1$s</string>
     <string name="car_error_helper_not_running">ヘルパーが動作していません</string>
     <string name="car_error_display_refused">Android が車用ディスプレイを拒否しました</string>
+
+    <string name="car_settings_title">Car Droid の設定</string>
+    <string name="car_settings_home_title">ホーム画面</string>
+    <string name="car_settings_home_summary">「続きから」と Watch をアプリの横に並べるか、すべてを 1 列に表示します。自動では、画面の幅が十分なときに横に並べます。</string>
+    <string name="car_settings_layout_auto">自動</string>
+    <string name="car_settings_layout_side_by_side">横に並べる</string>
+    <string name="car_settings_layout_one_column">1 列</string>
+    <string name="car_settings_key_section">Car Droid アダプター使用時</string>
+    <string name="car_settings_sound_shorter">待ち時間を短く</string>
+    <string name="car_settings_sound_longer">待ち時間を長く</string>
+    <string name="car_settings_passenger_turn_off">オフにする</string>
+    <string name="car_settings_passenger_on_phone">同乗者による利用は、スマートフォンの Car Droid で専用の質問に答えたときだけオンになります。</string>
+    <string name="car_settings_updates_summary">Car Droid は起動するたびに、また動作中も最大 15 分に 1 回、GitHub に最新リリースを問い合わせます。あなたに関する情報は送信されません。新しいバージョンはスマートフォンの Car Droid からインストールします。</string>
+    <string name="car_settings_updates_newer">Car Droid %1$s が公開されました。スマートフォンの Car Droid から更新してください。</string>
 </resources>

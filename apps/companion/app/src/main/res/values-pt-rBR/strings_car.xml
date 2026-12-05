@@ -95,4 +95,18 @@
     <string name="car_problem_key">Não foi possível se comunicar com a chave: %1$s</string>
     <string name="car_error_helper_not_running">o helper não está rodando</string>
     <string name="car_error_display_refused">o Android recusou a tela do carro</string>
+
+    <string name="car_settings_title">Configurações do Car Droid</string>
+    <string name="car_settings_home_title">Tela inicial</string>
+    <string name="car_settings_home_summary">Continuar e Watch ao lado dos seus apps, ou tudo em uma coluna. Automático coloca lado a lado onde a tela é larga o bastante.</string>
+    <string name="car_settings_layout_auto">Automático</string>
+    <string name="car_settings_layout_side_by_side">Lado a lado</string>
+    <string name="car_settings_layout_one_column">Uma coluna</string>
+    <string name="car_settings_key_section">Com uma chave Car Droid</string>
+    <string name="car_settings_sound_shorter">Esperar menos</string>
+    <string name="car_settings_sound_longer">Esperar mais</string>
+    <string name="car_settings_passenger_turn_off">Desativar</string>
+    <string name="car_settings_passenger_on_phone">O uso por passageiros só é ativado no Car Droid do celular, depois da pergunta própria.</string>
+    <string name="car_settings_updates_summary">Sempre que o Car Droid inicia, e no máximo uma vez a cada 15 minutos enquanto ele roda, ele pergunta ao GitHub pela versão mais recente; nada sobre você é enviado. Uma versão nova é instalada pelo Car Droid no celular.</string>
+    <string name="car_settings_updates_newer">Saiu o Car Droid %1$s: atualize pelo Car Droid no celular.</string>
 </resources>

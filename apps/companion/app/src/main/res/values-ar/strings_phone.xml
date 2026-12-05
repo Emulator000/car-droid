@@ -115,4 +115,6 @@
     <string name="phone_pairing_scan">مسح رمز</string>
     <string name="phone_pairing_scan_again">إعادة المسح</string>
     <string name="phone_pairing_forget">نسيان المحوّل</string>
+
+    <string name="phone_launcher_layout_title">الشاشة الرئيسية في السيارة</string>
 </resources>

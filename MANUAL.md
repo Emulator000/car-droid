@@ -106,11 +106,14 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
 ## Using Car Droid in the car
 
 - **The launcher** shows your apps, the web, and a **Watch** panel with the streaming services
-  (for passengers only). Tap to open; drag to scroll.
+  (for passengers only). Tap to open; drag to scroll. Where the screen is wide enough it lies in
+  two halves, each scrolling on its own: the search, **Continue** (the apps you opened) and
+  **Watch** on one side, your apps on the other; elsewhere, one column. **Home screen** in Car
+  Droid's settings chooses: *Automatic*, *Side by side* or *One column*.
 - **The rail** sits where Android Auto keeps its own bar on your car: along the bottom on screens
   like 800x480, on the driver's side on wide ones. It has **Home**, **Back**, the apps you opened
   (tap to bring one back), **split screen** (two apps side by side), **floating window**, **full
-  screen**, the phone's **recent calls**, and the phone's **settings**. Apps fill the rest of the
+  screen**, the phone's **recent calls**, and **Car Droid's settings** (the gear). Apps fill the rest of the
   screen. When they do not all fit (a short screen, many apps open), an arrow at the end of the
   rail shows there is more: tap it to scroll.
 - **Split screen sizes**: tap the grip between the two apps and two arrows appear beside it; each
@@ -146,10 +149,17 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
 
 ## Settings
 
-Open Car Droid on the phone, then **Settings → Show**.
+Open Car Droid on the phone, then **Settings → Show**. On the car, the rail's gear opens Car
+Droid's own settings in the launcher's place, with what makes sense from the car's seat: the home
+screen's layout, checking for updates (updating stays on the phone), passenger use inside Android
+Auto (it turns off there, and on only on the phone), and with a Car Droid key also sound and
+picture (with a step shorter or longer at each tap), performance mode, Android Auto's map in the
+launcher and *Inside Android Auto*. **Phone settings** there opens the phone's own settings on the
+car; Home or Back goes back to the launcher.
 
 | Setting | What it does |
 | --- | --- |
+| **Home screen on the car** | How the car launcher lies: *Automatic* (two halves where the screen is wide enough), *Side by side* or *One column*. |
 | **Performance mode** | Smoother, sharper picture at the car's full frame rate. Uses more battery and warms the phone. |
 | **Sound and picture** | How long Car Droid's picture waits for its sound while something plays (0 to 800 ms, 500 to start with). Many cars play sound a little after the picture: raise it if voices come after the lips move, lower it if they come before. It takes effect at once. |
 | **Passenger use** | Whether the picture keeps playing while the car moves, inside Android Auto. Only for passengers. |

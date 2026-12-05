@@ -44,6 +44,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -432,6 +435,32 @@ private fun InsideAndroidAutoRow() {
     }
 }
 
+/** How the car launcher lays out Continue and the apps: automatic, side by side or one column. */
+@Composable
+private fun LauncherLayoutRow() {
+    val context = LocalContext.current
+    val layout by remember { app.cardroid.shell.LauncherLayoutSetting.state(context) }.collectAsState()
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.phone_launcher_layout_title), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            stringResource(R.string.car_settings_home_summary),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val choices = app.cardroid.core.shell.LauncherLayout.entries
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            choices.forEachIndexed { i, choice ->
+                SegmentedButton(
+                    selected = layout == choice,
+                    onClick = { app.cardroid.shell.LauncherLayoutSetting.set(context, choice) },
+                    shape = SegmentedButtonDefaults.itemShape(i, choices.size),
+                    label = { Text(stringResource(app.cardroid.shell.layoutLabel(choice)), maxLines = 1) },
+                )
+            }
+        }
+    }
+}
+
 /** Performance mode, opt-in: the car's full frame rate and bitrate, battery no object. */
 @Composable
 private fun PerformanceRow() {
@@ -696,6 +725,8 @@ private fun AdvancedCard(store: TokenStore) {
             }
             AnimatedVisibility(open) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    LauncherLayoutRow()
+                    HorizontalDivider()
                     PerformanceRow()
                     SoundDelayRow()
                     HorizontalDivider()

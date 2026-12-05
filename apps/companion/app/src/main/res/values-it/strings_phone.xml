@@ -109,4 +109,6 @@
     <string name="phone_pairing_scan">Scansiona un codice</string>
     <string name="phone_pairing_scan_again">Scansiona di nuovo</string>
     <string name="phone_pairing_forget">Dimentica la chiavetta</string>
+
+    <string name="phone_launcher_layout_title">Schermata Home in auto</string>
 </resources>

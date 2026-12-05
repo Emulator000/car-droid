@@ -95,4 +95,18 @@
     <string name="car_problem_key">Impossibile comunicare con la chiavetta: %1$s</string>
     <string name="car_error_helper_not_running">l’helper non è in esecuzione</string>
     <string name="car_error_display_refused">Android ha rifiutato il display per l’auto</string>
+
+    <string name="car_settings_title">Impostazioni di Car Droid</string>
+    <string name="car_settings_home_title">Schermata Home</string>
+    <string name="car_settings_home_summary">Continua e Watch accanto alle tue app, oppure tutto in una colonna. Automatico li affianca dove lo schermo è abbastanza largo.</string>
+    <string name="car_settings_layout_auto">Automatico</string>
+    <string name="car_settings_layout_side_by_side">Affiancati</string>
+    <string name="car_settings_layout_one_column">Una colonna</string>
+    <string name="car_settings_key_section">Con una chiavetta Car Droid</string>
+    <string name="car_settings_sound_shorter">Attesa più breve</string>
+    <string name="car_settings_sound_longer">Attesa più lunga</string>
+    <string name="car_settings_passenger_turn_off">Disattiva</string>
+    <string name="car_settings_passenger_on_phone">L’uso per i passeggeri si attiva solo in Car Droid sul telefono, dopo la sua domanda.</string>
+    <string name="car_settings_updates_summary">A ogni avvio, e non più di una volta ogni 15 minuti mentre è in uso, Car Droid chiede a GitHub la sua ultima release; non viene inviato nulla su di te. Una versione più recente si installa da Car Droid sul telefono.</string>
+    <string name="car_settings_updates_newer">È uscito Car Droid %1$s: aggiornalo da Car Droid sul telefono.</string>
 </resources>

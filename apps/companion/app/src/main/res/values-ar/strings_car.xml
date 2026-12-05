@@ -101,4 +101,18 @@
     <string name="car_problem_key">تعذّر التواصل مع المحوّل: %1$s</string>
     <string name="car_error_helper_not_running">البرنامج المساعد لا يعمل</string>
     <string name="car_error_display_refused">رفض Android عرض السيارة</string>
+
+    <string name="car_settings_title">إعدادات Car Droid</string>
+    <string name="car_settings_home_title">الشاشة الرئيسية</string>
+    <string name="car_settings_home_summary">«متابعة» و«مشاهدة» بجانب تطبيقاتك، أو كل شيء في عمود واحد. الوضع التلقائي يضعها جنبًا إلى جنب حين تكون الشاشة عريضة بما يكفي.</string>
+    <string name="car_settings_layout_auto">تلقائي</string>
+    <string name="car_settings_layout_side_by_side">جنبًا إلى جنب</string>
+    <string name="car_settings_layout_one_column">عمود واحد</string>
+    <string name="car_settings_key_section">مع محوّل Car Droid</string>
+    <string name="car_settings_sound_shorter">انتظار أقصر</string>
+    <string name="car_settings_sound_longer">انتظار أطول</string>
+    <string name="car_settings_passenger_turn_off">إيقاف</string>
+    <string name="car_settings_passenger_on_phone">لا يُفعَّل استخدام الركّاب إلا من Car Droid على الهاتف، بعد سؤاله الخاص.</string>
+    <string name="car_settings_updates_summary">في كل مرة يبدأ فيها Car Droid، ومرة كل 15 دقيقة على الأكثر أثناء عمله، يسأل GitHub عن أحدث إصدار له؛ ولا يُرسَل أي شيء عنك. يُثبَّت الإصدار الأحدث من Car Droid على الهاتف.</string>
+    <string name="car_settings_updates_newer">صدر Car Droid %1$s: حدِّثه من Car Droid على الهاتف.</string>
 </resources>

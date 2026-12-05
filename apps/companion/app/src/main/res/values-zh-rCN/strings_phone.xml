@@ -105,4 +105,6 @@
     <string name="phone_pairing_scan">扫描二维码</string>
     <string name="phone_pairing_scan_again">重新扫描</string>
     <string name="phone_pairing_forget">忘记此适配器</string>
+
+    <string name="phone_launcher_layout_title">车机主屏幕</string>
 </resources>

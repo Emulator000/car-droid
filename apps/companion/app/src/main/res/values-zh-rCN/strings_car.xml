@@ -91,4 +91,18 @@
     <string name="car_problem_key">无法与适配器通信：%1$s</string>
     <string name="car_error_helper_not_running">辅助程序未运行</string>
     <string name="car_error_display_refused">Android 拒绝了车载显示</string>
+
+    <string name="car_settings_title">Car Droid 设置</string>
+    <string name="car_settings_home_title">主屏幕</string>
+    <string name="car_settings_home_summary">“继续使用”和“影视”放在你的应用旁边，或全部排成一列。自动：屏幕足够宽时并排显示。</string>
+    <string name="car_settings_layout_auto">自动</string>
+    <string name="car_settings_layout_side_by_side">并排</string>
+    <string name="car_settings_layout_one_column">单列</string>
+    <string name="car_settings_key_section">使用 Car Droid 适配器时</string>
+    <string name="car_settings_sound_shorter">缩短等待</string>
+    <string name="car_settings_sound_longer">延长等待</string>
+    <string name="car_settings_passenger_turn_off">关闭</string>
+    <string name="car_settings_passenger_on_phone">供乘客使用只能在手机上的 Car Droid 中开启，需先回答专门的问题。</string>
+    <string name="car_settings_updates_summary">每次 Car Droid 启动时，以及运行期间最多每 15 分钟一次，它会向 GitHub 查询最新的发布版本；不会发送任何关于你的信息。新版本需在手机上的 Car Droid 中安装。</string>
+    <string name="car_settings_updates_newer">Car Droid %1$s 已发布：请在手机上的 Car Droid 中更新。</string>
 </resources>

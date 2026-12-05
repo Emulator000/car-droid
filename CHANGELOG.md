@@ -4,6 +4,13 @@ What changed in each version of Car Droid, as the app shows it the first time a 
 
 ## 0.1.7
 
+- **Continue beside your apps.** Where the car's screen is wide enough, the launcher lies in two
+  halves: the search, Continue as compact rows and Watch on one side, your apps on the other,
+  each scrolling on its own. Choose *Automatic*, *Side by side* or *One column* in the settings.
+- **Car Droid's settings on the car.** The rail's gear now opens Car Droid's own settings: the
+  home screen's layout, updates, passenger use (off from the car, on only on the phone) and, with
+  a Car Droid key, sound and picture, performance mode and Android Auto's map. The phone's own
+  settings are a button away there.
 - **Scrolling right after the rail, inside Android Auto.** After a tap on Home or another button
   on the rail, a drag scrolls the launcher or the app in front at once: no more tapping the
   screen first.

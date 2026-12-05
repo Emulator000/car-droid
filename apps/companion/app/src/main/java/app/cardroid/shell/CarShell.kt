@@ -336,6 +336,14 @@ class CarShell(
             post { goHome() }
         }
 
+        override fun settings() {
+            post {
+                policy.home()
+                settingsOpen = true
+                layout()
+            }
+        }
+
         override fun back() {
             post {
                 key(KeyEvent.KEYCODE_BACK, true)
@@ -483,9 +491,13 @@ class CarShell(
 
     /** Home: the launcher in the app area; the apps keep running. */
     fun goHome() {
+        settingsOpen = false
         policy.home()
         layout()
     }
+
+    /** Car Droid's settings page on show in the launcher's place (the rail's gear). */
+    private var settingsOpen = false
 
     /** The choice on the car is showing: Android Auto or Car Droid. */
     private var chooser = false
@@ -826,7 +838,7 @@ class CarShell(
      * the rail's buttons: see [app.cardroid.core.shell.dragStart]. Called on Android Auto's thread.
      */
     fun dragStart(tap: Pair<Int, Int>?): Pair<Int, Int> =
-        dragScene.let { app.cardroid.core.shell.dragStart(it.geometry, it.layers, it.front, tap) }
+        dragScene.let { app.cardroid.core.shell.dragStart(it.geometry, it.layers, it.front, tap, ShellBus.launcherDragSpot) }
 
     /**
      * Android Auto's view before the launcher changed it (true: its own split, false: the map
@@ -1009,8 +1021,14 @@ class CarShell(
         }
         val front = frontSlot()?.let { slots[it] }
         // Nothing open (the launcher): Back has nothing to go back from, and would only close the
-        // launcher's own screen.
-        if (keycode == KeyEvent.KEYCODE_BACK && (front == null || policy.area == Area.Launcher)) return
+        // launcher's own screen. From the settings page it goes back to the launcher.
+        if (keycode == KeyEvent.KEYCODE_BACK && (front == null || policy.area == Area.Launcher)) {
+            if (!down && settingsOpen && policy.area == Area.Launcher) {
+                settingsOpen = false
+                publish()
+            }
+            return
+        }
         if (front != null && front.source >= 0) {
             // Android Auto's map takes keys only from the car: the key hands it this one as the
             // car's own (Back closes its search, for one).
@@ -1161,6 +1179,8 @@ class CarShell(
 
     /** Sizes the displays for the policy's area, tells the compositor and the sidebar. */
     private fun layout() {
+        // An app on show leaves the settings page: Home comes back to the launcher.
+        if (policy.area != Area.Launcher) settingsOpen = false
         if (policy.area !is Area.Fullscreen) {
             sidebarFullscreen = false
             appFullscreen = false
@@ -1336,6 +1356,7 @@ class CarShell(
                 paused = paused,
                 insideAndroidAuto = insideAndroidAuto,
                 chooser = chooser,
+                settings = settingsOpen && area == Area.Launcher,
             ),
         )
     }

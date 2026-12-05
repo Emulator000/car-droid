@@ -28,6 +28,8 @@ data class ShellUi(
     val insideAndroidAuto: Boolean = false,
     /** The choice when the key welcomed the app: Android Auto or Car Droid, two large tiles. */
     val chooser: Boolean = false,
+    /** Car Droid's own settings in the launcher's place (the rail's gear). */
+    val settings: Boolean = false,
 )
 
 /** What the shell's screen asks of the car shell. */
@@ -43,6 +45,9 @@ interface ShellActions {
     fun desktop()
     fun bringBack(slot: Int)
     fun home()
+
+    /** Car Droid's settings page in the launcher's place; Home or Back leaves it. */
+    fun settings() = Unit
     fun back()
     fun androidAuto()
 
@@ -79,6 +84,13 @@ object ShellBus {
     val ui: StateFlow<ShellUi> = state.asStateFlow()
 
     @Volatile var actions: ShellActions? = null
+
+    /**
+     * Where a drag inside Android Auto goes on the launcher when it has no place of its own (no
+     * tap before it, or one on the rail): the middle of the launcher's apps, in the car screen's
+     * pixels, as the launcher last laid them out. Side by side they are one half of it.
+     */
+    @Volatile var launcherDragSpot: Pair<Int, Int>? = null
 
     fun publish(ui: ShellUi) {
         state.value = ui

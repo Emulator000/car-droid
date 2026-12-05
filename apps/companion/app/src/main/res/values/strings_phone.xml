@@ -158,4 +158,7 @@
     <string name="phone_pairing_scan">Scan a code</string>
     <string name="phone_pairing_scan_again">Scan again</string>
     <string name="phone_pairing_forget">Forget the key</string>
+
+    <!-- Settings: the car launcher's layout, three choices. -->
+    <string name="phone_launcher_layout_title">Home screen on the car</string>
 </resources>

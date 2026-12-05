@@ -109,4 +109,6 @@
     <string name="phone_pairing_scan">Escanear código</string>
     <string name="phone_pairing_scan_again">Escanear de novo</string>
     <string name="phone_pairing_forget">Esquecer a chave</string>
+
+    <string name="phone_launcher_layout_title">Tela inicial no carro</string>
 </resources>

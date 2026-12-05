@@ -314,10 +314,11 @@ class TouchRouter {
  * went down ([app.cardroid.core.auto.SurfaceGestures]). At the last tap [tap] while that lies on
  * an app, the launcher, the split's grip or the floating window's bar: a driver taps an app, then
  * scrolls it. After a tap on the rail or on a split arrow, buttons a drag does nothing with (Home,
- * say, which brings the launcher), or before any tap: in the middle of the app in front [front],
- * or of the app area when no app is on show (the launcher).
+ * say, which brings the launcher), or before any tap: in the middle of the app in front [front].
+ * With no app on show, on the launcher's own [spot] (the middle of its apps, which side by side
+ * are one half of it), else in the middle of the app area.
  */
-fun dragStart(g: Geometry, layers: List<Layer>, front: Int?, tap: Pair<Int, Int>?): Pair<Int, Int> {
+fun dragStart(g: Geometry, layers: List<Layer>, front: Int?, tap: Pair<Int, Int>?, spot: Pair<Int, Int>? = null): Pair<Int, Int> {
     if (tap != null) {
         val (x, y) = tap
         when (layers.lastOrNull { it.box.contains(x, y) }?.target) {
@@ -326,8 +327,10 @@ fun dragStart(g: Geometry, layers: List<Layer>, front: Int?, tap: Pair<Int, Int>
             is Target.SplitArrow, null -> Unit
         }
     }
-    val box = front?.let { slot -> layers.lastOrNull { it.target == Target.App(slot) }?.box } ?: g.appArea
-    return (box.left + box.right) / 2 to (box.top + box.bottom) / 2
+    val box = front?.let { slot -> layers.lastOrNull { it.target == Target.App(slot) }?.box }
+    if (box == null && spot != null && g.appArea.contains(spot.first, spot.second)) return spot
+    val b = box ?: g.appArea
+    return (b.left + b.right) / 2 to (b.top + b.bottom) / 2
 }
 
 /**

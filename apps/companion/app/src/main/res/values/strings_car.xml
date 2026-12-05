@@ -151,4 +151,25 @@
     <!-- Reasons put after "Could not create the car display: ". -->
     <string name="car_error_helper_not_running">the helper is not running</string>
     <string name="car_error_display_refused">Android refused the car display</string>
+
+    <!-- Car Droid's own settings page on the car (the rail's gear opens it). -->
+    <string name="car_settings_title">Car Droid settings</string>
+    <string name="car_settings_home_title">Home screen</string>
+    <!-- Continue and Watch are the launcher's sections of those names. -->
+    <string name="car_settings_home_summary">Continue and Watch beside your apps, or everything in one column. Automatic puts them side by side where the screen is wide enough.</string>
+    <!-- The home screen's three layouts, as choices. -->
+    <string name="car_settings_layout_auto">Automatic</string>
+    <string name="car_settings_layout_side_by_side">Side by side</string>
+    <string name="car_settings_layout_one_column">One column</string>
+    <!-- Above the settings that matter only with a Car Droid key in the car (full screen). -->
+    <string name="car_settings_key_section">With a Car Droid key</string>
+    <!-- The buttons either side of the sound and picture slider: the picture waits less, or more, for the sound. -->
+    <string name="car_settings_sound_shorter">Shorter wait</string>
+    <string name="car_settings_sound_longer">Longer wait</string>
+    <!-- Car Droid's settings on the car: passenger use turns off there, and on only on the phone. -->
+    <string name="car_settings_passenger_turn_off">Turn off</string>
+    <string name="car_settings_passenger_on_phone">Passenger use turns on only in Car Droid on the phone, after its own question.</string>
+    <!-- Car Droid's settings on the car: updates. Installing happens on the phone. -->
+    <string name="car_settings_updates_summary">Each time Car Droid starts, and every 15 minutes at most while it runs, it asks GitHub for its latest release; nothing about you is sent. A newer version installs from Car Droid on the phone.</string>
+    <string name="car_settings_updates_newer">Car Droid %1$s is out: update it from Car Droid on the phone.</string>
 </resources>

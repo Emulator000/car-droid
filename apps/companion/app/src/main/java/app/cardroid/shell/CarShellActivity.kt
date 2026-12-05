@@ -172,7 +172,9 @@ class CarShellActivity : ComponentActivity() {
                         // Where Android Auto keeps its rail on this screen: at the bottom, as high.
                         Column(Modifier.fillMaxSize()) {
                             Box(Modifier.weight(1f).fillMaxWidth().padding(8.dp)) {
-                                if (ui.launcher) Launcher(apps, sites, ui.carScreens, loading)
+                                if (ui.launcher) {
+                                    if (ui.settings) CarSettings(ui.insideAndroidAuto) else Launcher(apps, sites, ui.carScreens, loading)
+                                }
                             }
                             BottomRail(ui, icons, with(LocalDensity.current) { ui.railBottomPx.toDp() })
                         }
@@ -186,7 +188,9 @@ class CarShellActivity : ComponentActivity() {
                                 if (ui.driverLeft) Sidebar(ui, icons)
                                 Box(Modifier.weight(1f).fillMaxHeight().padding(8.dp)) {
                                     CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                                        if (ui.launcher) Launcher(apps, sites, ui.carScreens, loading)
+                                        if (ui.launcher) {
+                                            if (ui.settings) CarSettings(ui.insideAndroidAuto) else Launcher(apps, sites, ui.carScreens, loading)
+                                        }
                                     }
                                 }
                                 if (!ui.driverLeft) Sidebar(ui, icons)
@@ -255,7 +259,7 @@ private fun Sidebar(ui: ShellUi, icons: Map<String, ImageBitmap>) {
             Clock()
             Spacer(Modifier.height(6.dp))
         }
-        RailButton(R.drawable.ic_rail_home, stringResource(R.string.car_rail_home), selected = ui.launcher) { a?.home() }
+        RailButton(R.drawable.ic_rail_home, stringResource(R.string.car_rail_home), selected = ui.launcher && !ui.settings) { a?.home() }
         RailButton(R.drawable.ic_rail_back, stringResource(R.string.car_rail_back)) { a?.back() }
         ScrollingRail(
             Modifier.weight(1f).fillMaxWidth(),
@@ -277,11 +281,11 @@ private fun Sidebar(ui: ShellUi, icons: Map<String, ImageBitmap>) {
                 if (!ui.insideAndroidAuto) AndroidAutoButton { a?.androidAuto() }
                 if (compact) {
                     Spacer(Modifier.height(6.dp))
-                    PhoneButtons(stacked = true)
+                    PhoneButtons(stacked = true, settings = ui.settings)
                 }
             },
         )
-        if (!compact) StatusCluster(rememberPhoneState())
+        if (!compact) StatusCluster(rememberPhoneState(), ui.settings)
     }
 }
 
@@ -360,7 +364,7 @@ private fun BottomRail(ui: ShellUi, icons: Map<String, ImageBitmap>, height: and
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        RailButton(R.drawable.ic_rail_home, stringResource(R.string.car_rail_home), selected = ui.launcher) { a?.home() }
+        RailButton(R.drawable.ic_rail_home, stringResource(R.string.car_rail_home), selected = ui.launcher && !ui.settings) { a?.home() }
         RailButton(R.drawable.ic_rail_back, stringResource(R.string.car_rail_back)) { a?.back() }
         ScrollingRail(
             Modifier.weight(1f).fillMaxHeight(),
@@ -382,7 +386,7 @@ private fun BottomRail(ui: ShellUi, icons: Map<String, ImageBitmap>, height: and
             },
         )
         Spacer(Modifier.width(6.dp))
-        PhoneButtons(stacked = false)
+        PhoneButtons(stacked = false, settings = ui.settings)
         Spacer(Modifier.width(6.dp))
         StatusAndClock(rememberPhoneState())
     }
@@ -629,11 +633,11 @@ private fun AndroidAutoButton(onClick: () -> Unit) {
 
 /** The phone's network and battery, as a phone's status bar shows them. */
 @Composable
-private fun StatusCluster(s: PhoneState) {
+private fun StatusCluster(s: PhoneState, settings: Boolean) {
     val colors = MaterialTheme.colorScheme
     val brand = LocalBrand.current
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        PhoneButtons(stacked = false)
+        PhoneButtons(stacked = false, settings = settings)
         if (s.bars != null) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (s.network.isNotEmpty()) {
@@ -651,9 +655,12 @@ private fun StatusCluster(s: PhoneState) {
     }
 }
 
-/** The phone's recent calls and its settings; [stacked] in the narrow rail inside Android Auto. */
+/**
+ * The phone's recent calls and Car Droid's settings ([settings]: on show); [stacked] in the narrow
+ * rail inside Android Auto. The phone's own settings open from Car Droid's.
+ */
 @Composable
-private fun PhoneButtons(stacked: Boolean) {
+private fun PhoneButtons(stacked: Boolean, settings: Boolean) {
     val brand = LocalBrand.current
     val context = LocalContext.current
     val hasCalls = remember { callsTargetOf(context) != null }
@@ -667,12 +674,14 @@ private fun PhoneButtons(stacked: Boolean) {
                 Icon(painterResource(R.drawable.ic_rail_call), contentDescription = stringResource(R.string.car_rail_recent_calls), tint = brand.onField, modifier = Modifier.size(18.dp))
             }
         }
-        // The phone's own settings, in a window on the car.
+        // Car Droid's settings, in the launcher's place.
         Box(
-            Modifier.size(if (stacked) 44.dp else 40.dp).clip(CircleShape).clickable { openPhoneSettings(context) },
+            Modifier.size(if (stacked) 44.dp else 40.dp).clip(CircleShape)
+                .background(if (settings) brand.shape2 else Color.Transparent)
+                .clickable { ShellBus.actions?.settings() },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(R.drawable.ic_rail_settings), contentDescription = stringResource(R.string.car_rail_phone_settings), tint = brand.onField, modifier = Modifier.size(22.dp))
+            Icon(painterResource(R.drawable.ic_rail_settings), contentDescription = stringResource(R.string.car_settings_title), tint = if (settings) brand.ink else brand.onField, modifier = Modifier.size(22.dp))
         }
     }
     if (stacked) {
@@ -768,6 +777,9 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
     val drag = remember { DragState() }
     var root by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var panel by remember { mutableStateOf<Rect?>(null) }
+    // Side by side, the half with Continue and Watch, in the window (the left one, or the right
+    // one in a right-to-left language); null in one column.
+    var watchHalf by remember { mutableStateOf<Rect?>(null) }
     // The whole panel is on screen (not cut by the launcher's top or bottom).
     var panelWhole by remember { mutableStateOf(true) }
     var removeZone by remember { mutableStateOf<Rect?>(null) }
@@ -783,7 +795,9 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
     // nothing changes.
     // Over the panel: anywhere across its height, past its sides too, so a finger held at the
     // screen's edge to scroll the row is still over it (and a drop there lands at that end).
-    fun overPanel(p: Offset): Boolean = panel?.let { p.y >= it.top && p.y <= it.bottom } == true
+    // Side by side, only over the panel's own half: the apps' half beside it is not the panel.
+    fun overPanel(p: Offset): Boolean = panel?.let { p.y >= it.top && p.y <= it.bottom } == true &&
+        watchHalf?.let { p.x >= it.left && p.x <= it.right } != false
     fun landing(key: String, at: Offset): Int =
         watchKeys.filter { it != key }.count { other -> (cards[other]?.center?.x ?: Float.MAX_VALUE) < at.x }
     fun drop(at: Offset) {
@@ -797,132 +811,101 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
             }
         }
     }
-    // Held near an edge, the drag scrolls: the launcher up or down, the Watch row sideways, faster
-    // the deeper the finger is in the edge. Over the panel the launcher scrolls only to bring the
-    // panel whole into view: scrolling it further would carry the panel away from the finger.
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    LaunchedEffect(drag.key) {
-        if (drag.key == null) return@LaunchedEffect
-        val edge = with(density) { 100.dp.toPx() }
-        val fastest = with(density) { 22.dp.toPx() }
-        fun speed(depth: Float) = fastest * (0.3f + 0.7f * depth.coerceIn(0f, 1f))
-        // A scroll refused because another one holds the list (a fling, the user's own scroll)
-        // skips this frame; it must not end the loop for the rest of the drag.
-        suspend fun nudge(scroll: suspend () -> Unit) {
-            try {
-                scroll()
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                currentCoroutineContext().ensureActive()
-            }
-        }
-        while (drag.key != null) {
-            val p = drag.pos
-            val area = root?.boundsInWindow()
-            val pb = panel
-            val over = overPanel(p)
-            if (area != null && removeZone?.contains(p) != true && !(over && panelWhole)) {
-                val dy = when {
-                    p.y < area.top + edge -> -speed((area.top + edge - p.y) / edge)
-                    p.y > area.bottom - edge -> speed((p.y - area.bottom + edge) / edge)
-                    else -> 0f
+    // How the sections lie: side by side where the launcher is wide enough, or as chosen.
+    val layout by remember { LauncherLayoutSetting.state(context) }.collectAsState()
+    val left = rememberScrollState()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wide = app.cardroid.core.shell.sideBySide(layout, maxWidth.value.toInt())
+        val wideNow by androidx.compose.runtime.rememberUpdatedState(wide)
+        androidx.compose.runtime.SideEffect { if (!wide) watchHalf = null }
+        // Held near an edge, the drag scrolls: the launcher up or down, the Watch row sideways, faster
+        // the deeper the finger is in the edge. Over the panel the launcher scrolls only to bring the
+        // panel whole into view: scrolling it further would carry the panel away from the finger.
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        LaunchedEffect(drag.key) {
+            if (drag.key == null) return@LaunchedEffect
+            val edge = with(density) { 100.dp.toPx() }
+            val fastest = with(density) { 22.dp.toPx() }
+            fun speed(depth: Float) = fastest * (0.3f + 0.7f * depth.coerceIn(0f, 1f))
+            // A scroll refused because another one holds the list (a fling, the user's own scroll)
+            // skips this frame; it must not end the loop for the rest of the drag.
+            suspend fun nudge(scroll: suspend () -> Unit) {
+                try {
+                    scroll()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    currentCoroutineContext().ensureActive()
                 }
-                if (dy != 0f) nudge { grid.scrollBy(dy) }
             }
-            if (pb != null && over) {
-                val dx = when {
-                    p.x < pb.left + edge -> -speed((pb.left + edge - p.x) / edge)
-                    p.x > pb.right - edge -> speed((p.x - pb.right + edge) / edge)
-                    else -> 0f
-                }
-                if (dx != 0f) nudge { row.scrollBy(dx) }
-            }
-            delay(16)
-        }
-    }
-    // Arranging works on the whole panel: not while a search narrows it.
-    val arrange = if (q.isEmpty()) drag else null
-    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.background).onGloballyPositioned { root = it }) {
-        // The mark the car showed while Car Droid started, now the launcher's background: it shows
-        // between the sections and the apps.
-        Image(
-            painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = null,
-            alpha = MARK_ALPHA,
-            modifier = Modifier.align(Alignment.Center).requiredSize(MARK_SIZE),
-        )
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(168.dp),
-            state = grid,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            item(span = { GridItemSpan(maxLineSpan) }) { Header(query, { query = it }, desktop) { a?.desktop() } }
-            if (loading && q.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(stringResource(R.string.car_section_continue)) }
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        repeat(3) { Skeleton(Modifier.size(width = 300.dp, height = 124.dp), RoundedCornerShape(24.dp)) }
+            while (drag.key != null) {
+                val p = drag.pos
+                val area = root?.boundsInWindow()
+                val pb = panel
+                val over = overPanel(p)
+                if (area != null && removeZone?.contains(p) != true && !(over && panelWhole)) {
+                    val dy = when {
+                        p.y < area.top + edge -> -speed((area.top + edge - p.y) / edge)
+                        p.y > area.bottom - edge -> speed((p.y - area.bottom + edge) / edge)
+                        else -> 0f
+                    }
+                    if (dy != 0f) nudge {
+                        // Side by side, the half under the finger scrolls.
+                        if (wideNow && watchHalf?.let { p.x >= it.left && p.x < it.right } == true) left.scrollBy(dy) else grid.scrollBy(dy)
                     }
                 }
-            }
-            // Real sections only once everything is read: one list arriving before the other showed
-            // a section twice (its skeleton and itself).
-            if (!loading && q.isEmpty() && (recent.isNotEmpty() || navs.isNotEmpty())) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    SectionTitle(
-                        stringResource(R.string.car_section_continue),
-                        action = (stringResource(R.string.car_close_all) to {
-                            a?.closeAll()
-                            recentVersion += 1
-                        }).takeIf { recent.isNotEmpty() },
-                    )
-                }
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    // Plain scrolling rows: lazy rows inside the lazy grid lost their taps on the car.
-                    Row(Modifier.graphicsLayer { alpha = appear }.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        for (app in navs) NavigationCard(app) { a?.openCarScreen(app.pkg) }
-                        for (r in recent) {
-                            ContinueCard(r.label, r.note, r.icon, r.open) {
-                                a?.close(r.key)
-                                recentVersion++
-                            }
-                        }
+                if (pb != null && over) {
+                    val dx = when {
+                        p.x < pb.left + edge -> -speed((pb.left + edge - p.x) / edge)
+                        p.x > pb.right - edge -> speed((p.x - pb.right + edge) / edge)
+                        else -> 0f
                     }
+                    if (dx != 0f) nudge { row.scrollBy(dx) }
                 }
+                delay(16)
             }
-            if (shownEntries.isNotEmpty() || q.isEmpty()) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    WatchPanel(
-                        shownEntries,
-                        arrange,
-                        loading = loading,
-                        appear = appear,
-                        row = row,
-                        hidden = if (q.isEmpty()) saved.hidden.size else 0,
-                        onShowHidden = { keep(saved.copy(hidden = emptySet())) },
-                        target = drag.key != null && overPanel(drag.pos),
-                        insertAt = drag.key?.takeIf { overPanel(drag.pos) }?.let { landing(it, drag.pos) },
-                        onPanel = { visible, whole ->
-                            panel = visible
-                            panelWhole = whole
-                        },
-                        onCard = { key, r -> cards[key] = r },
-                        onDrop = ::drop,
-                    )
-                }
-            }
+        }
+        // Arranging works on the whole panel: not while a search narrows it.
+        val arrange = if (q.isEmpty()) drag else null
+        val continueTitle: @Composable () -> Unit = {
+            SectionTitle(
+                stringResource(R.string.car_section_continue),
+                action = (stringResource(R.string.car_close_all) to {
+                    a?.closeAll()
+                    recentVersion += 1
+                }).takeIf { recent.isNotEmpty() },
+            )
+        }
+        val watch: @Composable () -> Unit = {
+            WatchPanel(
+                shownEntries,
+                arrange,
+                loading = loading,
+                appear = appear,
+                row = row,
+                hidden = if (q.isEmpty()) saved.hidden.size else 0,
+                onShowHidden = { keep(saved.copy(hidden = emptySet())) },
+                target = drag.key != null && overPanel(drag.pos),
+                insertAt = drag.key?.takeIf { overPanel(drag.pos) }?.let { landing(it, drag.pos) },
+                onPanel = { visible, whole ->
+                    panel = visible
+                    panelWhole = whole
+                },
+                onCard = { key, r -> cards[key] = r },
+                onDrop = ::drop,
+            )
+        }
+
+        // The apps' section, the whole launcher's end or the right half; [compact] tiles there.
+        fun androidx.compose.foundation.lazy.grid.LazyGridScope.appsSection(compact: Boolean) {
             if (loading && q.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(stringResource(R.string.car_section_your_apps)) }
-                items(SKELETON_TILES) { Skeleton(Modifier.fillMaxWidth().height(134.dp), RoundedCornerShape(24.dp)) }
+                items(SKELETON_TILES) { Skeleton(Modifier.fillMaxWidth().height(if (compact) 112.dp else 134.dp), RoundedCornerShape(24.dp)) }
             }
             if (!loading && shownApps.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     SectionTitle(if (q.isEmpty()) stringResource(R.string.car_section_your_apps) else stringResource(R.string.car_apps_matching, query.trim()), shownApps.size)
                 }
                 items(shownApps, key = { it.pkg }) { app ->
-                    AppTile(app, Modifier.graphicsLayer { alpha = appear }.dragToArrange(arrange, "app:${app.pkg}", app.label, app.icon, fromWatch = false, onDrop = ::drop)) {
+                    AppTile(app, Modifier.graphicsLayer { alpha = appear }.dragToArrange(arrange, "app:${app.pkg}", app.label, app.icon, fromWatch = false, onDrop = ::drop), compact) {
                         a?.open(app.pkg, app.activity)
                     }
                 }
@@ -938,28 +921,128 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
                 }
             }
         }
-        val key = drag.key
-        if (key != null && drag.fromWatch) {
-            // Taking a card out of Watch is a place of its own, never a drop that missed.
-            val over = removeZone?.contains(drag.pos) == true
-            val colors = MaterialTheme.colorScheme
-            Box(
-                Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).fillMaxWidth(0.5f).height(88.dp)
-                    .clip(RoundedCornerShape(44.dp))
-                    .background(if (over) colors.errorContainer else colors.surfaceContainerHighest)
-                    .onGloballyPositioned { removeZone = it.boundsInWindow() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(R.string.car_watch_remove_zone),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (over) colors.onErrorContainer else colors.onSurface,
-                )
+
+        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.background).onGloballyPositioned { root = it }) {
+            // The mark the car showed while Car Droid started, now the launcher's background: it shows
+            // between the sections and the apps.
+            Image(
+                painterResource(R.drawable.ic_launcher_foreground),
+                contentDescription = null,
+                alpha = MARK_ALPHA,
+                modifier = Modifier.align(Alignment.Center).requiredSize(MARK_SIZE),
+            )
+            if (!wide) {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(168.dp),
+                    state = grid,
+                    modifier = Modifier.fillMaxSize().reportDragSpot(),
+                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    item(span = { GridItemSpan(maxLineSpan) }) { Header(query, { query = it }, desktop, compact = false) { a?.desktop() } }
+                    if (loading && q.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(stringResource(R.string.car_section_continue)) }
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                repeat(3) { Skeleton(Modifier.size(width = 300.dp, height = 124.dp), RoundedCornerShape(24.dp)) }
+                            }
+                        }
+                    }
+                    // Real sections only once everything is read: one list arriving before the other showed
+                    // a section twice (its skeleton and itself).
+                    if (!loading && q.isEmpty() && (recent.isNotEmpty() || navs.isNotEmpty())) {
+                        item(span = { GridItemSpan(maxLineSpan) }) { continueTitle() }
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            // Plain scrolling rows: lazy rows inside the lazy grid lost their taps on the car.
+                            Row(Modifier.graphicsLayer { alpha = appear }.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                for (app in navs) NavigationCard(app) { a?.openCarScreen(app.pkg) }
+                                for (r in recent) {
+                                    ContinueCard(r.label, r.note, r.icon, r.open) {
+                                        a?.close(r.key)
+                                        recentVersion++
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (shownEntries.isNotEmpty() || q.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) { watch() }
+                    }
+                    appsSection(compact = false)
+                }
+            } else {
+                // Side by side: the header, Continue as rows and Watch on the left, the apps on the
+                // right, each half scrolling on its own.
+                Row(Modifier.fillMaxSize()) {
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().onGloballyPositioned { watchHalf = it.boundsInWindow() }
+                            .verticalScroll(left).padding(start = 20.dp, end = 7.dp, top = 20.dp, bottom = 28.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Header(query, { query = it }, desktop, compact = true) { a?.desktop() }
+                        if (loading && q.isEmpty()) {
+                            SectionTitle(stringResource(R.string.car_section_continue))
+                            repeat(3) { Skeleton(Modifier.fillMaxWidth().height(CONTINUE_ROW_HEIGHT), RoundedCornerShape(20.dp)) }
+                        }
+                        if (!loading && q.isEmpty() && (recent.isNotEmpty() || navs.isNotEmpty())) {
+                            continueTitle()
+                            Column(Modifier.graphicsLayer { alpha = appear }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                for (app in navs) NavigationRow(app) { a?.openCarScreen(app.pkg) }
+                                for (r in recent) {
+                                    ContinueRow(r.label, r.note, r.icon, r.open) {
+                                        a?.close(r.key)
+                                        recentVersion++
+                                    }
+                                }
+                            }
+                        }
+                        if (shownEntries.isNotEmpty() || q.isEmpty()) watch()
+                    }
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(128.dp),
+                        state = grid,
+                        modifier = Modifier.weight(1f).fillMaxHeight().reportDragSpot(),
+                        contentPadding = PaddingValues(start = 7.dp, end = 20.dp, top = 20.dp, bottom = 28.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        appsSection(compact = true)
+                    }
+                }
             }
+            val key = drag.key
+            if (key != null && drag.fromWatch) {
+                // Taking a card out of Watch is a place of its own, never a drop that missed.
+                val over = removeZone?.contains(drag.pos) == true
+                val colors = MaterialTheme.colorScheme
+                Box(
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp).fillMaxWidth(0.5f).height(88.dp)
+                        .clip(RoundedCornerShape(44.dp))
+                        .background(if (over) colors.errorContainer else colors.surfaceContainerHighest)
+                        .onGloballyPositioned { removeZone = it.boundsInWindow() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        stringResource(R.string.car_watch_remove_zone),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (over) colors.onErrorContainer else colors.onSurface,
+                    )
+                }
+            }
+            val at = root?.let { r -> drag.pos - r.positionInWindow() }
+            if (key != null && at != null) DragGhost(drag, at)
         }
-        val at = root?.let { r -> drag.pos - r.positionInWindow() }
-        if (key != null && at != null) DragGhost(drag, at)
     }
+}
+
+/**
+ * The middle of the launcher's apps, for a drag inside Android Auto with no place of its own
+ * ([ShellBus.launcherDragSpot]): the shell's window is the car screen, pixel for pixel.
+ */
+private fun Modifier.reportDragSpot(): Modifier = onGloballyPositioned {
+    val b = it.boundsInWindow()
+    if (!b.isEmpty) ShellBus.launcherDragSpot = b.center.x.toInt() to b.center.y.toInt()
 }
 
 /** The Watch panel's entries: a service, or an app the user dropped in. */
@@ -1072,8 +1155,9 @@ private fun greeting(): Int = when (java.util.Calendar.getInstance().get(java.ut
  * The launcher's header on the brand's field: the mark, the greeting in Unbounded and the date,
  * the corner shapes behind, then search as an ink pill and the phone's desktop as an ice one.
  */
+/** The greeting, the search and Desktop; [compact] in the left half of a side-by-side launcher. */
 @Composable
-private fun Header(query: String, onQuery: (String) -> Unit, desktop: Boolean, onDesktop: () -> Unit) {
+private fun Header(query: String, onQuery: (String) -> Unit, desktop: Boolean, compact: Boolean, onDesktop: () -> Unit) {
     val brand = LocalBrand.current
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     // English as it always read ("Thursday 4 December"); other languages in their own order.
@@ -1083,24 +1167,37 @@ private fun Header(query: String, onQuery: (String) -> Unit, desktop: Boolean, o
     }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(brand.field)) {
         CornerShapes(scale = 0.55f)
-        Column(Modifier.padding(start = 28.dp, end = 28.dp, top = 26.dp, bottom = 26.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                app.cardroid.ui.Monogram(48.dp)
+        val pad = if (compact) 18.dp else 28.dp
+        val field = if (compact) 48.dp else 58.dp
+        Column(Modifier.padding(start = pad, end = pad, top = if (compact) 14.dp else 26.dp, bottom = if (compact) 14.dp else 26.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 22.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 16.dp)) {
+                app.cardroid.ui.Monogram(if (compact) 32.dp else 48.dp)
                 Column {
-                    Text(stringResource(greeting()), style = MaterialTheme.typography.headlineLarge, color = brand.onField)
-                    Text(today.replaceFirstChar { it.titlecase(locale) }, style = MaterialTheme.typography.bodyLarge, color = brand.onFieldVariant)
+                    Text(
+                        stringResource(greeting()),
+                        style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineLarge,
+                        color = brand.onField,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        today.replaceFirstChar { it.titlecase(locale) },
+                        style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
+                        color = brand.onFieldVariant,
+                        maxLines = 1,
+                    )
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
-                    Modifier.widthIn(max = 760.dp).weight(1f, fill = false).fillMaxWidth().height(58.dp)
-                        .clip(RoundedCornerShape(29.dp)).background(brand.ink).padding(horizontal = 22.dp),
+                    Modifier.widthIn(max = 760.dp).weight(1f, fill = false).fillMaxWidth().height(field)
+                        .clip(RoundedCornerShape(field / 2)).background(brand.ink).padding(horizontal = if (compact) 18.dp else 22.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = brand.onFieldVariant, modifier = Modifier.size(24.dp))
                     Box(Modifier.weight(1f)) {
-                        if (query.isEmpty()) Text(stringResource(R.string.car_search_hint), style = MaterialTheme.typography.bodyLarge, color = brand.onFieldVariant)
+                        if (query.isEmpty()) Text(stringResource(R.string.car_search_hint), style = MaterialTheme.typography.bodyLarge, color = brand.onFieldVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         BasicTextField(
                             query,
                             onQuery,
@@ -1114,7 +1211,15 @@ private fun Header(query: String, onQuery: (String) -> Unit, desktop: Boolean, o
                         Text(stringResource(R.string.car_search_clear), style = MaterialTheme.typography.labelLarge, color = brand.shape2, modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onQuery("") }.padding(8.dp))
                     }
                 }
-                if (desktop) {
+                if (desktop && compact) {
+                    // Its icon alone: the half has no room for the word.
+                    Box(
+                        Modifier.size(field).clip(CircleShape).background(brand.shape2).clickable(onClick = onDesktop),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(painterResource(R.drawable.ic_rail_desktop), contentDescription = stringResource(R.string.car_desktop), tint = brand.ink, modifier = Modifier.size(24.dp))
+                    }
+                } else if (desktop) {
                     Row(
                         Modifier.height(58.dp).clip(RoundedCornerShape(29.dp)).background(brand.shape2).clickable(onClick = onDesktop).padding(horizontal = 22.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1191,7 +1296,12 @@ private fun WatchPanel(
             drawCircle(brand.shape1, radius = size.height * 0.55f, center = Offset(size.width - size.height * 0.18f, size.height * 1.05f))
         }
         Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            // Wrapping where the panel is narrow (the left half of a side-by-side launcher).
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(stringResource(R.string.car_watch_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = brand.ink)
                 Pill(stringResource(R.string.car_watch_badge), background = brand.ink, color = brand.shape2)
                 if (drag != null) {
@@ -1318,17 +1428,69 @@ private fun NavigationCard(app: CarApp, onClick: () -> Unit) {
     }
 }
 
-/** An app as a tile: its icon and its name on a panel. */
+/** A Continue row's height, side by side: half a card's, so the apps stay in view beside it. */
+private val CONTINUE_ROW_HEIGHT = 64.dp
+
+/** A recent app or service as a paper row, side by side: its icon, name and note, and its X. */
 @Composable
-private fun AppTile(app: CarApp, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun ContinueRow(label: String, @androidx.annotation.StringRes note: Int, icon: ImageBitmap?, onClick: () -> Unit, onClose: () -> Unit) {
+    val brand = LocalBrand.current
+    Row(
+        Modifier.fillMaxWidth().height(CONTINUE_ROW_HEIGHT).clip(RoundedCornerShape(20.dp)).background(brand.paper).clickable(onClick = onClick)
+            .padding(start = 12.dp, end = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (icon != null) Image(icon, contentDescription = null, modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)))
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.titleMedium, color = brand.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(note), style = MaterialTheme.typography.bodySmall, color = brand.ink.copy(alpha = 0.6f), maxLines = 1)
+        }
+        // Out of Continue (and closed on the car if it runs there).
+        Box(
+            Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onClose),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(brand.ink.copy(alpha = 0.78f)), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(11.dp)) {
+                    val w = 2.dp.toPx()
+                    drawLine(brand.paper, Offset(0f, 0f), Offset(size.width, size.height), w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                    drawLine(brand.paper, Offset(size.width, 0f), Offset(0f, size.height), w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
+            }
+        }
+    }
+}
+
+/** Android Auto's map of a navigation app as a cobalt row, side by side. */
+@Composable
+private fun NavigationRow(app: CarApp, onClick: () -> Unit) {
+    val brand = LocalBrand.current
+    Row(
+        Modifier.fillMaxWidth().height(CONTINUE_ROW_HEIGHT).clip(RoundedCornerShape(20.dp)).background(brand.shape1).clickable(onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Image(app.icon, contentDescription = null, modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)))
+        Column(Modifier.weight(1f)) {
+            Text(app.label, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.car_navigation_card), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f), maxLines = 1)
+        }
+    }
+}
+
+/** An app as a tile: its icon and its name on a panel; [compact] in the right half, side by side. */
+@Composable
+private fun AppTile(app: CarApp, modifier: Modifier = Modifier, compact: Boolean = false, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(colors.surfaceContainer).clickable(onClick = onClick)
-            .padding(top = 22.dp, bottom = 16.dp, start = 10.dp, end = 10.dp),
+            .padding(top = if (compact) 16.dp else 22.dp, bottom = if (compact) 12.dp else 16.dp, start = 10.dp, end = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
     ) {
-        Image(app.icon, contentDescription = null, modifier = Modifier.size(64.dp))
+        Image(app.icon, contentDescription = null, modifier = Modifier.size(if (compact) 54.dp else 64.dp))
         Text(
             app.label,
             style = MaterialTheme.typography.titleSmall,
@@ -1391,10 +1553,15 @@ private fun openRecentCalls(context: Context) {
     }
 }
 
-/** Opens the phone's Settings (whichever app answers ACTION_SETTINGS) in a window on the car. */
-private fun openPhoneSettings(context: Context) {
-    val settings = Intent(android.provider.Settings.ACTION_SETTINGS)
-    val component = settings.resolveActivity(context.packageManager) ?: return
-    ShellBus.actions?.open(component.packageName, component.className)
+/**
+ * Opens the phone's Settings (whichever app answers ACTION_SETTINGS) in a window on the car, by
+ * its launcher entry as the launcher's own tile does: the activity ACTION_SETTINGS names can
+ * refuse another display (Android 13's homepage did, leaving the window black).
+ */
+internal fun openPhoneSettings(context: Context) {
+    val pm = context.packageManager
+    val component = Intent(android.provider.Settings.ACTION_SETTINGS).resolveActivity(pm) ?: return
+    val entry = pm.getLaunchIntentForPackage(component.packageName)?.component ?: component
+    ShellBus.actions?.open(entry.packageName, entry.className)
 }
 

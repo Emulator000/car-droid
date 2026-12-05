@@ -95,4 +95,18 @@
     <string name="car_problem_key">Impossible de communiquer avec la clé : %1$s</string>
     <string name="car_error_helper_not_running">le helper ne tourne pas</string>
     <string name="car_error_display_refused">Android a refusé l’écran voiture</string>
+
+    <string name="car_settings_title">Réglages de Car Droid</string>
+    <string name="car_settings_home_title">Écran d’accueil</string>
+    <string name="car_settings_home_summary">Reprendre et Watch à côté de vos applications, ou tout sur une colonne. Automatique les place côte à côte là où l’écran est assez large.</string>
+    <string name="car_settings_layout_auto">Automatique</string>
+    <string name="car_settings_layout_side_by_side">Côte à côte</string>
+    <string name="car_settings_layout_one_column">Une colonne</string>
+    <string name="car_settings_key_section">Avec une clé Car Droid</string>
+    <string name="car_settings_sound_shorter">Attendre moins</string>
+    <string name="car_settings_sound_longer">Attendre plus</string>
+    <string name="car_settings_passenger_turn_off">Désactiver</string>
+    <string name="car_settings_passenger_on_phone">L’usage par les passagers ne s’active que dans Car Droid sur le téléphone, après sa propre question.</string>
+    <string name="car_settings_updates_summary">À chaque démarrage, puis au plus une fois toutes les 15 minutes pendant qu’il tourne, Car Droid demande à GitHub sa dernière version ; rien vous concernant n’est envoyé. Une version plus récente s’installe depuis Car Droid sur le téléphone.</string>
+    <string name="car_settings_updates_newer">Car Droid %1$s est disponible : mettez-le à jour depuis Car Droid sur le téléphone.</string>
 </resources>

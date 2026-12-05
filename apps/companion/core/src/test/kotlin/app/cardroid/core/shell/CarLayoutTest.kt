@@ -258,4 +258,19 @@ class CarLayoutTest {
         // On the right-hand side the rail is on the right.
         assertEquals(596 to 360, dragStart(right, layers(right, Area.Launcher), null, 1240 to 40))
     }
+
+    @Test
+    fun on_the_launcher_a_drag_with_no_place_of_its_own_goes_to_the_launchers_apps() {
+        // Side by side the app area's middle is the line between the halves: the launcher says
+        // where its apps are (the right half, or the left one in a right-to-left language).
+        val launcher = layers(left, Area.Launcher)
+        assertEquals(980 to 360, dragStart(left, launcher, null, 40 to 40, spot = 980 to 360))
+        assertEquals(390 to 360, dragStart(left, launcher, null, null, spot = 390 to 360))
+        // A spot off the app area (none reported yet, or stale) is not used.
+        assertEquals(684 to 360, dragStart(left, launcher, null, 40 to 40, spot = 40 to 360))
+        // An app in front keeps the drag, and a tap in the launcher stays where it was.
+        val single = layers(left, Area.Single(app = 1))
+        assertEquals(684 to 360, dragStart(left, single, 1, 40 to 40, spot = 980 to 360))
+        assertEquals(300 to 200, dragStart(left, launcher, null, 300 to 200, spot = 980 to 360))
+    }
 }

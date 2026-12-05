@@ -105,4 +105,6 @@
     <string name="phone_pairing_scan">コードをスキャン</string>
     <string name="phone_pairing_scan_again">もう一度スキャン</string>
     <string name="phone_pairing_forget">アダプターを削除</string>
+
+    <string name="phone_launcher_layout_title">車のホーム画面</string>
 </resources>

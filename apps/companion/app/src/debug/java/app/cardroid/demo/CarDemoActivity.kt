@@ -20,6 +20,7 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.FrameLayout
 import app.cardroid.ICarDisplay
+import app.cardroid.core.auto.INSIDE_SHORT_SIDE_DP
 import app.cardroid.core.auto.SurfaceGestures
 import app.cardroid.core.display.DisplaySpec
 import app.cardroid.core.shell.Bounds
@@ -155,7 +156,7 @@ class CarDemoActivity : ComponentActivity() {
     private fun startShell() {
         val h = helper ?: return
         val surface = holder?.surface ?: return
-        val spec = DisplaySpec.tablet(carW, carH, dpi)
+        val spec = DisplaySpec.tablet(carW, carH, dpi, shortSideDp())
         handler.post {
             if (shell != null) return@post
             shell = runCatching {
@@ -180,6 +181,13 @@ class CarDemoActivity : ComponentActivity() {
             shell = null
         }
     }
+
+    /**
+     * The fewest dp on the display's short side: inside Android Auto as the car app makes it
+     * ([INSIDE_SHORT_SIDE_DP], so `--ei dpi 288` at 1280x720 is Android Auto's own density), else
+     * a tablet's, as on a key.
+     */
+    private fun shortSideDp() = if (insideAndroidAuto) INSIDE_SHORT_SIDE_DP else 600
 
     /** Android Auto's gestures on an area [width] wide; a drag starts where the shell says. */
     private fun gesturesOn(width: Int) = SurfaceGestures(Bounds(0, 0, width, carH)) { tap -> shell?.dragStart(tap) }
@@ -230,7 +238,7 @@ class CarDemoActivity : ComponentActivity() {
         s.setOutput(null, 1, 1)
         handler.postDelayed({
             if (shell !== s) return@postDelayed
-            s.resize(DisplaySpec.tablet(w, carH, dpi), surface, carW to carH, Box(0, 0, w, carH))
+            s.resize(DisplaySpec.tablet(w, carH, dpi, shortSideDp()), surface, carW to carH, Box(0, 0, w, carH))
             if (androidAutoGestures) gestures = gesturesOn(w)
         }, AREA_SWITCH_MS)
     }
