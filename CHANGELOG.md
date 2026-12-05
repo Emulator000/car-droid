@@ -2,6 +2,12 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.7
+
+- **Scrolling right after the rail, inside Android Auto.** After a tap on Home or another button
+  on the rail, a drag scrolls the launcher or the app in front at once: no more tapping the
+  screen first.
+
 ## 0.1.6
 
 - **Arrows for the split's size.** Tap the grip between the two apps and an arrow appears on each

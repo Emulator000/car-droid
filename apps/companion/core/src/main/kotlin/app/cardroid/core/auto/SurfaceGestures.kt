@@ -13,13 +13,18 @@ import kotlin.math.roundToInt
  * and pinches, never raw touches (`androidx.car.app.SurfaceCallback`). Every touch is in the
  * area's own pixels and stays inside it.
  *
- * A click is a tap. Scrolls make one drag: it starts at the last click (or the area's middle),
- * follows each scroll (Android Auto reports how far the content scrolled since the last report,
- * as Android's gesture detector does, so the finger moves the other way), and lifts after
- * [DRAG_QUIET_MS] without one ([tick]) or with a fling, which keeps the finger going its way.
- * A pinch is two fingers 100 px apart around the focus, spread or brought together by the factor.
+ * A click is a tap. Scrolls make one drag: it starts where [dragStart] puts it from the last click
+ * (the shell moves it off its rail's buttons, [app.cardroid.core.shell.dragStart]; null: at that
+ * click, or the area's middle before any), follows each scroll (Android Auto reports how far the
+ * content scrolled since the last report, as Android's gesture detector does, so the finger moves
+ * the other way), and lifts after [DRAG_QUIET_MS] without one ([tick]) or with a fling, which
+ * keeps the finger going its way. A pinch is two fingers 100 px apart around the focus, spread or
+ * brought together by the factor.
  */
-class SurfaceGestures(private val content: Bounds) {
+class SurfaceGestures(
+    private val content: Bounds,
+    private val dragStart: (Pair<Int, Int>?) -> Pair<Int, Int>? = { null },
+) {
     private var anchor: Pair<Int, Int>? = null
     /** The finger of a drag in progress. */
     private var finger: Pair<Int, Int>? = null
@@ -36,9 +41,7 @@ class SurfaceGestures(private val content: Bounds) {
 
     fun scroll(dx: Float, dy: Float, nowMs: Long): List<SideMsg.Touch> {
         val out = mutableListOf<SideMsg.Touch>()
-        val from = finger ?: (anchor ?: (content.width / 2 to content.height / 2)).also {
-            out += touch(nowMs, TouchKind.Down, it)
-        }
+        val from = finger ?: start().also { out += touch(nowMs, TouchKind.Down, it) }
         val to = inside(from.first - dx, from.second - dy)
         out += touch(nowMs, TouchKind.Move, to)
         finger = to
@@ -48,9 +51,7 @@ class SurfaceGestures(private val content: Bounds) {
 
     fun fling(vx: Float, vy: Float, nowMs: Long): List<SideMsg.Touch> {
         val out = mutableListOf<SideMsg.Touch>()
-        var at = finger ?: (anchor ?: (content.width / 2 to content.height / 2)).also {
-            out += touch(nowMs, TouchKind.Down, it)
-        }
+        var at = finger ?: start().also { out += touch(nowMs, TouchKind.Down, it) }
         for (i in 1..FLING_STEPS) {
             at = inside(at.first + vx * FLING_STEP_MS / 1000f, at.second + vy * FLING_STEP_MS / 1000f)
             out += touch(nowMs + i * FLING_STEP_MS, TouchKind.Move, at)
@@ -91,6 +92,12 @@ class SurfaceGestures(private val content: Bounds) {
         val f = finger ?: return emptyList()
         finger = null
         return listOf(touch(nowMs, TouchKind.Up, f))
+    }
+
+    /** Where a new drag's finger goes down. */
+    private fun start(): Pair<Int, Int> {
+        val (x, y) = dragStart(anchor) ?: anchor ?: (content.width / 2 to content.height / 2)
+        return inside(x.toFloat(), y.toFloat())
     }
 
     private fun inside(x: Float, y: Float): Pair<Int, Int> =

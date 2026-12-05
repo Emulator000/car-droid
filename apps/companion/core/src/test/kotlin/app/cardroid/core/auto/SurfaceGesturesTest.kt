@@ -48,6 +48,26 @@ class SurfaceGesturesTest {
     }
 
     @Test
+    fun a_scroll_starts_where_the_shell_puts_it_from_the_last_click() {
+        // The click was on the shell's rail: the shell moves the drag into the app area.
+        val asked = mutableListOf<Pair<Int, Int>?>()
+        val g = SurfaceGestures(content) { tap -> asked += tap; 500 to 300 }
+        g.click(30f, 40f, 0)
+        val a = g.scroll(0f, 30f, 1_000)
+        assertEquals(listOf<Pair<Int, Int>?>(20 to 30), asked, "the click in the area's own pixels")
+        assertEquals(500 to 300, first(a[0]))
+        assertEquals(500 to 270, first(a[1]))
+        // The drag's own moves never ask again; the next drag (a fling alone) does.
+        g.scroll(0f, 30f, 1_016)
+        assertEquals(1, asked.size)
+        g.tick(1_200)
+        val f = g.fling(0f, 1_000f, 2_000)
+        assertEquals(TouchKind.Down, f[0].kind)
+        assertEquals(500 to 300, first(f[0]))
+        assertEquals(2, asked.size)
+    }
+
+    @Test
     fun a_fling_ends_the_drag_still_moving_its_way() {
         val g = SurfaceGestures(content)
         g.scroll(-20f, 0f, 0)

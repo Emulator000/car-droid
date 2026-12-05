@@ -85,7 +85,8 @@ private class AutoShellScreen(car: CarContext) : Screen(car), SurfaceCallback, D
     private val shellHandler = Handler(thread.looper)
     private val main = Handler(car.mainLooper)
 
-    private var shell: CarShell? = null
+    // Set on the shell's thread, read on the main one (where drags start).
+    @Volatile private var shell: CarShell? = null
     private var surface: AutoSurface? = null
     private var output: android.view.Surface? = null
 
@@ -350,7 +351,7 @@ private class AutoShellScreen(car: CarContext) : Screen(car), SurfaceCallback, D
         // resized, so its apps stay on screen and keep playing.
         if (step == SurfaceStep.Rebuild && shell != null) {
             AppLog.i(TAG) { "car shell resized for ${contentOf(s)}" }
-            gestures = SurfaceGestures(contentOf(s))
+            gestures = gesturesFor(s)
             val content = contentOf(s).let { Box(it.left, it.top, it.right, it.bottom) }
             onShell {
                 it.resize(displayOf(s), out, s.width to s.height, content)
@@ -361,7 +362,7 @@ private class AutoShellScreen(car: CarContext) : Screen(car), SurfaceCallback, D
         AppLog.i(TAG) { "car shell for ${contentOf(s)} ($step)" }
         // Raised at once, so the key path builds no display while this shell comes up.
         AutoShellLive.set(true)
-        gestures = SurfaceGestures(contentOf(s))
+        gestures = gesturesFor(s)
         val content = contentOf(s).let { Box(it.left, it.top, it.right, it.bottom) }
         shellHandler.post {
             shell?.let(::releaseShell)
@@ -393,6 +394,9 @@ private class AutoShellScreen(car: CarContext) : Screen(car), SurfaceCallback, D
     }
 
     // Gestures.
+
+    /** Android Auto's gestures on [s]'s area; a drag starts where the shell says (not on its rail's buttons). */
+    private fun gesturesFor(s: AutoSurface) = SurfaceGestures(contentOf(s)) { tap -> shell?.dragStart(tap) }
 
     override fun onClick(x: Float, y: Float) = touches(gestures?.click(x, y, now()))
     override fun onScroll(distanceX: Float, distanceY: Float) = touches(gestures?.scroll(distanceX, distanceY, now()))

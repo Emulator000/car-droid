@@ -228,4 +228,34 @@ class CarLayoutTest {
         // A gesture that never had a start (a lost Down) goes nowhere.
         assertNull(TouchRouter().route(SideMsg.Touch(5, TouchKind.Move, 0, listOf(Pointer(0, 10, 10))), l))
     }
+
+    @Test
+    fun a_drag_inside_android_auto_starts_at_the_last_tap_on_an_app_or_the_launcher() {
+        // Android Auto never tells where a finger went down: a driver taps an app, then scrolls it.
+        assertEquals(300 to 500, dragStart(left, layers(left, Area.Launcher), null, 300 to 500))
+        val split = Area.Split(driver = 1, other = 2, share = 0.4f)
+        val l = layers(left, split)
+        assertEquals(1000 to 200, dragStart(left, l, 1, 1000 to 200))
+        // On the split's grip it drags the grip, as a finger there would.
+        assertEquals(560 to 100, dragStart(left, l, 1, 560 to 100))
+        // A full-screen app covers the rail's place.
+        val full = layers(left, Area.Fullscreen(app = 1, floating = null, x = 0, y = 0))
+        assertEquals(40 to 40, dragStart(left, full, 1, 40 to 40))
+    }
+
+    @Test
+    fun a_drag_after_a_tap_on_the_rail_starts_in_the_middle_of_the_app_in_front() {
+        // Home on the rail brings the launcher: a drag from the rail's button would scroll nothing.
+        assertEquals(684 to 360, dragStart(left, layers(left, Area.Launcher), null, 40 to 40))
+        assertEquals(684 to 360, dragStart(left, layers(left, Area.Launcher), null, null))
+        val split = Area.Split(driver = 1, other = 2, share = 0.4f)
+        val l = layers(left, split)
+        assertEquals(325 to 360, dragStart(left, l, 1, 40 to 40))
+        assertEquals(925 to 360, dragStart(left, l, 2, 40 to 40))
+        // The split's arrows take taps only: a drag goes to the app in front.
+        val arrows = layers(left, split, splitArrows = true)
+        assertEquals(925 to 360, dragStart(left, arrows, 2, 520 to 360))
+        // On the right-hand side the rail is on the right.
+        assertEquals(596 to 360, dragStart(right, layers(right, Area.Launcher), null, 1240 to 40))
+    }
 }

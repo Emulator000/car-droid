@@ -310,6 +310,27 @@ class TouchRouter {
 }
 
 /**
+ * Where a drag starts inside Android Auto, which tells how far a finger moved but never where it
+ * went down ([app.cardroid.core.auto.SurfaceGestures]). At the last tap [tap] while that lies on
+ * an app, the launcher, the split's grip or the floating window's bar: a driver taps an app, then
+ * scrolls it. After a tap on the rail or on a split arrow, buttons a drag does nothing with (Home,
+ * say, which brings the launcher), or before any tap: in the middle of the app in front [front],
+ * or of the app area when no app is on show (the launcher).
+ */
+fun dragStart(g: Geometry, layers: List<Layer>, front: Int?, tap: Pair<Int, Int>?): Pair<Int, Int> {
+    if (tap != null) {
+        val (x, y) = tap
+        when (layers.lastOrNull { it.box.contains(x, y) }?.target) {
+            is Target.App, Target.Handle, Target.Divider -> return tap
+            Target.Shell -> if (g.appArea.contains(x, y)) return tap
+            is Target.SplitArrow, null -> Unit
+        }
+    }
+    val box = front?.let { slot -> layers.lastOrNull { it.target == Target.App(slot) }?.box } ?: g.appArea
+    return (box.left + box.right) / 2 to (box.top + box.bottom) / 2
+}
+
+/**
  * The density that makes a [width]x[height] display count as a large screen (10.5 inches
  * across), so Chrome asks websites for their desktop versions there, as it does on any large
  * screen: never denser than the car's [carDpi], never under 96 dpi (pages stay readable).

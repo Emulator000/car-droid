@@ -182,6 +182,8 @@ drifts). Accepting Android SDK licences is the user's decision, never an agent's
   helper). The website's captures are made this way on the emulator. `--ez insideAndroidAuto true`
   makes it the shell Android Auto shows (the compact rail); started again with `-f 0x20000000
   --ei area <width>` it narrows Car Droid's area as Android Auto's own split does (and back).
+  `--ez androidAutoGestures true` with it passes the screen's touches on as Android Auto does:
+  taps, scrolls and flings, a drag without the point it started from (`SurfaceGestures`).
 - **A language**: `adb shell cmd locale set-app-locales app.cardroid --locales ar` (any of the app's
   languages, `en-US` back), then restart the app and the helper. Arabic is the one to try after a
   layout change: the car screen's frame stays as the car has it, the launcher reads right to left.

@@ -8,6 +8,8 @@ import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
+import android.view.GestureDetector
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -18,7 +20,9 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.FrameLayout
 import app.cardroid.ICarDisplay
+import app.cardroid.core.auto.SurfaceGestures
 import app.cardroid.core.display.DisplaySpec
+import app.cardroid.core.shell.Bounds
 import app.cardroid.core.shell.Box
 import app.cardroid.core.side.Pointer
 import app.cardroid.core.side.SideMsg
@@ -42,7 +46,10 @@ import app.cardroid.shell.CarShell
  * again with `-f 0x20000000 --ez chooser true` it shows the choice a key's welcome brings, with
  * `--ez paused true|false` the card shown while the car moves without passenger use, with
  * `--ei area <width>` Car Droid's area narrowed as Android Auto's own split does (and back).
- * Started with `--ez insideAndroidAuto true` it is the shell Android Auto shows (its compact rail).
+ * Started with `--ez insideAndroidAuto true` it is the shell Android Auto shows (its compact rail);
+ * with `--ez androidAutoGestures true` too, the screen's touches reach it as Android Auto passes a
+ * car's touches on: taps, scrolls and flings through Android's gesture detector, made touches
+ * again by [SurfaceGestures] (a drag knows how far the finger went, not where it went down).
  */
 class CarDemoActivity : ComponentActivity() {
     private val thread = HandlerThread("cardroid-demo").apply { start() }
@@ -51,11 +58,23 @@ class CarDemoActivity : ComponentActivity() {
     private var carH = 720
     private var dpi = 160
     private var insideAndroidAuto = false
+    private var androidAutoGestures = false
     private var holder: SurfaceHolder? = null
     private var helper: ICarDisplay? = null
 
     /** Touched only on [handler]'s thread, as the car display service does. */
     private var shell: CarShell? = null
+
+    /** Android Auto's gestures on Car Droid's area, with `androidAutoGestures`; on [handler]'s thread. */
+    private var gestures: SurfaceGestures? = null
+
+    /** A drag left alone lifts, as the car app's own ticker lifts it. */
+    private val gestureTick = object : Runnable {
+        override fun run() {
+            replay(gestures?.tick(SystemClock.uptimeMillis()))
+            handler.postDelayed(this, GESTURE_TICK_MS)
+        }
+    }
 
     private val helperListener: (ICarDisplay?) -> Unit = { h ->
         runOnUiThread {
@@ -72,6 +91,7 @@ class CarDemoActivity : ComponentActivity() {
         carH = intent.getIntExtra("height", carH)
         dpi = intent.getIntExtra("dpi", dpi)
         insideAndroidAuto = intent.getBooleanExtra("insideAndroidAuto", false)
+        androidAutoGestures = insideAndroidAuto && intent.getBooleanExtra("androidAutoGestures", false)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.setDecorFitsSystemWindows(false)
         window.attributes = window.attributes.apply {
@@ -92,8 +112,9 @@ class CarDemoActivity : ComponentActivity() {
                 stopShell()
             }
         })
+        val detector = GestureDetector(this, AndroidAutoGestures(view))
         view.setOnTouchListener { v, e ->
-            touch(e, v.width, v.height)
+            if (androidAutoGestures) detector.onTouchEvent(e) else touch(e, v.width, v.height)
             true
         }
         setContentView(
@@ -143,13 +164,59 @@ class CarDemoActivity : ComponentActivity() {
                     it.goHome()
                 }
             }.onFailure { android.util.Log.e(TAG, "car shell", it) }.getOrNull()
+            if (androidAutoGestures) {
+                gestures = gesturesOn(carW)
+                handler.removeCallbacks(gestureTick)
+                handler.post(gestureTick)
+            }
         }
     }
 
     private fun stopShell() {
         handler.post {
+            handler.removeCallbacks(gestureTick)
+            gestures = null
             runCatching { shell?.release() }
             shell = null
+        }
+    }
+
+    /** Android Auto's gestures on an area [width] wide; a drag starts where the shell says. */
+    private fun gesturesOn(width: Int) = SurfaceGestures(Bounds(0, 0, width, carH)) { tap -> shell?.dragStart(tap) }
+
+    /** Replays [ts] on the shell, spaced as their timestamps say, as the car app does. */
+    private fun replay(ts: List<SideMsg.Touch>?) {
+        if (ts.isNullOrEmpty()) return
+        val start = ts.first().timestampUs
+        for (t in ts) handler.postDelayed({ shell?.touch(t) }, (t.timestampUs - start) / 1000)
+    }
+
+    /** The screen's touches as Android Auto hands a car's touches to a navigation app's surface. */
+    private inner class AndroidAutoGestures(private val view: android.view.View) : GestureDetector.SimpleOnGestureListener() {
+        private fun sx() = carW.toFloat() / view.width.coerceAtLeast(1)
+        private fun sy() = carH.toFloat() / view.height.coerceAtLeast(1)
+
+        override fun onDown(e: MotionEvent) = true
+
+        override fun onSingleTapUp(e: MotionEvent): Boolean {
+            val x = e.x * sx()
+            val y = e.y * sy()
+            handler.post { replay(gestures?.click(x, y, SystemClock.uptimeMillis())) }
+            return true
+        }
+
+        override fun onScroll(e1: MotionEvent?, e2: MotionEvent, distanceX: Float, distanceY: Float): Boolean {
+            val dx = distanceX * sx()
+            val dy = distanceY * sy()
+            handler.post { replay(gestures?.scroll(dx, dy, SystemClock.uptimeMillis())) }
+            return true
+        }
+
+        override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
+            val vx = velocityX * sx()
+            val vy = velocityY * sy()
+            handler.post { replay(gestures?.fling(vx, vy, SystemClock.uptimeMillis())) }
+            return true
         }
     }
 
@@ -162,7 +229,9 @@ class CarDemoActivity : ComponentActivity() {
         val w = width.coerceIn(1, carW)
         s.setOutput(null, 1, 1)
         handler.postDelayed({
-            if (shell === s) s.resize(DisplaySpec.tablet(w, carH, dpi), surface, carW to carH, Box(0, 0, w, carH))
+            if (shell !== s) return@postDelayed
+            s.resize(DisplaySpec.tablet(w, carH, dpi), surface, carW to carH, Box(0, 0, w, carH))
+            if (androidAutoGestures) gestures = gesturesOn(w)
         }, AREA_SWITCH_MS)
     }
 
@@ -197,5 +266,8 @@ class CarDemoActivity : ComponentActivity() {
 
         /** Between Android Auto's surface going and the new one coming, on a layout switch. */
         const val AREA_SWITCH_MS = 300L
+
+        /** How often a quiet drag is looked at, as the car app's ticker does. */
+        const val GESTURE_TICK_MS = 50L
     }
 }

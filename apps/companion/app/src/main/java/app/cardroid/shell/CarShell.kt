@@ -141,7 +141,17 @@ class CarShell(
     /** The split's arrows are on show (a tap on its grip); they go after a while unused. */
     private var splitArrows = false
     private val hideSplitArrows = Runnable { if (!released) showSplitArrows(false) }
+
+    /** The picture as a drag inside Android Auto finds it ([dragStart]), for Android Auto's thread. */
+    private class DragScene(val geometry: Geometry, val layers: List<Layer>, val front: Int?)
+
+    @Volatile private var dragScene = DragScene(geometry, emptyList(), null)
+
     private var current: List<Layer> = emptyList()
+        set(value) {
+            field = value
+            sceneChanged()
+        }
     private var encoding = false
     private var downTimeMs = 0L
     private var dragFrom: Pair<Int, Int>? = null
@@ -793,6 +803,30 @@ class CarShell(
 
     /** The app last touched: Back goes to it while it is on show. */
     private var touchedSlot: Int? = null
+        set(value) {
+            field = value
+            sceneChanged()
+        }
+
+    /**
+     * The app keys and drags go to: the one last touched among those on show, as Android's own
+     * split screen does; else the one opened last (in a split, not simply the one on the left).
+     */
+    private fun frontSlot(): Int? {
+        val shown = current.mapNotNull { (it.target as? Target.App)?.slot }.toSet()
+        return touchedSlot?.takeIf { it in shown } ?: policy.front()
+    }
+
+    private fun sceneChanged() {
+        dragScene = DragScene(geometry, current, frontSlot())
+    }
+
+    /**
+     * Where a drag inside Android Auto starts after the last tap at [tap] (null: none yet), off
+     * the rail's buttons: see [app.cardroid.core.shell.dragStart]. Called on Android Auto's thread.
+     */
+    fun dragStart(tap: Pair<Int, Int>?): Pair<Int, Int> =
+        dragScene.let { app.cardroid.core.shell.dragStart(it.geometry, it.layers, it.front, tap) }
 
     /**
      * Android Auto's view before the launcher changed it (true: its own split, false: the map
@@ -973,11 +1007,7 @@ class CarShell(
             }
             return
         }
-        // The app last touched among those on show, as Android's own split screen does; else the
-        // one opened last (in a split, not simply the one on the left).
-        val shown = current.mapNotNull { (it.target as? Target.App)?.slot }.toSet()
-        val slot = touchedSlot?.takeIf { it in shown } ?: policy.front()
-        val front = slot?.let { slots[it] }
+        val front = frontSlot()?.let { slots[it] }
         // Nothing open (the launcher): Back has nothing to go back from, and would only close the
         // launcher's own screen.
         if (keycode == KeyEvent.KEYCODE_BACK && (front == null || policy.area == Area.Launcher)) return
