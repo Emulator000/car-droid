@@ -102,6 +102,14 @@
     <string name="car_settings_layout_auto">Automático</string>
     <string name="car_settings_layout_side_by_side">Lado a lado</string>
     <string name="car_settings_layout_one_column">Uma coluna</string>
+    <string name="car_section_layouts">Layouts</string>
+    <string name="car_layout_pair">%1$s + %2$s</string>
+    <string name="car_layout_save">Salvar</string>
+    <string name="car_layout_remove">Remover este layout</string>
+    <string name="car_settings_start_title">Quando o Car Droid abre no carro</string>
+    <string name="car_settings_start_summary">Começar pelo launcher ou com um dos seus layouts salvos.</string>
+    <string name="car_settings_start_none">Em uma tela dividida, volte ao Início e toque em Salvar em Layouts no launcher: depois ele pode abrir sozinho quando o Car Droid iniciar.</string>
+    <string name="car_settings_start_launcher">Launcher</string>
     <string name="car_settings_key_section">Com uma chave Car Droid</string>
     <string name="car_settings_sound_shorter">Esperar menos</string>
     <string name="car_settings_sound_longer">Esperar mais</string>

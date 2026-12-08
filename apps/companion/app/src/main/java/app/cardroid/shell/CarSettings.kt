@@ -95,6 +95,7 @@ internal fun CarSettings(insideAndroidAuto: Boolean) {
                 }
             }
             LayoutCard()
+            StartCard()
             if (insideAndroidAuto) PassengerCard()
             UpdatesCard()
             if (!insideAndroidAuto) {
@@ -258,6 +259,30 @@ private fun LayoutCard() {
             }
         }
     }
+}
+
+/** What Car Droid shows when it starts on the car: the launcher, or one of the saved layouts. */
+@Composable
+private fun StartCard() {
+    val context = LocalContext.current
+    val layouts by remember { LayoutsSetting.layouts(context) }.collectAsState()
+    val start by remember { LayoutsSetting.start(context) }.collectAsState()
+    val chosen = app.cardroid.core.shell.startLayout(layouts, start)
+    SettingCard(
+        stringResource(R.string.car_settings_start_title),
+        stringResource(if (layouts.isEmpty()) R.string.car_settings_start_none else R.string.car_settings_start_summary),
+        content = if (layouts.isEmpty()) null else {
+            {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Choice(stringResource(R.string.car_settings_start_launcher), selected = chosen == null) { LayoutsSetting.setStart(context, null) }
+                    for (l in layouts) {
+                        val label = remember(l) { LayoutsSetting.label(context, l) }
+                        Choice(label, selected = chosen?.id == l.id) { LayoutsSetting.setStart(context, l.id) }
+                    }
+                }
+            }
+        },
+    )
 }
 
 /** A choice among a few, as a large pill: the chosen one in the brand's ice. */

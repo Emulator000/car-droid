@@ -86,6 +86,11 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import app.cardroid.core.shell.SavedLayout
+import app.cardroid.core.shell.isSaved
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -173,7 +178,7 @@ class CarShellActivity : ComponentActivity() {
                         Column(Modifier.fillMaxSize()) {
                             Box(Modifier.weight(1f).fillMaxWidth().padding(8.dp)) {
                                 if (ui.launcher) {
-                                    if (ui.settings) CarSettings(ui.insideAndroidAuto) else Launcher(apps, sites, ui.carScreens, loading)
+                                    if (ui.settings) CarSettings(ui.insideAndroidAuto) else Launcher(apps, sites, ui.carScreens, loading, ui.layoutOffer, ui.driverLeft)
                                 }
                             }
                             BottomRail(ui, icons, with(LocalDensity.current) { ui.railBottomPx.toDp() })
@@ -189,7 +194,7 @@ class CarShellActivity : ComponentActivity() {
                                 Box(Modifier.weight(1f).fillMaxHeight().padding(8.dp)) {
                                     CompositionLocalProvider(LocalLayoutDirection provides direction) {
                                         if (ui.launcher) {
-                                            if (ui.settings) CarSettings(ui.insideAndroidAuto) else Launcher(apps, sites, ui.carScreens, loading)
+                                            if (ui.settings) CarSettings(ui.insideAndroidAuto) else Launcher(apps, sites, ui.carScreens, loading, ui.layoutOffer, ui.driverLeft)
                                         }
                                     }
                                 }
@@ -743,7 +748,14 @@ private fun BatteryGlyph(pct: Int, charging: Boolean, fill: Color, outline: Colo
 // title of their own.
 
 @Composable
-private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<String>, loading: Boolean) {
+private fun Launcher(
+    apps: List<CarApp>,
+    sites: List<CarSite>,
+    carScreens: List<String>,
+    loading: Boolean,
+    layoutOffer: SavedLayout?,
+    driverLeft: Boolean,
+) {
     val context = LocalContext.current
     // The real sections fade in over their skeletons' places once the apps are read.
     val appear by animateFloatAsState(if (loading) 0f else 1f, tween(durationMillis = 320), label = "appear")
@@ -813,6 +825,28 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
     }
     // How the sections lie: side by side where the launcher is wide enough, or as chosen.
     val layout by remember { LauncherLayoutSetting.state(context) }.collectAsState()
+    // The saved split screens, and the one on show before Home while it is not among them.
+    val layouts by remember { LayoutsSetting.layouts(context) }.collectAsState()
+    val offer = layoutOffer?.takeIf { !isSaved(layouts, it) }
+    val layoutIcon: (String) -> ImageBitmap? = { name ->
+        val key = name.removePrefix(CarShell.CAR_SCREEN)
+        apps.firstOrNull { it.pkg == key }?.icon ?: sites.firstOrNull { CarShell.sitePkg(it.site.name) == key }?.icon
+    }
+    val showLayouts = !loading && q.isEmpty() && (offer != null || layouts.isNotEmpty())
+    // Each layout as a row: the offer first (with Save), then the saved ones (with their X).
+    @Composable
+    fun layoutRows(modifier: Modifier) {
+        if (offer != null) {
+            LayoutRow(offer, saved = false, driverLeft, layoutIcon, modifier, onOpen = { a?.openLayout(offer) }) {
+                LayoutsSetting.save(context, offer)
+            }
+        }
+        for (l in layouts) {
+            LayoutRow(l, saved = true, driverLeft, layoutIcon, modifier, onOpen = { a?.openLayout(l) }) {
+                LayoutsSetting.remove(context, l.id)
+            }
+        }
+    }
     val left = rememberScrollState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = app.cardroid.core.shell.sideBySide(layout, maxWidth.value.toInt())
@@ -949,6 +983,14 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
                             }
                         }
                     }
+                    if (showLayouts) {
+                        item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle(stringResource(R.string.car_section_layouts)) }
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Row(Modifier.graphicsLayer { alpha = appear }.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                layoutRows(Modifier.width(LAYOUT_CARD_WIDTH))
+                            }
+                        }
+                    }
                     // Real sections only once everything is read: one list arriving before the other showed
                     // a section twice (its skeleton and itself).
                     if (!loading && q.isEmpty() && (recent.isNotEmpty() || navs.isNotEmpty())) {
@@ -984,6 +1026,12 @@ private fun Launcher(apps: List<CarApp>, sites: List<CarSite>, carScreens: List<
                         if (loading && q.isEmpty()) {
                             SectionTitle(stringResource(R.string.car_section_continue))
                             repeat(3) { Skeleton(Modifier.fillMaxWidth().height(CONTINUE_ROW_HEIGHT), RoundedCornerShape(20.dp)) }
+                        }
+                        if (showLayouts) {
+                            SectionTitle(stringResource(R.string.car_section_layouts))
+                            Column(Modifier.graphicsLayer { alpha = appear }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                layoutRows(Modifier.fillMaxWidth())
+                            }
                         }
                         if (!loading && q.isEmpty() && (recent.isNotEmpty() || navs.isNotEmpty())) {
                             continueTitle()
@@ -1456,6 +1504,110 @@ private fun ContinueRow(label: String, @androidx.annotation.StringRes note: Int,
                     val w = 2.dp.toPx()
                     drawLine(brand.paper, Offset(0f, 0f), Offset(size.width, size.height), w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                     drawLine(brand.paper, Offset(size.width, 0f), Offset(0f, size.height), w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
+            }
+        }
+    }
+}
+
+/** A layout card's width in one column, where the cards lie in a row, and its height (two lines of names). */
+private val LAYOUT_CARD_WIDTH = 340.dp
+private val LAYOUT_ROW_HEIGHT = 76.dp
+
+/**
+ * A split screen as a row: a little picture of the car screen with its two apps at their sizes,
+ * their names and sizes. Saved, on the brand's paper with an X that removes it; offered (the
+ * split on show before Home), outlined with Save. A tap on it opens both apps as it shows them.
+ */
+@Composable
+private fun LayoutRow(
+    layout: SavedLayout,
+    saved: Boolean,
+    driverLeft: Boolean,
+    icon: (String) -> ImageBitmap?,
+    modifier: Modifier,
+    onOpen: () -> Unit,
+    onAction: () -> Unit,
+) {
+    val context = LocalContext.current
+    val brand = LocalBrand.current
+    val colors = MaterialTheme.colorScheme
+    val label = remember(layout) { LayoutsSetting.label(context, layout) }
+    val (left, right) = layout.percents(driverLeft)
+    val ink = if (saved) brand.ink else colors.onSurface
+    val outline = colors.outline
+    Row(
+        modifier.height(LAYOUT_ROW_HEIGHT).clip(RoundedCornerShape(20.dp))
+            .then(
+                if (saved) Modifier.background(brand.paper)
+                else Modifier.drawBehind {
+                    val w = 2.dp.toPx()
+                    drawRoundRect(
+                        outline,
+                        topLeft = Offset(w / 2, w / 2),
+                        size = Size(size.width - w, size.height - w),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx() - w / 2),
+                        style = Stroke(w, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))),
+                    )
+                },
+            )
+            .clickable(onClick = onOpen).padding(start = 10.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        LayoutPreview(layout, driverLeft, icon, if (saved) brand.ink.copy(alpha = 0.12f) else colors.surfaceContainerHighest)
+        // The names on up to two lines: a half of the launcher is narrow.
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.titleSmall, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // Left to right in every language, as the picture beside it shows the two apps.
+            Text(
+                "\u2066" + stringResource(R.string.car_layout_sizes, left, right) + "\u2069",
+                style = MaterialTheme.typography.bodySmall,
+                color = ink.copy(alpha = 0.65f),
+                maxLines = 1,
+            )
+        }
+        if (saved) {
+            val remove = stringResource(R.string.car_layout_remove)
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).clickable(onClick = onAction)
+                    .semantics { contentDescription = remove },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(32.dp).clip(CircleShape).background(brand.ink.copy(alpha = 0.78f)), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.size(11.dp)) {
+                        val w = 2.dp.toPx()
+                        drawLine(brand.paper, Offset(0f, 0f), Offset(size.width, size.height), w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                        drawLine(brand.paper, Offset(size.width, 0f), Offset(0f, size.height), w, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                    }
+                }
+            }
+        } else {
+            Box(
+                Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(brand.shape2).clickable(onClick = onAction).padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(stringResource(R.string.car_layout_save), style = MaterialTheme.typography.titleSmall, color = brand.ink, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** A little car screen: the layout's two apps side by side at its size, the driver's on their side whatever the language. */
+@Composable
+private fun LayoutPreview(layout: SavedLayout, driverLeft: Boolean, icon: (String) -> ImageBitmap?, panel: Color) {
+    val (leftApp, rightApp) = if (driverLeft) layout.driver to layout.other else layout.other to layout.driver
+    val (left, right) = layout.percents(driverLeft)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(Modifier.size(width = 68.dp, height = 44.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            for ((name, weight) in listOf(leftApp to left, rightApp to right)) {
+                Box(
+                    Modifier.weight(weight.coerceAtLeast(10).toFloat()).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(panel),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val bitmap = icon(name)
+                    if (bitmap != null) Image(bitmap, contentDescription = null, modifier = Modifier.size(22.dp))
+                    else if (name == CarShell.DESKTOP) Icon(painterResource(R.drawable.ic_rail_desktop), contentDescription = null, modifier = Modifier.size(20.dp))
                 }
             }
         }

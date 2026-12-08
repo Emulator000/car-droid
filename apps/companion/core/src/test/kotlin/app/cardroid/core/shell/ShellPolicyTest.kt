@@ -461,5 +461,40 @@ class ShellPolicyTest {
         p.fullscreen(y, false)
         assertEquals(Area.Single(y), p.area)
     }
-}
 
+    @Test
+    fun a_saved_layout_puts_two_open_apps_side_by_side_at_its_size() {
+        val p = ShellPolicy(g)
+        val y = p.open(youtube, navigation = false)
+        val m = p.open(maps, navigation = true)
+        val s = p.open(spotify, navigation = false)
+        // Splitting turned off first: a layout splits all the same.
+        p.toggleSplit()
+        p.home()
+        assertEquals(true, p.arrange(driver = m, other = y, share = 0.4f))
+        assertEquals(Area.Split(driver = m, other = y, share = 0.4f), p.area)
+        // The film is the app in front; the size the user dragged to stays theirs.
+        assertEquals(y, p.front())
+        assertEquals(listOf(maps to true, youtube to true, spotify to false), p.running().map { it.pkg to it.visible })
+        assertEquals(null, p.savedShare)
+        // From full screen too; an app not open, or the same app twice, changes nothing.
+        p.fullscreen(y, true)
+        assertEquals(true, p.arrange(driver = y, other = s, share = 0.02f))
+        assertEquals(Area.Split(driver = y, other = s, share = ShellPolicy.MIN_LAYOUT_SHARE), p.area)
+        assertEquals(false, p.arrange(driver = m, other = 99, share = 0.5f))
+        assertEquals(false, p.arrange(driver = m, other = m, share = 0.5f))
+        assertEquals(Area.Split(driver = y, other = s, share = ShellPolicy.MIN_LAYOUT_SHARE), p.area)
+    }
+
+    @Test
+    fun a_saved_layout_too_wide_for_the_area_shows_the_app_to_watch() {
+        val p = ShellPolicy(card)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        p.open(maps, navigation = true)
+        p.arrange(driver = m, other = y, share = 0.4f)
+        assertEquals(Area.Single(y), p.area)
+        p.resize(wide)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.4f), p.area)
+    }
+}

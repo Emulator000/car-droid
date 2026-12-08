@@ -39,6 +39,8 @@ import app.cardroid.core.shell.Target
 import app.cardroid.core.shell.TouchRouter
 import app.cardroid.core.shell.floatingSlot
 import app.cardroid.core.shell.isFullscreen
+import app.cardroid.core.shell.SavedLayout
+import app.cardroid.core.sites.shippedSites
 import app.cardroid.core.shell.layers
 import app.cardroid.core.shell.splitShareAt
 import app.cardroid.core.shell.SPLIT_ARROW_DP
@@ -337,8 +339,13 @@ class CarShell(
             post { goHome() }
         }
 
+        override fun openLayout(layout: SavedLayout) {
+            post { this@CarShell.openLayout(layout) }
+        }
+
         override fun settings() {
             post {
+                rememberSplit()
                 policy.home()
                 settingsOpen = true
                 layout()
@@ -380,6 +387,7 @@ class CarShell(
                 }
                 slots.clear()
                 policy.closeAll()
+                lastSplit = null
                 layout()
                 publish()
             }
@@ -395,7 +403,10 @@ class CarShell(
         }
 
         override fun chooseCarDroid() {
-            post { endChooser() }
+            post {
+                endChooser()
+                openStartLayout()
+            }
         }
 
         override fun toggleSplit() {
@@ -493,8 +504,97 @@ class CarShell(
     /** Home: the launcher in the app area; the apps keep running. */
     fun goHome() {
         settingsOpen = false
+        rememberSplit()
         policy.home()
         layout()
+    }
+
+    /** The split screen on show before Home, which the launcher offers to save as a layout. */
+    private var lastSplit: SavedLayout? = null
+
+    private fun rememberSplit() {
+        val split = policy.area as? Area.Split ?: return
+        val running = policy.running()
+        val driver = running.firstOrNull { it.slot == split.driver }?.pkg ?: return
+        val other = running.firstOrNull { it.slot == split.other }?.pkg ?: return
+        lastSplit = SavedLayout(driver, other, split.share)
+    }
+
+    /** A layout opening: its apps start one by one (a map may take a few seconds), then it is laid out. */
+    private var pendingLayout: SavedLayout? = null
+    private var pendingUntilMs = 0L
+
+    /**
+     * A saved layout: each of its apps brought in front where it runs, opened where it does not,
+     * then the two side by side at the layout's size ([arrangePending], once both are open).
+     */
+    private fun openLayout(l: SavedLayout) {
+        AppLog.i(TAG) { "layout: ${l.driver} beside ${l.other} at ${l.share}" }
+        settingsOpen = false
+        pendingLayout = l
+        pendingUntilMs = SystemClock.uptimeMillis() + LAYOUT_WAIT_MS
+        for (name in listOf(l.driver, l.other)) reopen(name)
+        arrangePending()
+    }
+
+    /** The same app: Android Auto's map of a navigation app counts as that app (opened on the phone when the map is not there). */
+    private fun sameApp(a: String, b: String) = a == b || a.removePrefix(CAR_SCREEN) == b.removePrefix(CAR_SCREEN)
+
+    /** An app of a layout, by its shell name: brought back where it runs, else opened as the launcher would. */
+    private fun reopen(name: String) {
+        val running = policy.running().firstOrNull { it.pkg == name } ?: policy.running().firstOrNull { sameApp(it.pkg, name) }
+        if (running != null) {
+            if (running.pkg.startsWith(CAR_SCREEN)) showMap(running.pkg.removePrefix(CAR_SCREEN)) { openApp(running.pkg, null) }
+            else openApp(running.pkg, null)
+            return
+        }
+        when {
+            name == DESKTOP -> openApp(DESKTOP, null)
+            name.startsWith("site:") -> shippedSites().firstOrNull { sitePkg(it.name) == name }?.let { showSite(it) }
+                ?: AppLog.w(TAG, "$name is no longer offered: the layout opens without it")
+            name.startsWith(CAR_SCREEN) -> {
+                val pkg = name.removePrefix(CAR_SCREEN)
+                val component = launchComponent(pkg)
+                if (!insideAndroidAuto && CarScreenSetting.inLauncher(context)) showMap(pkg) { component?.let { openApp(pkg, it) } }
+                else if (component != null) openApp(pkg, component)
+            }
+            else -> launchComponent(name)?.let { openApp(name, it) } ?: AppLog.w(TAG, "$name is not installed: the layout opens without it")
+        }
+    }
+
+    private fun launchComponent(pkg: String) =
+        runCatching { context.packageManager.getLaunchIntentForPackage(pkg)?.component?.flattenToString() }.getOrNull()
+
+    /** The layout opening, laid out once both its apps are open; given up after [LAYOUT_WAIT_MS]. */
+    private fun arrangePending() {
+        val l = pendingLayout ?: return
+        if (SystemClock.uptimeMillis() > pendingUntilMs) {
+            AppLog.w(TAG, "layout: ${l.driver} and ${l.other} did not both open")
+            pendingLayout = null
+            return
+        }
+        val running = policy.running()
+        fun slotOf(name: String) = (running.firstOrNull { it.pkg == name } ?: running.firstOrNull { sameApp(it.pkg, name) })?.slot
+        val driver = slotOf(l.driver) ?: return
+        val other = slotOf(l.other) ?: return
+        pendingLayout = null
+        if (policy.arrange(driver, other, l.share)) {
+            AppLog.i(TAG) { "layout on show: ${policy.area}" }
+            layout()
+        }
+    }
+
+    /** The layout chosen to open at start, still to open: once, when the car first shows Car Droid. */
+    private var startDue = true
+
+    private fun openStartLayout() {
+        // The key's choice first: the layout opens if the driver picks Car Droid.
+        if (!startDue || chooser || released) return
+        startDue = false
+        if (policy.running().isNotEmpty()) return
+        val l = LayoutsSetting.startLayout(context) ?: return
+        AppLog.i(TAG) { "start layout" }
+        openLayout(l)
     }
 
     /** Car Droid's settings page on show in the launcher's place (the rail's gear). */
@@ -569,6 +669,8 @@ class CarShell(
         compositor.run(on)
         // Back from Android Auto: a map on show may be one it stopped drawing.
         if (on) handler.postDelayed({ findCarScreens() }, 500)
+        // After whatever the caller does next on this thread (the launcher inside Android Auto).
+        if (on && startDue) handler.post { openStartLayout() }
     }
 
     /** A car touch: to the display under its first finger, or a drag of the floating window. */
@@ -1100,6 +1202,7 @@ class CarShell(
             if (!started) AppLog.w(TAG, "Android did not start $component")
         }
         Recent.add(context, pkg)
+        arrangePending()
     }
 
     /**
@@ -1112,6 +1215,7 @@ class CarShell(
         val slot = policy.open(pkg, false)
         layout()
         Recent.add(context, pkg)
+        arrangePending()
         val display = slots[slot]?.displayId
         AppLog.i(TAG) { "open ${site.name}: slot $slot, display $display, ${if (known) "running" else "new"}" }
         if (known || display == null) return
@@ -1357,6 +1461,7 @@ class CarShell(
                 insideAndroidAuto = insideAndroidAuto,
                 chooser = chooser,
                 settings = settingsOpen && area == Area.Launcher,
+                layoutOffer = lastSplit,
             ),
         )
     }
@@ -1576,6 +1681,9 @@ class CarShell(
         const val CAR_SCREEN = "carscreen:"
         /** The phone's own desktop (its second-screen home) as an app of the shell. */
         const val DESKTOP = "desktop"
+
+        /** How long a layout waits for both its apps to open (Android Auto's map can take seconds). */
+        private const val LAYOUT_WAIT_MS = 20_000L
         /** A streaming service as an app of the shell (the car browser on its site). */
         fun sitePkg(name: String) = "site:$name"
         private const val SHADOW = 0x66000000L

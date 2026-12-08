@@ -109,6 +109,25 @@ class ShellPolicy(private var geometry: Geometry) {
         return true
     }
 
+    /**
+     * A saved layout: the apps on [driver] and [other], both open, side by side with [share] of the
+     * width on the driver's side, even after the user turned splitting off. The one to watch (not
+     * navigation) comes in front, shown alone where two do not fit. False when either is not open.
+     */
+    fun arrange(driver: Int, other: Int, share: Float): Boolean {
+        if (driver == other) return false
+        val d = apps.firstOrNull { it.slot == driver } ?: return false
+        val o = apps.firstOrNull { it.slot == other } ?: return false
+        underFullscreen = null
+        val (front, behind) = if (o.navigation && !d.navigation) d to o else o to d
+        apps.remove(front)
+        apps.remove(behind)
+        apps.addAll(0, listOf(front, behind))
+        paired = true
+        wanted = Area.Split(driver, other, share.coerceIn(MIN_LAYOUT_SHARE, 1f - MIN_LAYOUT_SHARE))
+        return true
+    }
+
     /** The app in front: the one on show opened last (Back goes to it), null on the launcher. */
     fun front(): Int? {
         val shown = shownSlots()
@@ -370,5 +389,8 @@ class ShellPolicy(private var geometry: Geometry) {
          * Auto's own split leaves Car Droid less than this beside its media card on most screens.
          */
         const val MIN_SPLIT_DP = 480
+
+        /** The narrowest side a saved layout opens with; a drag keeps each app wider still ([MIN_PANE_DP]). */
+        const val MIN_LAYOUT_SHARE = 0.1f
     }
 }

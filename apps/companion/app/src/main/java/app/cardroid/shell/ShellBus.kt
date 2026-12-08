@@ -30,6 +30,8 @@ data class ShellUi(
     val chooser: Boolean = false,
     /** Car Droid's own settings in the launcher's place (the rail's gear). */
     val settings: Boolean = false,
+    /** The split screen on show before Home, for the launcher to offer saving (unless saved already). */
+    val layoutOffer: app.cardroid.core.shell.SavedLayout? = null,
 )
 
 /** What the shell's screen asks of the car shell. */
@@ -48,6 +50,9 @@ interface ShellActions {
 
     /** Car Droid's settings page in the launcher's place; Home or Back leaves it. */
     fun settings() = Unit
+
+    /** A saved layout: its two apps, opened where they are not yet, side by side at its size. */
+    fun openLayout(layout: app.cardroid.core.shell.SavedLayout) = Unit
     fun back()
     fun androidAuto()
 

@@ -461,6 +461,38 @@ private fun LauncherLayoutRow() {
     }
 }
 
+/**
+ * What Car Droid shows when it starts on the car: the launcher, or a saved layout (a split screen
+ * saved from the car's launcher), one per line. Removing a layout is done on the car.
+ */
+@Composable
+private fun StartLayoutRow() {
+    val context = LocalContext.current
+    val layouts by remember { app.cardroid.shell.LayoutsSetting.layouts(context) }.collectAsState()
+    val start by remember { app.cardroid.shell.LayoutsSetting.start(context) }.collectAsState()
+    val chosen = app.cardroid.core.shell.startLayout(layouts, start)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.car_settings_start_title), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            stringResource(if (layouts.isEmpty()) R.string.car_settings_start_none else R.string.car_settings_start_summary),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (layouts.isEmpty()) return@Column
+        val options = listOf<Pair<String?, String>>(null to stringResource(R.string.car_settings_start_launcher)) +
+            layouts.map { it.id to app.cardroid.shell.LayoutsSetting.label(context, it) }
+        for ((id, label) in options) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { app.cardroid.shell.LayoutsSetting.setStart(context, id) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.RadioButton(selected = chosen?.id == id, onClick = { app.cardroid.shell.LayoutsSetting.setStart(context, id) })
+                Text(label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
 /** Performance mode, opt-in: the car's full frame rate and bitrate, battery no object. */
 @Composable
 private fun PerformanceRow() {
@@ -726,6 +758,7 @@ private fun AdvancedCard(store: TokenStore) {
             AnimatedVisibility(open) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     LauncherLayoutRow()
+                    StartLayoutRow()
                     HorizontalDivider()
                     PerformanceRow()
                     SoundDelayRow()

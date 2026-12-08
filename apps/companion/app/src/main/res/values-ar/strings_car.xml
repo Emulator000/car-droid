@@ -108,6 +108,14 @@
     <string name="car_settings_layout_auto">تلقائي</string>
     <string name="car_settings_layout_side_by_side">جنبًا إلى جنب</string>
     <string name="car_settings_layout_one_column">عمود واحد</string>
+    <string name="car_section_layouts">التخطيطات</string>
+    <string name="car_layout_pair">%1$s + %2$s</string>
+    <string name="car_layout_save">حفظ</string>
+    <string name="car_layout_remove">إزالة هذا التخطيط</string>
+    <string name="car_settings_start_title">عند فتح Car Droid في السيارة</string>
+    <string name="car_settings_start_summary">البدء من واجهة التطبيقات أو بأحد تخطيطاتك المحفوظة.</string>
+    <string name="car_settings_start_none">من شاشة مقسّمة، ارجع إلى الرئيسية واضغط حفظ تحت التخطيطات في واجهة التطبيقات: بعدها يمكن أن يُفتح تلقائيًا عند بدء Car Droid.</string>
+    <string name="car_settings_start_launcher">واجهة التطبيقات</string>
     <string name="car_settings_key_section">مع محوّل Car Droid</string>
     <string name="car_settings_sound_shorter">انتظار أقصر</string>
     <string name="car_settings_sound_longer">انتظار أطول</string>

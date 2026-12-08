@@ -102,6 +102,14 @@
     <string name="car_settings_layout_auto">Automatique</string>
     <string name="car_settings_layout_side_by_side">Côte à côte</string>
     <string name="car_settings_layout_one_column">Une colonne</string>
+    <string name="car_section_layouts">Dispositions</string>
+    <string name="car_layout_pair">%1$s + %2$s</string>
+    <string name="car_layout_save">Enregistrer</string>
+    <string name="car_layout_remove">Supprimer cette disposition</string>
+    <string name="car_settings_start_title">Quand Car Droid s’ouvre dans la voiture</string>
+    <string name="car_settings_start_summary">Commencer par le launcher, ou par l’une de vos dispositions enregistrées.</string>
+    <string name="car_settings_start_none">Depuis un écran partagé, revenez à Accueil et touchez Enregistrer sous Dispositions dans le launcher : elle pourra ensuite s’ouvrir seule au démarrage de Car Droid.</string>
+    <string name="car_settings_start_launcher">Launcher</string>
     <string name="car_settings_key_section">Avec une clé Car Droid</string>
     <string name="car_settings_sound_shorter">Attendre moins</string>
     <string name="car_settings_sound_longer">Attendre plus</string>

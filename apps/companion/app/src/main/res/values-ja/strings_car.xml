@@ -98,6 +98,14 @@
     <string name="car_settings_layout_auto">自動</string>
     <string name="car_settings_layout_side_by_side">横に並べる</string>
     <string name="car_settings_layout_one_column">1 列</string>
+    <string name="car_section_layouts">レイアウト</string>
+    <string name="car_layout_pair">%1$s + %2$s</string>
+    <string name="car_layout_save">保存</string>
+    <string name="car_layout_remove">このレイアウトを削除</string>
+    <string name="car_settings_start_title">車で Car Droid を開いたとき</string>
+    <string name="car_settings_start_summary">ランチャーから始めるか、保存したレイアウトで始めます。</string>
+    <string name="car_settings_start_none">分割画面からホームに戻り、ランチャーの「レイアウト」で「保存」をタップすると、Car Droid の起動時に自動で開けるようになります。</string>
+    <string name="car_settings_start_launcher">ランチャー</string>
     <string name="car_settings_key_section">Car Droid アダプター使用時</string>
     <string name="car_settings_sound_shorter">待ち時間を短く</string>
     <string name="car_settings_sound_longer">待ち時間を長く</string>

@@ -161,6 +161,20 @@
     <string name="car_settings_layout_auto">Automatic</string>
     <string name="car_settings_layout_side_by_side">Side by side</string>
     <string name="car_settings_layout_one_column">One column</string>
+    <!-- The launcher's section of saved split screens, opened with one tap. -->
+    <string name="car_section_layouts">Layouts</string>
+    <!-- A saved layout's name: its two apps, the driver's side first. -->
+    <string name="car_layout_pair">%1$s + %2$s</string>
+    <!-- Under a layout: the two apps' shares of the screen in percent, left one first. -->
+    <string name="car_layout_sizes" translatable="false">%1$d / %2$d</string>
+    <string name="car_layout_save">Save</string>
+    <string name="car_layout_remove">Remove this layout</string>
+    <!-- Setting: what Car Droid shows when it starts on the car, the launcher or a saved layout. -->
+    <string name="car_settings_start_title">When Car Droid opens on the car</string>
+    <string name="car_settings_start_summary">Start on the launcher, or with one of your saved layouts.</string>
+    <!-- The same setting while no layout is saved: how to save one. -->
+    <string name="car_settings_start_none">Go Home from a split screen and tap Save under Layouts in the launcher: it can then open by itself when Car Droid starts.</string>
+    <string name="car_settings_start_launcher">Launcher</string>
     <!-- Above the settings that matter only with a Car Droid key in the car (full screen). -->
     <string name="car_settings_key_section">With a Car Droid key</string>
     <!-- The buttons either side of the sound and picture slider: the picture waits less, or more, for the sound. -->

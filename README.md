@@ -14,7 +14,8 @@ source.
 ## What you can do
 
 - **Navigation beside anything else.** Google Maps or Waze on the driver's side, your music or
-  another app next to it, or in a floating window.
+  another app next to it, or in a floating window. Save a split screen as a layout to open it
+  with one tap, or by itself when Car Droid starts.
 - **Every app you already have.** Android Auto shows only a few apps made for it; Car Droid opens
   the rest of your phone, sized for the car, while the phone's own screen stays dark in your pocket.
 - **Films and series for passengers.** Your streaming services in a Watch panel of their own, with

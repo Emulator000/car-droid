@@ -2,6 +2,12 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.9
+
+- **Layouts.** Go Home from a split screen and save it under Layouts in the launcher: one tap
+  then opens both apps again, on the same sides and at the same sizes. In Car Droid's settings,
+  *When Car Droid opens on the car* can open a layout by itself. (#10)
+
 ## 0.1.8
 
 - **Full screen keeps the split.** In split screen, full screen (the rail's button or a video's
