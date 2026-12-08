@@ -67,6 +67,9 @@ data class Geometry(
     /** A floating window: a third of the app area wide, half of it high. */
     val floatingWidth get() = appArea.width / 3
     val floatingHeight get() = appArea.height / 2
+
+    /** The screen [area] is laid out on: a full-screen split's takes the rail's place too. */
+    fun forArea(area: Area): Geometry = if (area is Area.Split && area.fullscreen) copy(railDp = 0, bottomRailPx = 0) else this
 }
 
 /** Android Auto's rail lying at the bottom, in dp, when its height was never read on a screen. */
@@ -91,8 +94,11 @@ sealed interface Area {
 
     data class Single(val app: Int) : Area
 
-    /** Two apps side by side, [driver] on the driver's side with [share] of the width. */
-    data class Split(val driver: Int, val other: Int, val share: Float) : Area
+    /**
+     * Two apps side by side, [driver] on the driver's side with [share] of the width; [fullscreen]
+     * over the whole car screen, the sidebar hidden (a film beside navigation).
+     */
+    data class Split(val driver: Int, val other: Int, val share: Float, val fullscreen: Boolean = false) : Area
 
     /** [floating] drawn small over [base], its top-left corner at [x], [y]. */
     data class Floating(val base: Int, val floating: Int, val x: Int, val y: Int) : Area
@@ -103,6 +109,10 @@ sealed interface Area {
      */
     data class Fullscreen(val app: Int, val floating: Int? = null, val x: Int = 0, val y: Int = 0) : Area
 }
+
+/** [this] area covers the whole car screen, the sidebar hidden: one app, or a split. */
+val Area.isFullscreen: Boolean
+    get() = this is Area.Fullscreen || (this is Area.Split && fullscreen)
 
 /** The app in a floating window in [this] area, over another or over a full-screen one. */
 val Area.floatingSlot: Int?
@@ -154,40 +164,43 @@ fun layers(g: Geometry, area: Area, splitArrows: Boolean = false): List<Layer> {
             area.floating?.let { floatingLayers(g, it, area.x, area.y, out) }
         }
         is Area.Single -> out += Layer(Target.App(area.app), a)
-        is Area.Split -> {
-            val driverWidth = ((a.width - g.gapPx) * area.share).roundToInt()
-            val driver: Box
-            val other: Box
-            if (g.side == Side.LEFT) {
-                driver = Box(a.left, a.top, a.left + driverWidth, a.bottom)
-                other = Box(driver.right + g.gapPx, a.top, a.right, a.bottom)
-            } else {
-                driver = Box(a.right - driverWidth, a.top, a.right, a.bottom)
-                other = Box(a.left, a.top, driver.left - g.gapPx, a.bottom)
-            }
-            out += Layer(Target.App(area.driver), driver)
-            out += Layer(Target.App(area.other), other)
-            // Over both apps' near edges, so a finger finds it although the gap itself is narrow.
-            val gapLeft = minOf(driver.right, other.right)
-            val reach = g.dp(DIVIDER_REACH_DP)
-            out += Layer(Target.Divider, Box(gapLeft - reach, a.top, gapLeft + g.gapPx + reach, a.bottom))
-            if (splitArrows) {
-                val size = g.dp(SPLIT_ARROW_DP)
-                val space = g.dp(SPLIT_ARROW_SPACE_DP)
-                val top = a.top + (a.height - size) / 2
-                for (left in listOf(true, false)) {
-                    if (splitShareMoved(g, area.share, left) == area.share) continue
-                    val x = if (left) gapLeft - space - size else gapLeft + g.gapPx + space
-                    out += Layer(Target.SplitArrow(left), Box(x, top, x + size, top + size))
-                }
-            }
-        }
+        is Area.Split -> splitLayers(g.forArea(area), area, splitArrows, out)
         is Area.Floating -> {
             out += Layer(Target.App(area.base), a)
             floatingLayers(g, area.floating, area.x, area.y, out)
         }
     }
     return out
+}
+
+/** A split's two apps, the divider between them and, with [splitArrows], its arrows. */
+private fun splitLayers(g: Geometry, area: Area.Split, splitArrows: Boolean, out: MutableList<Layer>) {
+    val a = g.appArea
+    val driverWidth = ((a.width - g.gapPx) * area.share).roundToInt()
+    val driver: Box
+    val other: Box
+    if (g.side == Side.LEFT) {
+        driver = Box(a.left, a.top, a.left + driverWidth, a.bottom)
+        other = Box(driver.right + g.gapPx, a.top, a.right, a.bottom)
+    } else {
+        driver = Box(a.right - driverWidth, a.top, a.right, a.bottom)
+        other = Box(a.left, a.top, driver.left - g.gapPx, a.bottom)
+    }
+    out += Layer(Target.App(area.driver), driver)
+    out += Layer(Target.App(area.other), other)
+    // Over both apps' near edges, so a finger finds it although the gap itself is narrow.
+    val gapLeft = minOf(driver.right, other.right)
+    val reach = g.dp(DIVIDER_REACH_DP)
+    out += Layer(Target.Divider, Box(gapLeft - reach, a.top, gapLeft + g.gapPx + reach, a.bottom))
+    if (!splitArrows) return
+    val size = g.dp(SPLIT_ARROW_DP)
+    val space = g.dp(SPLIT_ARROW_SPACE_DP)
+    val top = a.top + (a.height - size) / 2
+    for (left in listOf(true, false)) {
+        if (splitShareMoved(g, area.share, left) == area.share) continue
+        val x = if (left) gapLeft - space - size else gapLeft + g.gapPx + space
+        out += Layer(Target.SplitArrow(left), Box(x, top, x + size, top + size))
+    }
 }
 
 /** A floating window and its handle above it, kept inside the app area. */

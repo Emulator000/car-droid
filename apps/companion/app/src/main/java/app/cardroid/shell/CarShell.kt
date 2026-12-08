@@ -38,6 +38,7 @@ import app.cardroid.core.shell.Side
 import app.cardroid.core.shell.Target
 import app.cardroid.core.shell.TouchRouter
 import app.cardroid.core.shell.floatingSlot
+import app.cardroid.core.shell.isFullscreen
 import app.cardroid.core.shell.layers
 import app.cardroid.core.shell.splitShareAt
 import app.cardroid.core.shell.SPLIT_ARROW_DP
@@ -265,12 +266,12 @@ class CarShell(
     }
 
     private fun onImmersive(slot: Int, hidden: Boolean) {
-        val full = policy.area as? Area.Fullscreen
-        if (hidden && full == null) {
+        val full = policy.area.isFullscreen
+        if (hidden && !full) {
             policy.fullscreen(slot, true)
-            appFullscreen = policy.area is Area.Fullscreen
+            appFullscreen = policy.area.isFullscreen
             if (appFullscreen) layout()
-        } else if (!hidden && full != null && full.app == slot && appFullscreen) {
+        } else if (!hidden && full && appFullscreen && slot == policy.fullscreenCandidate()) {
             policy.fullscreen(slot, false)
             layout()
         }
@@ -415,7 +416,7 @@ class CarShell(
             post {
                 val slot = policy.fullscreenCandidate() ?: return@post
                 policy.fullscreen(slot, true)
-                sidebarFullscreen = policy.area is Area.Fullscreen
+                sidebarFullscreen = policy.area.isFullscreen
                 layout()
             }
         }
@@ -1010,11 +1011,10 @@ class CarShell(
 
     /** A key (Back) for the app in front, or the shell when the launcher shows. */
     fun key(keycode: Int, down: Boolean) {
-        val full = policy.area as? Area.Fullscreen
-        if (keycode == KeyEvent.KEYCODE_BACK && full != null && sidebarFullscreen) {
+        if (keycode == KeyEvent.KEYCODE_BACK && policy.area.isFullscreen && sidebarFullscreen) {
             // Back leaves the sidebar's full screen instead of reaching the app.
             if (!down) {
-                policy.fullscreen(full.app, false)
+                policy.fullscreenCandidate()?.let { policy.fullscreen(it, false) }
                 layout()
             }
             return
@@ -1181,7 +1181,7 @@ class CarShell(
     private fun layout() {
         // An app on show leaves the settings page: Home comes back to the launcher.
         if (policy.area != Area.Launcher) settingsOpen = false
-        if (policy.area !is Area.Fullscreen) {
+        if (!policy.area.isFullscreen) {
             sidebarFullscreen = false
             appFullscreen = false
         }
@@ -1385,7 +1385,7 @@ class CarShell(
                 dividerDragged = true
                 splitArrows = false
                 handler.removeCallbacks(hideSplitArrows)
-                policy.resizeSplit(splitShareAt(geometry, p.x))
+                policy.resizeSplit(splitShareAt(geometry.forArea(policy.area), p.x))
                 current = layersNow()
                 compositor.show(draws(current))
             }
@@ -1396,7 +1396,7 @@ class CarShell(
                     showSplitArrows(!splitArrows)
                     return
                 }
-                policy.resizeSplit(splitShareAt(geometry, p.x))
+                policy.resizeSplit(splitShareAt(geometry.forArea(policy.area), p.x))
                 SplitSetting.save(context, policy.savedShare)
                 AppLog.i(TAG) { "split dragged to ${(policy.area as? Area.Split)?.share}" }
                 layout()

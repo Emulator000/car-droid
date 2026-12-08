@@ -127,6 +127,10 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
   floating window button puts it back beside the other app. When the app under it goes full
   screen (a video's own full-screen button, or the rail's), the floating window stays over it,
   for navigation over a passenger's film.
+- **Full screen** hides the rail; Back (the car's, or the round arrow inside Android Auto) brings
+  it back. In a split both apps stay side by side over the whole screen, navigation beside a
+  passenger's film. To watch the film alone, leave split screen first and tap the film on the
+  rail, then full screen.
 - **Android Auto's map** (with *Android Auto's map in the launcher* on): alone it is Android Auto's
   full map, at its own size. Beside another app or floating, it is Android Auto's small card, as
   in Android Auto's own split: it does not drag, and a touch opens the full map. The split button

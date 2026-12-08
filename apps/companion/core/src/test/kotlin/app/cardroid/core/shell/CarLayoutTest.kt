@@ -55,6 +55,27 @@ class CarLayoutTest {
     }
 
     @Test
+    fun a_full_screen_split_covers_the_rails_place_too() {
+        // 0.4 of the screen less the gap (1272) is 509: the driver's app from the very edge.
+        val full = Area.Split(driver = 1, other = 2, share = 0.4f, fullscreen = true)
+        val l = layers(left, full)
+        assertEquals(Box(0, 0, 509, 720), boxOf(l, Target.App(1)))
+        assertEquals(Box(517, 0, 1280, 720), boxOf(l, Target.App(2)))
+        val r = layers(right, full)
+        assertEquals(Box(771, 0, 1280, 720), boxOf(r, Target.App(1)))
+        assertEquals(Box(0, 0, 763, 720), boxOf(r, Target.App(2)))
+        // The rail at the bottom: the apps reach the screen's bottom edge.
+        val bottom = Geometry(800, 480, 160, Side.LEFT, bottomRailPx = 80)
+        assertEquals(480, boxOf(layers(bottom, full), Target.App(1)).bottom)
+        // The divider follows a finger over the whole width.
+        assertEquals(0.5f, splitShareAt(left.forArea(full), 640), 0.002f)
+        assertEquals(left, left.forArea(full.copy(fullscreen = false)))
+        assertEquals(true, full.isFullscreen)
+        assertEquals(false, full.copy(fullscreen = false).isFullscreen)
+        assertEquals(true, Area.Fullscreen(1).isFullscreen)
+    }
+
+    @Test
     fun the_split_divider_covers_the_gap_and_gives_the_share_a_finger_asks() {
         // The gap is 562..570; the divider reaches 24 dp over each app beside it.
         val l = layers(left, Area.Split(driver = 1, other = 2, share = 0.4f))

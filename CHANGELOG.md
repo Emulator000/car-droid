@@ -2,6 +2,12 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.8
+
+- **Full screen keeps the split.** In split screen, full screen (the rail's button or a video's
+  own) hides the rail and keeps both apps side by side over the whole screen: navigation for the
+  driver beside the passenger's film. To watch the film alone, leave split screen first. (#9)
+
 ## 0.1.7
 
 - **Continue beside your apps.** Where the car's screen is wide enough, the launcher lies in two

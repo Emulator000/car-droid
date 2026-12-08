@@ -86,7 +86,6 @@ class ShellPolicyTest {
     @Test
     fun fullscreen_video_covers_the_whole_screen_and_returns() {
         val p = ShellPolicy(g)
-        val m = p.open(maps, navigation = true)
         val y = p.open(youtube, navigation = false)
         p.fullscreen(y, true)
         assertEquals(Area.Fullscreen(y), p.area)
@@ -94,17 +93,68 @@ class ShellPolicyTest {
         assertEquals(listOf(Target.Shell, Target.App(y)), layers(g, p.area).map { it.target })
         assertEquals(Box(0, 0, 1280, 720), layers(g, p.area).last().box)
         p.fullscreen(y, false)
-        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        assertEquals(Area.Single(y), p.area)
         // Only an app on screen can go full screen, and closing it leaves full screen.
         p.fullscreen(99, true)
-        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
+        assertEquals(Area.Single(y), p.area)
         p.fullscreen(y, true)
         p.closed(y)
-        assertEquals(Area.Single(m), p.area)
+        assertEquals(Area.Launcher, p.area)
         // Home leaves full screen too.
-        p.fullscreen(m, true)
+        val s = p.open(spotify, navigation = false)
+        p.fullscreen(s, true)
         p.home()
         assertEquals(Area.Launcher, p.area)
+    }
+
+    @Test
+    fun full_screen_keeps_a_split_over_the_whole_screen() {
+        val p = ShellPolicy(g)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        // The film's full screen (its own button or the rail's): the rail goes, navigation stays beside it.
+        p.fullscreen(y, true)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f, fullscreen = true), p.area)
+        assertEquals(true, p.area.isFullscreen)
+        assertEquals(listOf(true, true), p.running().map { it.visible })
+        val l = layers(g, p.area)
+        assertEquals(listOf(Target.Shell, Target.App(m), Target.App(y), Target.Divider), l.map { it.target })
+        assertEquals(Box(0, 0, 840, 720), l[1].box)
+        assertEquals(Box(848, 0, 1280, 720), l[2].box)
+        assertEquals(y, p.fullscreenCandidate())
+        // Its size changes there as anywhere, and stays once the rail is back.
+        p.moveSplit(left = true)
+        p.fullscreen(y, false)
+        val back = p.area as Area.Split
+        assertEquals(Triple(m, y, false), Triple(back.driver, back.other, back.fullscreen))
+        assertEquals(0.6f, back.share, 0.001f)
+        // An app opened leaves full screen, as one of the two closing does.
+        p.fullscreen(y, true)
+        val s = p.open(spotify, navigation = false)
+        assertEquals(false, p.area.isFullscreen)
+        p.fullscreen(s, true)
+        assertEquals(true, p.area.isFullscreen)
+        p.closed(y)
+        assertEquals(Area.Single(s), p.area)
+    }
+
+    @Test
+    fun a_full_screen_split_too_narrow_for_two_shows_the_app_in_front_full_screen() {
+        val p = ShellPolicy(card)
+        val m = p.open(maps, navigation = true)
+        val y = p.open(youtube, navigation = false)
+        assertEquals(Area.Single(y), p.area)
+        // Not even the rail's place makes room for two: the film alone, full screen.
+        p.fullscreen(y, true)
+        assertEquals(Area.Fullscreen(y), p.area)
+        // The whole area again: the split, still full screen.
+        p.resize(wide)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f, fullscreen = true), p.area)
+        p.resize(card)
+        p.fullscreen(y, false)
+        assertEquals(Area.Single(y), p.area)
+        p.resize(wide)
+        assertEquals(Area.Split(driver = m, other = y, share = 0.66f), p.area)
     }
 
     @Test
