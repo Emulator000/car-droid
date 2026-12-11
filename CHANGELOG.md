@@ -2,6 +2,13 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.10
+
+- **Back no longer closes a playing app.** Leaving a song's or a video's full-screen player with
+  Back brings the rail back at once, and an app that plays stays on the car even when Back would
+  close it: before, a second Back could close YouTube Music while the song played on. An app that
+  closes on Back now also leaves the car cleanly instead of its last picture. (#11)
+
 ## 0.1.9
 
 - **Layouts.** Go Home from a split screen and save it under Layouts in the launcher: one tap

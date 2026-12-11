@@ -104,6 +104,11 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
      * versions, and some players have no session. The shell holds MEDIA_CONTENT_CONTROL, which
      * shows every app's sessions, and MODIFY_AUDIO_ROUTING, which shows every player's app.
      */
+    // A finished app's task stays listed for seconds, empty: only one with an activity counts.
+    override fun displayHasTasks(displayId: Int): Boolean = runCatching {
+        runningTasks().any { displayOf(it) == displayId && it.numActivities > 0 && it.topActivity != null }
+    }.getOrDefault(true)
+
     override fun playingPackages(): Array<String> {
         val playing = mutableSetOf<String>()
         runCatching { playing += sessionsPlaying() }.onFailure { Log.w(TAG, "media sessions", it) }

@@ -135,7 +135,10 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
 - **Full screen** hides the rail; Back (the car's, or the round arrow inside Android Auto) brings
   it back. In a split both apps stay side by side over the whole screen, navigation beside a
   passenger's film. To watch the film alone, leave split screen first and tap the film on the
-  rail, then full screen.
+  rail, then full screen. When an app went full screen by itself (a video's or a song's own
+  full-screen player), its Back leaves it and the rail comes back at once.
+- **Back** goes to the app you touched last. An app that is playing (music, a podcast) stays on
+  the car even when Back would close it, as on its first screen: it opens again and plays on.
 - **Android Auto's map** (with *Android Auto's map in the launcher* on): alone it is Android Auto's
   full map, at its own size. Beside another app or floating, it is Android Auto's small card, as
   in Android Auto's own split: it does not drag, and a touch opens the full map. The split button

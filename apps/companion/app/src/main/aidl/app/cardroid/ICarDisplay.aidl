@@ -78,6 +78,9 @@ interface ICarDisplay {
     // The packages playing media now (a media session playing or buffering), as Android's media
     // controls see them: an app playing keeps its display on when it leaves the car's screen.
     String[] playingPackages() = 32;
+    // Whether an app still has a task on the display (after a Back, which may have closed it):
+    // asked directly, as Android before 14 never says a display went empty.
+    boolean displayHasTasks(int displayId) = 33;
     // Ends the helper.
     void destroy() = 16777114;
 }

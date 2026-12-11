@@ -270,6 +270,8 @@ class CarShell(
     private fun onImmersive(slot: Int, hidden: Boolean) {
         val full = policy.area.isFullscreen
         if (hidden && !full) {
+            // Just left with Back: the app is still leaving its own full screen.
+            if (SystemClock.uptimeMillis() < immersiveHoldUntilMs) return
             policy.fullscreen(slot, true)
             appFullscreen = policy.area.isFullscreen
             if (appFullscreen) layout()
@@ -1139,6 +1141,43 @@ class CarShell(
         }
         val target = front?.displayId ?: shellDisplay
         runCatching { helper.injectKey(target, keycode, down) }
+        if (keycode == KeyEvent.KEYCODE_BACK && !down && front != null) afterBack(front)
+    }
+
+    /** The display that last got Back from the car, and when: a Back may close its app. */
+    private var backTo = -1
+    private var backAtMs = 0L
+
+    /** Until then a full-screen app's Back holds: the shell does not go full screen again meanwhile. */
+    private var immersiveHoldUntilMs = 0L
+
+    /**
+     * Back went to [s]'s app. Full screen of the app's own (a video, an expanded player) ends at
+     * once with it, the rail back without waiting for the next check: before, the driver saw no
+     * change for up to a second, pressed again, and the second Back closed the app. A Back that
+     * closes an app anyway is seen to: Android before 14 never says its display went empty.
+     */
+    private fun afterBack(s: Slot) {
+        backTo = s.displayId
+        backAtMs = SystemClock.uptimeMillis()
+        val slot = slots.entries.firstOrNull { it.value === s }?.key
+        if (appFullscreen && policy.area.isFullscreen && slot != null && slot == policy.fullscreenCandidate()) {
+            immersiveHoldUntilMs = backAtMs + IMMERSIVE_HOLD_MS
+            policy.fullscreen(slot, false)
+            layout()
+        }
+        AppLog.i(TAG) { "Back to ${s.pkg}" }
+        val id = s.displayId
+        handler.postDelayed({
+            if (released || slots.values.none { it.displayId == id }) return@postDelayed
+            watcher.execute {
+                val has = runCatching { helper.displayHasTasks(id) }.onFailure { AppLog.w(TAG, "display $id: tasks unknown", it) }.getOrNull()
+                if (has == false) {
+                    AppLog.i(TAG) { "${s.pkg} closed on Back" }
+                    handler.post { displayEmptied(id) }
+                }
+            }
+        }, BACK_CHECK_MS)
     }
 
     fun release() {
@@ -1273,12 +1312,31 @@ class CarShell(
         val slot = slots.entries.firstOrNull { it.value.displayId == displayId }?.key ?: return
         // The phone's desktop is never empty of its own will: it stays until Home.
         if (slots[slot]?.pkg == DESKTOP) return
+        if (keepAfterBack(slot, displayId)) return
         policy.closed(slot)
         slots.remove(slot)?.let {
             runCatching { helper.releaseDisplay(it.displayId) }
             compositor.releaseSource(slot)
         }
         layout()
+    }
+
+    /**
+     * An app that closed itself on the car's Back while it plays (music at its first screen, which
+     * a phone's Back leaves): it opens again on its display, playing on, rather than leave the car,
+     * as Android Auto's own media apps stay. True when it does.
+     */
+    private fun keepAfterBack(slot: Int, displayId: Int): Boolean {
+        if (displayId != backTo || SystemClock.uptimeMillis() - backAtMs > BACK_CLOSE_MS) return false
+        val s = slots[slot] ?: return false
+        if (s.source >= 0 || s.pkg.startsWith("site:") || s.pkg == DESKTOP) return false
+        val playing = runCatching { helper.playingPackages().toSet() }.getOrDefault(emptySet())
+        if (s.pkg !in playing) return false
+        val component = launchComponent(s.pkg) ?: return false
+        backTo = -1
+        val started = runCatching { helper.startOnDisplay(component, displayId) }.getOrDefault(false)
+        AppLog.i(TAG) { "${s.pkg} closed on Back while playing: ${if (started) "opened again on the car" else "could not open again"}" }
+        return started
     }
 
     /** Sizes the displays for the policy's area, tells the compositor and the sidebar. */
@@ -1645,6 +1703,15 @@ class CarShell(
         /** How far a press on the divider moves before it drags rather than taps (a tap on the move shakes). */
         private const val DIVIDER_SLOP_DP = 12
         private const val IMMERSIVE_EVERY_MS = 1_000L
+
+        /** After a full-screen app's Back, how long its full screen is not taken up again. */
+        private const val IMMERSIVE_HOLD_MS = 2_500L
+
+        /** When the shell looks whether a Back closed its app (Android before 14 does not say). */
+        private const val BACK_CHECK_MS = 900L
+
+        /** A display emptied this soon after a Back to it: that Back closed its app. */
+        private const val BACK_CLOSE_MS = 3_000L
         private const val CAR_SCREEN_EVERY = 5
         /** About six pictures a second of Android Auto's map: a map, not a film. */
         private const val MAP_CAPTURE_MS = 160
