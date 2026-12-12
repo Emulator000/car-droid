@@ -27,6 +27,7 @@
                 <action android:name="app.cardroid.dev.SPLIT" />
                 <action android:name="app.cardroid.dev.FLOAT" />
                 <action android:name="app.cardroid.dev.HOME" />
+                <action android:name="app.cardroid.dev.BACK" />
                 <action android:name="app.cardroid.dev.FULLSCREEN" />
                 <action android:name="app.cardroid.dev.ANDROID_AUTO_MAP" />
                 <action android:name="app.cardroid.dev.PERFORMANCE" />

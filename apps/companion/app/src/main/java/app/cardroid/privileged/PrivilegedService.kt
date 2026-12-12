@@ -98,17 +98,52 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
         }.onFailure { Log.w(TAG, "orientation requests on display $displayId", it) }
     }
 
+    // A finished app's task stays listed for seconds, empty: only one with an activity counts.
+    override fun displayHasTasks(displayId: Int): Boolean = runCatching {
+        runningTasks().any { displayOf(it) == displayId && it.numActivities > 0 && it.topActivity != null }
+    }.getOrDefault(true)
+
+    private val backKeeper = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
+        Thread(r, "cardroid-back").apply { isDaemon = true }
+    }
+    private val keptOnBack = mutableMapOf<Int, java.util.concurrent.ScheduledFuture<*>>()
+
+    /**
+     * Back at an app's last screen sends it behind the home screen on a phone, but only when the
+     * home screen opened it: since Android 14 an app opened any other way, as the car's are, is
+     * finished instead, its player with it. Android asks the task organizer first; a task marked
+     * there stays as it is. Marked for [KEEP_ON_BACK_MS] only: moved to the phone's screen later,
+     * the app's Back must work there as ever.
+     */
+    @Synchronized
+    override fun keepOnBack(displayId: Int): Boolean = runCatching {
+        val tokens = runningTasks().filter { displayOf(it) == displayId }.map { it.javaClass.getField("token").get(it)!! }
+        tokens.forEach { interceptLastBack(it, true) }
+        keptOnBack.remove(displayId)?.cancel(false)
+        keptOnBack[displayId] = backKeeper.schedule({
+            tokens.forEach { token -> runCatching { interceptLastBack(token, false) } }
+        }, KEEP_ON_BACK_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
+        tokens.isNotEmpty()
+    }.onFailure { Log.w(TAG, "keep on Back, display $displayId", it) }.getOrDefault(false)
+
+    private fun interceptLastBack(token: Any, on: Boolean) {
+        val tasks = taskOrganizer()
+        tasks.javaClass.getMethod("setInterceptBackPressedOnTaskRoot", Class.forName("android.window.WindowContainerToken"), Boolean::class.javaPrimitiveType)
+            .invoke(tasks, token, on)
+    }
+
+    private fun taskOrganizer(): Any {
+        val atm = service("activity_task", "android.app.IActivityTaskManager")
+        val windows = atm.javaClass.getMethod("getWindowOrganizerController").invoke(atm)!!
+        return windows.javaClass.getMethod("getTaskOrganizerController").invoke(windows)!!
+    }
+
     /**
      * The packages playing now: a media session playing (or buffering, seeking), or a media player
      * sounding. Either alone was not enough: the session call is hidden and changes between
      * versions, and some players have no session. The shell holds MEDIA_CONTENT_CONTROL, which
      * shows every app's sessions, and MODIFY_AUDIO_ROUTING, which shows every player's app.
      */
-    // A finished app's task stays listed for seconds, empty: only one with an activity counts.
-    override fun displayHasTasks(displayId: Int): Boolean = runCatching {
-        runningTasks().any { displayOf(it) == displayId && it.numActivities > 0 && it.topActivity != null }
-    }.getOrDefault(true)
-
     override fun playingPackages(): Array<String> {
         val playing = mutableSetOf<String>()
         runCatching { playing += sessionsPlaying() }.onFailure { Log.w(TAG, "media sessions", it) }
@@ -281,9 +316,7 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
                     task = runningTasks().firstOrNull { it.taskId == taskId } ?: return@thread
                 }
                 val token = task.javaClass.getField("token").get(task)
-                val atm = service("activity_task", "android.app.IActivityTaskManager")
-                val windows = atm.javaClass.getMethod("getWindowOrganizerController").invoke(atm)
-                val tasks = windows.javaClass.getMethod("getTaskOrganizerController").invoke(windows)
+                val tasks = taskOrganizer()
                 tasks.javaClass.getMethod("restartTaskTopActivityProcessIfVisible", Class.forName("android.window.WindowContainerToken"))
                     .invoke(tasks, token)
                 Log.i(TAG, "task $taskId $why: restarted for its new screen's density")
@@ -945,6 +978,12 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
 
         /** How long after a move the app is restarted: once it shows on its new screen. */
         const val RESTART_AFTER_MOVE_MS = 700L
+
+        /**
+         * How long after the car's Back its app is kept from closing. Android holds a key up to 5 s
+         * for a display whose window has no focus yet (another app just closed), then drops it.
+         */
+        const val KEEP_ON_BACK_MS = 6_000L
 
         /** A moved app not seen yet (the phone locked) is looked at again this often, this many times (2 minutes). */
         const val RESTART_WAIT_MS = 2_000L

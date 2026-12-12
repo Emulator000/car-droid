@@ -33,6 +33,7 @@ import app.cardroid.core.shell.fillFit
 import app.cardroid.core.shell.largeScreenDpi
 import app.cardroid.core.shell.Geometry
 import app.cardroid.core.shell.Layer
+import app.cardroid.core.shell.OwnFullscreen
 import app.cardroid.core.shell.ShellPolicy
 import app.cardroid.core.shell.Side
 import app.cardroid.core.shell.Target
@@ -52,6 +53,7 @@ import app.cardroid.core.shell.smallWindow
 import app.cardroid.core.shell.closestIcon
 import app.cardroid.core.shell.iconDistance
 import app.cardroid.core.shell.iconGrid
+import androidx.core.content.edit
 import androidx.core.graphics.drawable.toBitmap
 import app.cardroid.core.side.SideMsg
 import app.cardroid.core.sites.Engine
@@ -165,6 +167,8 @@ class CarShell(
 
     /** Full screen because the app hid its system bars (its own full-screen video). */
     private var appFullscreen = false
+    private val prefs by lazy { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    private val ownFullscreen by lazy { OwnFullscreen(prefs.getStringSet(BACK_CLOSERS, null).orEmpty().toSet()) }
     private val watcher = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     /** Set by release(): callbacks queued before it find the shell gone and do nothing. */
@@ -269,9 +273,8 @@ class CarShell(
 
     private fun onImmersive(slot: Int, hidden: Boolean) {
         val full = policy.area.isFullscreen
-        if (hidden && !full) {
-            // Just left with Back: the app is still leaving its own full screen.
-            if (SystemClock.uptimeMillis() < immersiveHoldUntilMs) return
+        val takes = ownFullscreen.takes(slot, hidden)
+        if (takes && !full) {
             policy.fullscreen(slot, true)
             appFullscreen = policy.area.isFullscreen
             if (appFullscreen) layout()
@@ -367,6 +370,7 @@ class CarShell(
                 val slot = policy.running().firstOrNull { it.pkg == pkg }?.slot
                 if (slot != null) {
                     AppLog.i(TAG) { "closing $pkg" }
+                    ownFullscreen.gone(slot)
                     policy.closed(slot)
                     slots.remove(slot)?.let { s ->
                         runCatching { helper.releaseDisplay(s.displayId) }
@@ -1118,12 +1122,17 @@ class CarShell(
         if (keycode == KeyEvent.KEYCODE_BACK && policy.area.isFullscreen && sidebarFullscreen) {
             // Back leaves the sidebar's full screen instead of reaching the app.
             if (!down) {
-                policy.fullscreenCandidate()?.let { policy.fullscreen(it, false) }
+                policy.fullscreenCandidate()?.let {
+                    policy.fullscreen(it, false)
+                    // An app that hides the bars as well would take the screen back at the next check.
+                    ownFullscreen.left(it)
+                }
                 layout()
             }
             return
         }
-        val front = frontSlot()?.let { slots[it] }
+        val frontSlot = frontSlot()
+        val front = frontSlot?.let { slots[it] }
         // Nothing open (the launcher): Back has nothing to go back from, and would only close the
         // launcher's own screen. From the settings page it goes back to the launcher.
         if (keycode == KeyEvent.KEYCODE_BACK && (front == null || policy.area == Area.Launcher)) {
@@ -1139,34 +1148,57 @@ class CarShell(
             toKey(SideMsg.Key(keycode, down, longpress = false))
             return
         }
-        val target = front?.displayId ?: shellDisplay
-        runCatching { helper.injectKey(target, keycode, down) }
-        if (keycode == KeyEvent.KEYCODE_BACK && !down && front != null) afterBack(front)
+        if (keycode == KeyEvent.KEYCODE_BACK && front != null) {
+            if (down) backHeld = !beforeBack(frontSlot, front)
+            if (!backHeld) runCatching { helper.injectKey(front.displayId, keycode, down) }
+            if (!down) afterBack(frontSlot, front)
+            return
+        }
+        runCatching { helper.injectKey(front?.displayId ?: shellDisplay, keycode, down) }
     }
 
     /** The display that last got Back from the car, and when: a Back may close its app. */
     private var backTo = -1
     private var backAtMs = 0L
 
-    /** Until then a full-screen app's Back holds: the shell does not go full screen again meanwhile. */
-    private var immersiveHoldUntilMs = 0L
+    /** The Back being pressed only ends full screen: the app does not get it. */
+    private var backHeld = false
+
+    /** The shell shows [slot]'s app full screen because the app took the whole screen itself. */
+    private fun inOwnFullscreen(slot: Int) = appFullscreen && policy.area.isFullscreen && slot == policy.fullscreenCandidate()
 
     /**
-     * Back went to [s]'s app. Full screen of the app's own (a video, an expanded player) ends at
-     * once with it, the rail back without waiting for the next check: before, the driver saw no
-     * change for up to a second, pressed again, and the second Back closed the app. A Back that
-     * closes an app anyway is seen to: Android before 14 never says its display went empty.
+     * Back is about to go to [s]'s app: false when the app must not get it. One that plays, or that
+     * is in its own full screen, is kept from closing on it: closed and opened again, a music app
+     * could lose its song and play nothing more.
      */
-    private fun afterBack(s: Slot) {
-        backTo = s.displayId
-        backAtMs = SystemClock.uptimeMillis()
-        val slot = slots.entries.firstOrNull { it.value === s }?.key
-        if (appFullscreen && policy.area.isFullscreen && slot != null && slot == policy.fullscreenCandidate()) {
-            immersiveHoldUntilMs = backAtMs + IMMERSIVE_HOLD_MS
+    private fun beforeBack(slot: Int, s: Slot): Boolean {
+        val full = inOwnFullscreen(slot)
+        if (!ownFullscreen.backReaches(slot, s.pkg, full)) return false
+        if (s.pkg.startsWith("site:") || s.pkg == DESKTOP) return true
+        val playing = s.pkg in runCatching { helper.playingPackages().toSet() }.getOrDefault(emptySet())
+        val kept = (full || playing) && runCatching { helper.keepOnBack(s.displayId) }.getOrDefault(false)
+        AppLog.i(TAG) { "Back for ${s.pkg}: full screen of its own $full, playing $playing, kept from closing $kept" }
+        return true
+    }
+
+    /**
+     * Back was pressed for [s]'s app. Full screen of the app's own (a video, an expanded player)
+     * ends at once with it, the rail back without waiting for the next check. A Back that closes
+     * an app anyway is seen to: Android before 14 never says its display went empty.
+     */
+    private fun afterBack(slot: Int, s: Slot) {
+        if (inOwnFullscreen(slot)) {
+            ownFullscreen.left(slot)
             policy.fullscreen(slot, false)
             layout()
         }
-        AppLog.i(TAG) { "Back to ${s.pkg}" }
+        if (backHeld) {
+            AppLog.i(TAG) { "Back ends ${s.pkg}'s full screen only: it closes on Back there" }
+            return
+        }
+        backTo = s.displayId
+        backAtMs = SystemClock.uptimeMillis()
         val id = s.displayId
         handler.postDelayed({
             if (released || slots.values.none { it.displayId == id }) return@postDelayed
@@ -1313,6 +1345,7 @@ class CarShell(
         // The phone's desktop is never empty of its own will: it stays until Home.
         if (slots[slot]?.pkg == DESKTOP) return
         if (keepAfterBack(slot, displayId)) return
+        ownFullscreen.gone(slot)
         policy.closed(slot)
         slots.remove(slot)?.let {
             runCatching { helper.releaseDisplay(it.displayId) }
@@ -1332,6 +1365,11 @@ class CarShell(
         if (s.source >= 0 || s.pkg.startsWith("site:") || s.pkg == DESKTOP) return false
         val playing = runCatching { helper.playingPackages().toSet() }.getOrDefault(emptySet())
         if (s.pkg !in playing) return false
+        if (ownFullscreen.closedOnBack(slot, s.pkg)) {
+            AppLog.i(TAG) { "${s.pkg} closes on Back in its full screen: from now on Back only ends the full screen" }
+            prefs.edit { putStringSet(BACK_CLOSERS, ownFullscreen.closers) }
+        }
+        ownFullscreen.gone(slot)
         val component = launchComponent(s.pkg) ?: return false
         backTo = -1
         val started = runCatching { helper.startOnDisplay(component, displayId) }.getOrDefault(false)
@@ -1704,8 +1742,10 @@ class CarShell(
         private const val DIVIDER_SLOP_DP = 12
         private const val IMMERSIVE_EVERY_MS = 1_000L
 
-        /** After a full-screen app's Back, how long its full screen is not taken up again. */
-        private const val IMMERSIVE_HOLD_MS = 2_500L
+        private const val PREFS = "car-shell"
+
+        /** The apps seen closing on Back in their own full screen ([OwnFullscreen.closers]). */
+        private const val BACK_CLOSERS = "back-closers"
 
         /** When the shell looks whether a Back closed its app (Android before 14 does not say). */
         private const val BACK_CHECK_MS = 900L

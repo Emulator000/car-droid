@@ -81,6 +81,9 @@ interface ICarDisplay {
     // Whether an app still has a task on the display (after a Back, which may have closed it):
     // asked directly, as Android before 14 never says a display went empty.
     boolean displayHasTasks(int displayId) = 33;
+    // For the next moment Back does not close the app on the display at its last screen (false:
+    // this Android cannot); Back the app itself handles works as ever.
+    boolean keepOnBack(int displayId) = 34;
     // Ends the helper.
     void destroy() = 16777114;
 }

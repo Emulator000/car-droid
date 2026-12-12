@@ -2,6 +2,16 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.11
+
+- **Back really keeps a playing app open.** 0.1.10 opened a playing app again after Back had
+  closed it, and YouTube Music could then lose its song and play nothing more. Now Back does not
+  close it: the player and its song go on as they were. Should an app close itself all the same,
+  it opens again once, and from then on Back only leaves its full screen. (#11)
+- **Back from an app's full screen brings the rail back for good.** The screen no longer goes full
+  again a moment later. To close a song's player, use the player's own arrow or swipe; the rail's
+  button makes it full screen again.
+
 ## 0.1.10
 
 - **Back no longer closes a playing app.** Leaving a song's or a video's full-screen player with

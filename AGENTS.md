@@ -174,8 +174,8 @@ drifts). Accepting Android SDK licences is the user's decision, never an agent's
   `/data/local/tmp/cardroid-helper.log`.
 - **Test hooks** (debug and staging builds, shell user only): `adb shell am broadcast -n
   app.cardroid/.stream.DevControlReceiver -a app.cardroid.dev.<ACTION>` with MIRROR,
-  BACK_TO_ANDROID_AUTO, OPEN (`--es pkg <package>`), SPLIT, FLOAT, HOME, FULLSCREEN, PAIR, PAIR_CODE,
-  START_HELPER, ANDROID_AUTO_MAP, PERFORMANCE, INSIDE_ANDROID_AUTO, ANDROID_AUTO_TAP,
+  BACK_TO_ANDROID_AUTO, OPEN (`--es pkg <package>`), SPLIT, FLOAT, HOME, BACK, FULLSCREEN, PAIR,
+  PAIR_CODE, START_HELPER, ANDROID_AUTO_MAP, PERFORMANCE, INSIDE_ANDROID_AUTO, ANDROID_AUTO_TAP,
   ANDROID_AUTO_WIDTH, DEBUG_LOG and KEY_LOG.
 - **The car shell without a car**: `adb shell am start -n app.cardroid/.demo.CarDemoActivity --ei
   width 1280 --ei height 720 --ei dpi 160` draws the real car shell on the phone's screen (needs the
