@@ -175,6 +175,9 @@
     <!-- The same setting while no layout is saved: how to save one. -->
     <string name="car_settings_start_none">Go Home from a split screen and tap Save under Layouts in the launcher: it can then open by itself when Car Droid starts.</string>
     <string name="car_settings_start_launcher">Launcher</string>
+    <!-- Setting: apps that only know an upright phone fill their place on the car instead of a narrow strip. -->
+    <string name="car_settings_fill_title">Apps fill the screen</string>
+    <string name="car_settings_fill_summary">Apps made only for an upright phone use their whole place on the car, too. Off, they stay upright and narrow. Takes effect the next time an app opens there.</string>
     <!-- Above the settings that matter only with a Car Droid key in the car (full screen). -->
     <string name="car_settings_key_section">With a Car Droid key</string>
     <!-- The buttons either side of the sound and picture slider: the picture waits less, or more, for the sound. -->

@@ -116,6 +116,8 @@
     <string name="car_settings_start_summary">البدء من واجهة التطبيقات أو بأحد تخطيطاتك المحفوظة.</string>
     <string name="car_settings_start_none">من شاشة مقسّمة، ارجع إلى الرئيسية واضغط حفظ تحت التخطيطات في واجهة التطبيقات: بعدها يمكن أن يُفتح تلقائيًا عند بدء Car Droid.</string>
     <string name="car_settings_start_launcher">واجهة التطبيقات</string>
+    <string name="car_settings_fill_title">التطبيقات تملأ الشاشة</string>
+    <string name="car_settings_fill_summary">حتى التطبيقات المصمّمة للهاتف بالوضع العمودي فقط تستخدم مساحتها كاملة في السيارة. عند الإيقاف: تبقى عمودية وضيّقة. يسري ذلك عند فتح التطبيق في السيارة في المرة التالية.</string>
     <string name="car_settings_key_section">مع محوّل Car Droid</string>
     <string name="car_settings_sound_shorter">انتظار أقصر</string>
     <string name="car_settings_sound_longer">انتظار أطول</string>

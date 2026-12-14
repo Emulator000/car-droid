@@ -172,6 +172,12 @@ drifts). Accepting Android SDK licences is the user's decision, never an agent's
   debugging. By hand: `adb shell "CLASSPATH=$(adb shell pm path app.cardroid | cut -d: -f2) nohup
   app_process / app.cardroid.helper.HelperMain >/dev/null 2>&1 &"`. Its starts are logged in
   `/data/local/tmp/cardroid-helper.log`.
+- **Portrait-only apps** fill their place on the car (`core/shell/AppShape.kt`): from Android 16 the
+  display itself ignores apps' shapes, where the phone has that call switched on; on 14 and 15 the
+  helper turns on Android's compatibility changes for the app while its display exists and off
+  again after. Android keeps those over a restart, so the apps are listed in
+  `/data/local/tmp/cardroid-filled-apps` for the next helper to clean up. Each version takes another
+  way: after a change there, try an emulator of each (14, 15, 16 and newer).
 - **Test hooks** (debug and staging builds, shell user only): `adb shell am broadcast -n
   app.cardroid/.stream.DevControlReceiver -a app.cardroid.dev.<ACTION>` with MIRROR,
   BACK_TO_ANDROID_AUTO, OPEN (`--es pkg <package>`), SPLIT, FLOAT, HOME, BACK, FULLSCREEN, PAIR,

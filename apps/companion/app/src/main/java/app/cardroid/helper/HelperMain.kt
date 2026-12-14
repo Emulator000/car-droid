@@ -83,6 +83,8 @@ object HelperMain {
                 Log.e(TAG, "another helper runs already", it)
                 exitProcess(0)
             }
+            // Before any app asks: what the last helper had no time to undo.
+            service.resetLeftFilling()
             // Each hand-over runs on its own: one stuck with an app that was dying (its provider
             // never answering) kept every later request unanswered, and the restarted app without
             // a helper. A newer request goes ahead once the stuck one is HAND_OVER_MS old.

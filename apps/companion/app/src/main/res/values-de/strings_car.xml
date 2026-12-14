@@ -108,6 +108,8 @@
     <string name="car_settings_start_summary">Mit dem Launcher beginnen oder mit einem deiner gespeicherten Layouts.</string>
     <string name="car_settings_start_none">Tippe in einem geteilten Bildschirm auf Startbildschirm und dann im Launcher unter Layouts auf Speichern: Dann kann es sich beim Start von Car Droid von selbst öffnen.</string>
     <string name="car_settings_start_launcher">Launcher</string>
+    <string name="car_settings_fill_title">Apps füllen den Bildschirm</string>
+    <string name="car_settings_fill_summary">Auch Apps, die nur für das Hochformat gemacht sind, nutzen im Auto ihren ganzen Platz. Aus: Sie bleiben hochkant und schmal. Gilt, sobald eine App dort das nächste Mal geöffnet wird.</string>
     <string name="car_settings_key_section">Mit Car-Droid-Stick</string>
     <string name="car_settings_sound_shorter">Kürzer warten</string>
     <string name="car_settings_sound_longer">Länger warten</string>

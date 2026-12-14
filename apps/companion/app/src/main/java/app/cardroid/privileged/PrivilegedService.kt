@@ -11,6 +11,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
+import android.hardware.display.VirtualDisplayConfig
 import android.hardware.input.InputManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -26,6 +27,11 @@ import android.view.Surface
 import app.cardroid.ICarDisplay
 import app.cardroid.ICarDisplayListener
 import app.cardroid.core.reflect.listenerProxy
+import app.cardroid.core.shell.ANY_ORIENTATION
+import app.cardroid.core.shell.ANY_ORIENTATION_TO_USER
+import app.cardroid.core.shell.FORCE_RESIZE
+import app.cardroid.core.shell.UNDEFINED_ORIENTATION_TO_NOSENSOR
+import app.cardroid.core.shell.shapeChanges
 import kotlin.system.exitProcess
 
 /**
@@ -58,7 +64,7 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
 
     // The flags include hidden ones (touch, trusted, own group, ...): on purpose, with the shell's rights.
     @SuppressLint("WrongConstant")
-    override fun createDisplay(surface: Surface, width: Int, height: Int, densityDpi: Int, systemDecorations: Boolean): Int {
+    override fun createDisplay(surface: Surface, width: Int, height: Int, densityDpi: Int, systemDecorations: Boolean, fill: Boolean): Int {
         var flags = DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC or
             DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION or
             DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY or
@@ -72,16 +78,116 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
         // On a virtual device of its own (as Android Auto's display is), the car display has its
         // own power group: the phone may lock and sleep while the car keeps it. Otherwise, a
         // display in the phone's group, which the app has to keep awake.
-        val vd = (if (android.os.Build.VERSION.SDK_INT >= 34) runCatching { onVirtualDevice(surface, width, height, densityDpi, flags and FLAG_OWN_DISPLAY_GROUP.inv()) } else null)
-            ?.onFailure { Log.w(TAG, "no virtual device, using a plain display", it) }
-            ?.getOrNull()
-            ?: displayManager.createVirtualDisplay("Car Droid", width, height, densityDpi, surface, flags)
+        var ignoresShapes = false
+        val vd = if (android.os.Build.VERSION.SDK_INT >= 34) {
+            runCatching {
+                val config = displayConfig(surface, width, height, densityDpi, flags and FLAG_OWN_DISPLAY_GROUP.inv(), fill)
+                onVirtualDevice(config).also { ignoresShapes = ignoresShapes(config) }
+            }.getOrElse {
+                Log.w(TAG, "no virtual device, using a plain display", it)
+                val config = displayConfig(surface, width, height, densityDpi, flags, fill)
+                ignoresShapes = ignoresShapes(config)
+                displayManager.createVirtualDisplay(config)!!
+            }
+        } else {
+            displayManager.createVirtualDisplay("Car Droid", width, height, densityDpi, surface, flags)
+        }
         val id = vd.display.displayId
         keepLandscape(id)
         displays[id] = vd
         densities[id] = densityDpi
-        Log.i(TAG, "car display $id: ${width}x$height/$densityDpi, group ${displayGroupOf(id)}")
+        val changes = if (fill) shapeChanges(android.os.Build.VERSION.SDK_INT, ignoresShapes, knowsAnyToUser) else emptyList()
+        if (changes.isNotEmpty()) fillers[id] = Filler(changes)
+        Log.i(TAG, "car display $id: ${width}x$height/$densityDpi, group ${displayGroupOf(id)}, " + when {
+            !fill -> "apps keep their shape"
+            ignoresShapes -> "apps fill it"
+            changes.isNotEmpty() -> "apps fill it by changes $changes"
+            else -> "portrait apps stay upright on this Android"
+        })
         return id
+    }
+
+    /**
+     * A display's configuration; with [fill] one that ignores the orientation, the aspect ratio and
+     * the fixed size its apps ask for (a system call of Android 16's, not there on every phone).
+     */
+    @androidx.annotation.RequiresApi(34)
+    private fun displayConfig(surface: Surface, width: Int, height: Int, dpi: Int, flags: Int, fill: Boolean): VirtualDisplayConfig {
+        val builder = VirtualDisplayConfig.Builder("Car Droid", width, height, dpi).setSurface(surface).setFlags(flags)
+        if (fill) runCatching {
+            builder.javaClass.getMethod("setIgnoreActivitySizeRestrictions", Boolean::class.javaPrimitiveType).invoke(builder, true)
+        }
+        return builder.build()
+    }
+
+    /** Whether Android takes [config]'s wish to ignore its apps' shapes: the call may be there and switched off. */
+    @androidx.annotation.RequiresApi(34)
+    private fun ignoresShapes(config: VirtualDisplayConfig): Boolean =
+        runCatching { config.javaClass.getMethod("isIgnoreActivitySizeRestrictions").invoke(config) as Boolean }.getOrDefault(false)
+
+    private val knowsAnyToUser: Boolean by lazy {
+        runCatching { android.content.pm.ActivityInfo::class.java.getField("OVERRIDE_ANY_ORIENTATION_TO_USER") }.isSuccess
+    }
+
+    /** A display its apps fill through Android's compatibility [changes], and the [apps] they are on for. */
+    private class Filler(val changes: List<Long>) {
+        val apps = mutableSetOf<String>()
+    }
+
+    private val fillers = java.util.concurrent.ConcurrentHashMap<Int, Filler>()
+
+    /** Before [pkg] opens on the display: its screens read the changes as they are made. */
+    private fun fillWith(pkg: String, displayId: Int) {
+        val filler = fillers[displayId] ?: return
+        synchronized(filledApps) {
+            if (!filler.apps.add(pkg)) return
+            filledApps.remember(pkg)
+            for (change in filler.changes) compat("enable", change, pkg)
+        }
+    }
+
+    /** The display is gone: the changes go too, unless another display has the app. */
+    private fun stopFilling(displayId: Int) {
+        val filler = fillers.remove(displayId) ?: return
+        synchronized(filledApps) {
+            for (pkg in filler.apps) {
+                if (fillers.values.any { pkg in it.apps }) continue
+                for (change in filler.changes) compat("reset", change, pkg)
+                filledApps.forget(pkg)
+            }
+        }
+    }
+
+    /** Android keeps these changes over a restart: what a helper that ended suddenly left on goes off. */
+    fun resetLeftFilling() = synchronized(filledApps) {
+        for (pkg in filledApps.all()) {
+            for (change in listOf(ANY_ORIENTATION_TO_USER, ANY_ORIENTATION, UNDEFINED_ORIENTATION_TO_NOSENSOR, FORCE_RESIZE)) compat("reset", change, pkg)
+            filledApps.forget(pkg)
+        }
+    }
+
+    private fun compat(what: String, change: Long, pkg: String) {
+        runCatching { command("am", "compat", what, "--no-kill", change.toString(), pkg) }
+            .onSuccess { Log.i(TAG, it.trim()) }
+            .onFailure { Log.w(TAG, "compat $what $change $pkg", it) }
+    }
+
+    private val filledApps = FilledApps()
+
+    /** The apps with changes on, in a file of the shell's, for the next helper ([resetLeftFilling]). */
+    private class FilledApps {
+        private val file = java.io.File(FILLED_APPS)
+
+        fun all(): List<String> = runCatching { file.readLines().filter { it.isNotBlank() } }.getOrDefault(emptyList())
+
+        fun remember(pkg: String) = write(all() + pkg)
+
+        fun forget(pkg: String) = write(all() - pkg)
+
+        private fun write(apps: List<String>) {
+            runCatching { if (apps.isEmpty()) file.delete() else file.writeText(apps.distinct().joinToString("\n")) }
+                .onFailure { Log.w(TAG, "filled apps", it) }
+        }
     }
 
     /**
@@ -214,15 +320,11 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
     private var virtualDevice: Any? = null
 
     @androidx.annotation.RequiresApi(34)
-    private fun onVirtualDevice(surface: Surface, width: Int, height: Int, dpi: Int, flags: Int): VirtualDisplay {
+    private fun onVirtualDevice(config: VirtualDisplayConfig): VirtualDisplay {
         val device = virtualDevice ?: createVirtualDevice().also { virtualDevice = it }
-        val config = android.hardware.display.VirtualDisplayConfig.Builder("Car Droid", width, height, dpi)
-            .setSurface(surface)
-            .setFlags(flags)
-            .build()
         val create = device.javaClass.getMethod(
             "createVirtualDisplay",
-            android.hardware.display.VirtualDisplayConfig::class.java,
+            VirtualDisplayConfig::class.java,
             java.util.concurrent.Executor::class.java,
             VirtualDisplay.Callback::class.java,
         )
@@ -442,6 +544,7 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
             return
         }
         displays.remove(displayId)?.release()
+        stopFilling(displayId)
     }
 
     override fun injectMotion(displayId: Int, action: Int, ids: IntArray, xs: FloatArray, ys: FloatArray, downTimeMs: Long) {
@@ -507,6 +610,7 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
      * that do not match an app's own intent filters (YouTube Studio enforces it).
      */
     override fun startOnDisplay(component: String, displayId: Int): Boolean {
+        fillWith(component.substringBefore('/'), displayId)
         // An app already open on another screen (the phone's, most often) keeps its task there and
         // would come back to it instead of the car's display: move that task over first.
         val moved = moveTaskHere(component, displayId)
@@ -543,13 +647,17 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
         }.onFailure { Log.w(TAG, "move task of $pkg", it) }.getOrNull()
     }
 
-    override fun startViewOnDisplay(component: String, uri: String, displayId: Int): Boolean = am(
-        // An existing task of that app on the display takes the address (singleTask), else a new one.
-        "start", "--display", displayId.toString(), "-f", "0x10000000",
-        "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", uri, "-n", component,
-    )
+    override fun startViewOnDisplay(component: String, uri: String, displayId: Int): Boolean {
+        fillWith(component.substringBefore('/'), displayId)
+        return am(
+            // An existing task of that app on the display takes the address (singleTask), else a new one.
+            "start", "--display", displayId.toString(), "-f", "0x10000000",
+            "-a", "android.intent.action.VIEW", "-c", "android.intent.category.BROWSABLE", "-d", uri, "-n", component,
+        )
+    }
 
     override fun startTypedOnDisplay(component: String, action: String, type: String, displayId: Int): Boolean {
+        fillWith(component.substringBefore('/'), displayId)
         // The app open on the phone's own screen comes over with its task, as startOnDisplay does.
         moveTaskHere(component, displayId)
         return am("start", "--display", displayId.toString(), "-f", "0x10000000", "-a", action, "-t", type, "-n", component)
@@ -911,6 +1019,7 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
     override fun destroy() {
         displays.values.forEach { it.release() }
         displays.clear()
+        fillers.keys.toList().forEach(::stopFilling)
         exitProcess(0)
     }
 
@@ -969,6 +1078,9 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
             android.media.session.PlaybackState.STATE_REWINDING,
         )
         const val SHELL_PACKAGE = "com.android.shell"
+
+        /** Beside the helper's log, where the shell may write. */
+        const val FILLED_APPS = "/data/local/tmp/cardroid-filled-apps"
 
         /** Car Droid's own package: its launcher on the car is never restarted. */
         const val APP_PACKAGE = "app.cardroid"

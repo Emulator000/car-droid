@@ -55,10 +55,11 @@ import app.cardroid.ui.LocalBrand
 /**
  * Car Droid's settings on the car, in the launcher's place (the rail's gear): what makes sense to
  * change from the car's seat, at a car's touch sizes, and the way to the phone's own settings.
- * The launcher's layout and updates always; inside Android Auto passenger use, which turns off
- * here but turns on only on the phone, behind its own question (this is the driver's screen). With
- * a key (full screen) also the picture's wait for the sound, performance mode, Android Auto's map
- * in the launcher and the way into Android Auto instead, which inside it have nothing to act on.
+ * The launcher's layout, whether apps fill their place, and updates always; inside Android Auto
+ * passenger use, which turns off here but turns on only on the phone, behind its own question (this
+ * is the driver's screen). With a key (full screen) also the picture's wait for the sound,
+ * performance mode, Android Auto's map in the launcher and the way into Android Auto instead, which
+ * inside it have nothing to act on.
  */
 @Composable
 internal fun CarSettings(insideAndroidAuto: Boolean) {
@@ -96,6 +97,14 @@ internal fun CarSettings(insideAndroidAuto: Boolean) {
             }
             LayoutCard()
             StartCard()
+            // Android before 14 has no way to make a portrait-only app fill a wide display.
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                var fill by remember { mutableStateOf(FillSetting.on(context)) }
+                SwitchCard(stringResource(R.string.car_settings_fill_title), stringResource(R.string.car_settings_fill_summary), fill) {
+                    fill = it
+                    FillSetting.set(context, it)
+                }
+            }
             if (insideAndroidAuto) PassengerCard()
             UpdatesCard()
             if (!insideAndroidAuto) {

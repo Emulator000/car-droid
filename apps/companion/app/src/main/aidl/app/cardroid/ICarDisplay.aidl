@@ -6,8 +6,9 @@ import app.cardroid.ICarDisplayListener;
 
 // The calls that need the shell user's rights, run by PrivilegedService in the app's helper.
 interface ICarDisplay {
-    // A display of the car shell rendering into `surface`; returns its display id.
-    int createDisplay(in Surface surface, int width, int height, int densityDpi, boolean systemDecorations) = 1;
+    // A display of the car shell rendering into `surface`; returns its display id. With `fill` its
+    // apps fill it whatever shape they ask for (a portrait-only app too), where Android can.
+    int createDisplay(in Surface surface, int width, int height, int densityDpi, boolean systemDecorations, boolean fill) = 1;
     void releaseDisplay(int displayId) = 2;
     // A touch on the car display (MotionEvent action, pointer ids and positions).
     void injectMotion(int displayId, int action, in int[] ids, in float[] xs, in float[] ys, long downTimeMs) = 3;

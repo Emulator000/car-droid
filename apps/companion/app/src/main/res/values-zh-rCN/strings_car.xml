@@ -106,6 +106,8 @@
     <string name="car_settings_start_summary">从启动器开始，或使用你保存的某个布局。</string>
     <string name="car_settings_start_none">在分屏时返回主页，然后在启动器的“布局”下点按“保存”：之后它就可以在 Car Droid 启动时自动打开。</string>
     <string name="car_settings_start_launcher">启动器</string>
+    <string name="car_settings_fill_title">应用铺满屏幕</string>
+    <string name="car_settings_fill_summary">仅支持手机竖屏的应用在车上也会占满整个区域。关闭时：它们保持竖屏，显示为窄条。下次在车上打开应用时生效。</string>
     <string name="car_settings_key_section">使用 Car Droid 适配器时</string>
     <string name="car_settings_sound_shorter">缩短等待</string>
     <string name="car_settings_sound_longer">延长等待</string>

@@ -30,6 +30,7 @@ import app.cardroid.core.shell.view
 import app.cardroid.core.shell.Rail
 import app.cardroid.core.shell.Box
 import app.cardroid.core.shell.fillFit
+import app.cardroid.core.shell.fillsItsPlace
 import app.cardroid.core.shell.largeScreenDpi
 import app.cardroid.core.shell.Geometry
 import app.cardroid.core.shell.Layer
@@ -137,7 +138,7 @@ class CarShell(
     private val router = TouchRouter()
     private val slots = HashMap<Int, Slot>()
     private val shellSurface = compositor.newSource(SHELL, spec.width, spec.height)
-    val shellDisplay = helper.createDisplay(shellSurface, spec.width, spec.height, dpi, false)
+    val shellDisplay = helper.createDisplay(shellSurface, spec.width, spec.height, dpi, false, false)
 
     /** The split's two arrows side by side, drawn once at the size the car shows them ([drawSplitArrows]). */
     private val arrowSurface = compositor.newSource(ARROWS, 2, 1)
@@ -1244,7 +1245,15 @@ class CarShell(
      */
     private fun densityFor(pkg: String, w: Int, h: Int) = if (pkg.startsWith("site:")) largeScreenDpi(w, h, dpi) else dpi
 
-    /** Shows [pkg] (starting [component] on a new display), or the phone's desktop. */
+    /** Whether [pkg] fills its place on the car even when it is made for an upright phone only. */
+    private fun fills(pkg: String) = fillsItsPlace(FillSetting.on(context), game = isGame(pkg), desktop = pkg == DESKTOP)
+
+    private fun isGame(pkg: String) = runCatching {
+        val app = context.packageManager.getApplicationInfo(pkg, 0)
+        @Suppress("DEPRECATION")
+        app.category == ApplicationInfo.CATEGORY_GAME || app.flags and ApplicationInfo.FLAG_IS_GAME != 0
+    }.getOrDefault(false)
+
     /**
      * [component]'s app in a window, started with [action] on [type] even when it is already open:
      * the dialer goes to its call history wherever it was.
@@ -1262,6 +1271,7 @@ class CarShell(
         Recent.add(context, pkg)
     }
 
+    /** Shows [pkg] (starting [component] on a new display), or the phone's desktop. */
     private fun openApp(pkg: String, component: String?) {
         val known = policy.running().any { it.pkg == pkg }
         val slot = policy.open(pkg, isNavigation(pkg))
@@ -1410,7 +1420,7 @@ class CarShell(
             } else if (s == null) {
                 val surface = compositor.newSource(target.slot, w, h)
                 val density = densityFor(pkg, w, h)
-                val id = helper.createDisplay(surface, w, h, density, pkg == DESKTOP)
+                val id = helper.createDisplay(surface, w, h, density, pkg == DESKTOP, fills(pkg))
                 if (id < 0) {
                     compositor.releaseSource(target.slot)
                     continue

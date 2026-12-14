@@ -2,6 +2,14 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.12
+
+- **Apps made for an upright phone fill the car's screen.** An app that only knows an upright
+  phone was a narrow strip in the middle of the car's screen, with black on both sides. Now it uses
+  its whole place, alone or in a split screen, and many such apps then show their wide layout.
+  Should an app look wrong that way, turn off *Apps fill the screen* in Car Droid's settings on the
+  car. Games keep their own shape. Needs Android 14 or newer on the phone. (#12)
+
 ## 0.1.11
 
 - **Back really keeps a playing app open.** 0.1.10 opened a playing app again after Back had

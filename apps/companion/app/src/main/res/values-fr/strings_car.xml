@@ -110,6 +110,8 @@
     <string name="car_settings_start_summary">Commencer par le launcher, ou par l’une de vos dispositions enregistrées.</string>
     <string name="car_settings_start_none">Depuis un écran partagé, revenez à Accueil et touchez Enregistrer sous Dispositions dans le launcher : elle pourra ensuite s’ouvrir seule au démarrage de Car Droid.</string>
     <string name="car_settings_start_launcher">Launcher</string>
+    <string name="car_settings_fill_title">Les applications remplissent l’écran</string>
+    <string name="car_settings_fill_summary">Même les applications conçues uniquement pour un téléphone en portrait occupent toute leur place dans la voiture. Désactivé : elles restent en portrait, étroites. S’applique à la prochaine ouverture d’une application.</string>
     <string name="car_settings_key_section">Avec une clé Car Droid</string>
     <string name="car_settings_sound_shorter">Attendre moins</string>
     <string name="car_settings_sound_longer">Attendre plus</string>

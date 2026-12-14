@@ -110,6 +110,8 @@
     <string name="car_settings_start_summary">Inizia dal launcher o con uno dei layout salvati.</string>
     <string name="car_settings_start_none">Da uno schermo diviso torna alla Home e tocca Salva sotto Layout nel launcher: potrà poi aprirsi da solo all’avvio di Car Droid.</string>
     <string name="car_settings_start_launcher">Launcher</string>
+    <string name="car_settings_fill_title">Le app riempiono lo schermo</string>
+    <string name="car_settings_fill_summary">Anche le app fatte solo per il telefono in verticale usano tutto il loro spazio in auto. Se disattivato, restano verticali e strette. Vale dalla prossima apertura dell’app in auto.</string>
     <string name="car_settings_key_section">Con una chiavetta Car Droid</string>
     <string name="car_settings_sound_shorter">Attesa più breve</string>
     <string name="car_settings_sound_longer">Attesa più lunga</string>
