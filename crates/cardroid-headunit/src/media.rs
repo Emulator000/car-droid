@@ -75,6 +75,13 @@ impl HeadUnit {
                         }
                         Sink::Audio(_) => None,
                     };
+                    if video.is_some() && self.frames_on_stopped_stream > 0 {
+                        tracing::warn!(
+                            frames = self.frames_on_stopped_stream,
+                            "video came on a stopped stream before this start"
+                        );
+                        self.frames_on_stopped_stream = 0;
+                    }
                     self.media.entry(channel).or_default().session_id = Some(start.session_id);
                     let e = match sink {
                         Sink::Video => {
@@ -106,6 +113,14 @@ impl HeadUnit {
             }
             MEDIA_DATA | MEDIA_CODEC_CONFIG => {
                 let Some(session_id) = self.media.get(&channel).and_then(|s| s.session_id) else {
+                    // A radio shows a stopped stream's pictures no longer: some show a screen of
+                    // their own when they come back to it (from a reverse camera).
+                    if let Sink::Video = sink {
+                        if self.frames_on_stopped_stream == 0 {
+                            tracing::warn!("video on a stopped stream");
+                        }
+                        self.frames_on_stopped_stream += 1;
+                    }
                     return vec![event(HuEvent::Error {
                         channel,
                         id: msg.id,

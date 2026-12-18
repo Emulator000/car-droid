@@ -12,7 +12,11 @@
 //!
 //! Full screen replaces only the pictures: the companion's frames go into the phone's stream on
 //! the car's video channel ([`VideoSplice`]); the phone loses its focus on its own link, the car
-//! sees no setup, start, focus request or ping. Pure state machine: no I/O.
+//! sees no setup, focus request or ping. The car's stream stays started meanwhile (the phone's
+//! stop and start, answers to the focus it lost and got back, stay on the key): when the car
+//! shows a screen of its own (a reverse camera) the key stops and starts it as a phone does, and
+//! back to Android Auto the car hears it stopped before the phone's start. Pure state machine:
+//! no I/O.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -89,6 +93,11 @@ pub struct Relay {
     /// The car shows a screen of its own, such as a reverse camera (its latest video focus,
     /// once it sent one): it gets no pictures until it gives the screen back, as from a phone.
     car_screen: bool,
+    /// The last start of the video stream the car got (its configuration index), and whether
+    /// its stream is started now. A car coming back from its own screen to a stopped stream may
+    /// show a notice of its own instead of the picture.
+    car_start: Option<aap::Start>,
+    car_stream: bool,
     policy: DrivingPolicy,
     allowed: Option<bool>,
     night: bool,
@@ -141,6 +150,8 @@ impl Relay {
             video_window: 0,
             projected: false,
             car_screen: false,
+            car_start: None,
+            car_stream: false,
             policy,
             allowed: None,
             night: false,
@@ -359,12 +370,14 @@ impl Relay {
                         } else {
                             // The phone's focus is the relay's to give while full screen.
                             if self.projected {
+                                self.start_car_stream(out);
                                 self.restart_side_video(out);
                             } else {
                                 tracing::info!(
                                     "the car shows its own screen: no pictures meanwhile"
                                 );
                                 self.pipe.reset();
+                                self.stop_car_stream(out);
                             }
                             return None;
                         }
@@ -575,7 +588,25 @@ impl Relay {
                             s.r#type == aap::MediaCodecType::MediaCodecVideoH264Bp as i32
                         });
                     }
-                    MEDIA_START => self.phone_video_start(&mut msg, now, out),
+                    MEDIA_START => {
+                        self.phone_video_start(&mut msg, now, out);
+                        if full_screen {
+                            // The car's stream carries the companion's pictures.
+                            return None;
+                        }
+                        // A stream that went on through full screen stops first, as a phone's
+                        // does before it starts again.
+                        self.stop_car_stream(out);
+                        self.car_start = aap::Start::decode(&msg.body[..]).ok();
+                        self.car_stream = self.car_start.is_some();
+                    }
+                    MEDIA_STOP => {
+                        if full_screen {
+                            // The phone lost its focus to full screen: the car's stream goes on.
+                            return None;
+                        }
+                        self.car_stream = false;
+                    }
                     MEDIA_DATA => {
                         let ts = msg.body.first_chunk::<8>().map(|b| u64::from_be_bytes(*b));
                         if full_screen {
@@ -951,6 +982,10 @@ impl Relay {
         if !self.keep_phone {
             self.phone_focus(false, out);
         }
+        // The pictures go into a started stream, wherever the phone's stood.
+        if self.projected {
+            self.start_car_stream(out);
+        }
         self.sync_ui_config(out);
         self.send_side(SideMsg::Control(ControlCode::RequestKeyframe), out);
     }
@@ -992,6 +1027,34 @@ impl Relay {
             });
         }
         self.send_side(SideMsg::Control(ControlCode::RequestKeyframe), out);
+    }
+
+    /// The car's video stream stops, as a phone's does when the car takes the screen.
+    fn stop_car_stream(&mut self, out: &mut Vec<Action>) {
+        if let Some(video) = self.channel(ChannelRole::Video)
+            && self.car_stream
+        {
+            self.car_stream = false;
+            out.push(Action::ToCar(Message::raw(video, MEDIA_STOP, Vec::new())));
+        }
+    }
+
+    /// The car's video stream starts again in its last configuration, a session after the last
+    /// one, as a phone's does when it gets the screen back (the pictures follow).
+    fn start_car_stream(&mut self, out: &mut Vec<Action>) {
+        if self.car_stream {
+            return;
+        }
+        let (Some(video), Some(last)) = (self.channel(ChannelRole::Video), self.car_start) else {
+            return;
+        };
+        let start = aap::Start {
+            session_id: last.session_id.saturating_add(1),
+            configuration_index: last.configuration_index,
+        };
+        self.car_start = Some(start);
+        self.car_stream = true;
+        out.push(Action::ToCar(Message::proto(video, MEDIA_START, &start)));
     }
 
     /// The phone's video focus, on the phone's link only.

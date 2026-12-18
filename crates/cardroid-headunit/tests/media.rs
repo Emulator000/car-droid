@@ -203,6 +203,22 @@ fn video_restart_emits_second_started() {
     assert_eq!(ack.session_id, 8);
 }
 
+/// A radio takes no pictures on a stream the phone stopped: none is acknowledged.
+#[test]
+fn video_on_a_stopped_stream_is_not_taken() {
+    let mut hu = headunit();
+    setup(
+        &mut hu,
+        ch::VIDEO,
+        aap::MediaCodecType::MediaCodecVideoH264Bp,
+    );
+    start(&mut hu, ch::VIDEO, 7);
+    hu.on_message(Message::raw(ch::VIDEO, MEDIA_STOP, Vec::new()));
+    let out = hu.on_message(data(ch::VIDEO, 1, &[0, 0, 0, 1, 0x65]));
+    assert!(sends(&out).is_empty());
+    assert!(matches!(events(&out)[..], [HuEvent::Error { .. }]));
+}
+
 #[test]
 fn focus_request_echoes_mode() {
     let mut hu = headunit();

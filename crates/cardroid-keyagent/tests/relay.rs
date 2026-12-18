@@ -694,7 +694,9 @@ fn the_cars_own_screen_during_full_screen_keeps_the_phone_out() {
     rig.full_screen(1_000, 5);
     let out = rig.car(radio_focus(rig.video, NATIVE), 1_500);
     assert!(focus_to_phone(&out, rig.video).is_empty());
-    assert!(to_car(&out).is_empty());
+    // Only the stream's stop, as a phone's, no pictures.
+    assert_eq!(stream_to_car(&out, rig.video), vec![None]);
+    assert_eq!(to_car(&out).len(), 1);
     let out = rig.car(radio_focus(rig.video, PROJECTED), 2_000);
     assert!(focus_to_phone(&out, rig.video).is_empty());
     assert!(
@@ -705,9 +707,8 @@ fn the_cars_own_screen_during_full_screen_keeps_the_phone_out() {
 }
 
 /// The reverse camera during full screen: a phone sends no video while the car shows its own
-/// screen, and starts again from its configuration and a keyframe when the car gives it back.
-/// The key does the same with the companion's stream (some radios show a notice of their own
-/// after a reverse if the key kept sending pictures meanwhile).
+/// screen, and starts its stream again, from its configuration and a keyframe, when the car
+/// gives it back. The key does the same with the companion's stream.
 #[test]
 fn while_the_car_shows_its_own_screen_it_gets_no_pictures() {
     let mut rig = Rig::new(AgentConfig::default());
@@ -739,10 +740,124 @@ fn while_the_car_shows_its_own_screen_it_gets_no_pictures() {
         .filter(|m| m.channel == rig.video)
         .collect();
     let ids: Vec<u16> = pictures.iter().map(|m| m.id).collect();
-    assert_eq!(ids, vec![MEDIA_CODEC_CONFIG, MEDIA_DATA, MEDIA_DATA]);
-    assert_eq!(pictures[0].body, SIDE_CONFIG);
-    assert_eq!(&pictures[1].body[8..], SIDE_IDR);
-    assert_eq!(&pictures[2].body[8..], SIDE_P);
+    assert_eq!(
+        ids,
+        vec![MEDIA_START, MEDIA_CODEC_CONFIG, MEDIA_DATA, MEDIA_DATA]
+    );
+    assert_eq!(pictures[1].body, SIDE_CONFIG);
+    assert_eq!(&pictures[2].body[8..], SIDE_IDR);
+    assert_eq!(&pictures[3].body[8..], SIDE_P);
+}
+
+fn stop(channel: u8) -> Message {
+    Message::raw(channel, MEDIA_STOP, Vec::new())
+}
+
+/// The car's video stream as the car sees it: its starts (session, index) and stops, in order.
+fn stream_to_car(actions: &[Action], video: u8) -> Vec<Option<(i32, u32)>> {
+    to_car(actions)
+        .iter()
+        .filter(|m| m.channel == video && (m.id == MEDIA_START || m.id == MEDIA_STOP))
+        .map(|m| {
+            (m.id == MEDIA_START).then(|| {
+                let s = aap::Start::decode_from(m);
+                (s.session_id, s.configuration_index)
+            })
+        })
+        .collect()
+}
+
+/// A phone that loses its video focus stops its stream. During full screen the car keeps
+/// getting pictures in that stream: it must not hear it stopped, or a radio coming back from
+/// its own screen (a reverse camera) finds Android Auto's video stopped and shows a notice of
+/// its own instead of the picture.
+#[test]
+fn full_screen_keeps_the_cars_video_stream_started() {
+    let mut rig = Rig::new(AgentConfig::default());
+    rig.full_screen(1_000, 5);
+    let from = rig.out.len();
+    rig.phone(stop(rig.video), 1_600);
+    assert_eq!(stream_to_car(&rig.out[from..], rig.video), vec![]);
+    rig.side(side_video(false, false, SIDE_P), 1_700);
+    assert_eq!(rig.r.mode(), Mode::Mirror);
+}
+
+/// The reverse camera during full screen, as a phone's stream goes through it: stopped while
+/// the car shows its own screen, started again (the same configuration) when the car gives it
+/// back, then the configuration and a keyframe.
+#[test]
+fn the_cars_own_screen_stops_and_starts_the_stream_as_a_phone_does() {
+    let mut rig = Rig::new(AgentConfig::default());
+    rig.full_screen(1_000, 5);
+    rig.phone(stop(rig.video), 1_600);
+    let from = rig.out.len();
+    rig.car(radio_focus(rig.video, NATIVE), 2_000);
+    assert_eq!(stream_to_car(&rig.out[from..], rig.video), vec![None]);
+    let from = rig.out.len();
+    rig.car(radio_focus(rig.video, PROJECTED), 3_000);
+    rig.side(side_video(false, true, SIDE_IDR), 3_040);
+    let car_got: Vec<u16> = to_car(&rig.out[from..])
+        .iter()
+        .filter(|m| m.channel == rig.video)
+        .map(|m| m.id)
+        .collect();
+    assert_eq!(car_got, vec![MEDIA_START, MEDIA_CODEC_CONFIG, MEDIA_DATA]);
+    // The phone started session 7 on index 0: the car's new session follows it.
+    assert_eq!(
+        stream_to_car(&rig.out[from..], rig.video),
+        vec![Some((8, 0))]
+    );
+}
+
+/// Back to Android Auto: the phone starts its stream again, and the car, whose stream never
+/// stopped, hears it stopped first, as after a phone's own pause.
+#[test]
+fn back_to_android_auto_the_car_gets_a_stop_then_the_phones_start() {
+    let mut rig = Rig::new(AgentConfig::default());
+    rig.full_screen(1_000, 5);
+    rig.phone(stop(rig.video), 1_600);
+    let from = rig.out.len();
+    rig.side(SideMsg::Control(ControlCode::StopMirror), 2_000);
+    rig.phone(start_index(rig.video, 8, 0), 2_001);
+    assert_eq!(
+        stream_to_car(&rig.out[from..], rig.video),
+        vec![None, Some((8, 0))]
+    );
+}
+
+/// A reverse that also ends full screen (the car reports driving): the car hears the stream
+/// stop once, at its own screen, and start once, when the phone has the screen again.
+#[test]
+fn a_reverse_that_ends_full_screen_stops_and_starts_the_stream_once() {
+    let mut rig = Rig::new(AgentConfig::default());
+    rig.full_screen(1_000, 5);
+    rig.phone(stop(rig.video), 1_600);
+    let from = rig.out.len();
+    rig.car(radio_focus(rig.video, NATIVE), 2_000);
+    rig.car(driving_batch(rig.sensor, 1), 2_100);
+    rig.out.extend(rig.r.on_tick(ms(2_200)));
+    assert_eq!(rig.r.mode(), Mode::Normal);
+    let out = rig.car(radio_focus(rig.video, PROJECTED), 4_000);
+    assert_eq!(focus_to_phone(&out, rig.video), vec![PROJECTED]);
+    rig.phone(start_index(rig.video, 8, 0), 4_001);
+    assert_eq!(
+        stream_to_car(&rig.out[from..], rig.video),
+        vec![None, Some((8, 0))]
+    );
+}
+
+/// With Android Auto drawing behind full screen (its map in the launcher) the phone starts its
+/// stream while the car shows the companion's: that start stays on the key.
+#[test]
+fn the_phones_start_during_full_screen_stays_on_the_key() {
+    let mut rig = Rig::new(AgentConfig::default());
+    rig.full_screen(1_000, 5);
+    rig.phone(stop(rig.video), 1_600);
+    let from = rig.out.len();
+    rig.side(SideMsg::Control(ControlCode::KeepAndroidAuto), 2_000);
+    rig.phone(start_index(rig.video, 8, 0), 2_001);
+    assert_eq!(stream_to_car(&rig.out[from..], rig.video), vec![]);
+    assert_eq!(rig.r.mode(), Mode::Mirror);
 }
 
 #[test]

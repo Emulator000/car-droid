@@ -22,6 +22,8 @@ pub struct HeadUnit {
     /// The car shows its own screen (`SetCamera`); video from the phone meanwhile is counted.
     pub(crate) own_screen: bool,
     pub(crate) frames_on_own_screen: u32,
+    /// Video data after the phone stopped its stream and before it started it again.
+    pub(crate) frames_on_stopped_stream: u32,
     pub(crate) mic_open: bool,
     pub(crate) mic_session: i32,
 }
@@ -61,6 +63,7 @@ impl HeadUnit {
             night: false,
             own_screen: false,
             frames_on_own_screen: 0,
+            frames_on_stopped_stream: 0,
             mic_open: false,
             mic_session: 0,
         }

@@ -143,9 +143,14 @@ drifts). Accepting Android SDK licences is the user's decision, never an agent's
   and `chmod` work. Open the file instead, as `vendor::bind` does. qemu-user does not show this.
 - **The relay.** On a key (`relay = true`) every message of the phone's session crosses to the car
   unchanged and back, and the key sends the car nothing of its own; full screen replaces only the
-  video data on the car's video channel (`splice.rs`), and sends none while the car shows its own
-  screen (a reverse camera). Keep it that way: the closer the car's link is to the stock adapter's,
-  the less a strict head unit can object to. `contrib/key/compare-links.py` checks both links match.
+  video data on the car's video channel (`splice.rs`). The car's stream stays started meanwhile:
+  the phone's stop and start (its answers to the focus full screen takes and gives back) stay on
+  the key, and while the car shows its own screen (a reverse camera) the key sends no pictures and
+  stops and starts the stream as a phone does; a radio that comes back to a stopped stream may
+  show a notice of its own instead of the picture. Keep it that way: the closer the car's link is
+  to the stock adapter's, the less a strict head unit can object to.
+  `contrib/key/compare-links.py` checks both links match; the desk car warns about video on a
+  stopped stream.
 - **One Android Auto frame per USB transfer toward the car.** A phone writes each frame on its own
   and splits large messages at 16120 bytes (`frame::MAX_FRAGMENT`); some head units read one frame
   per transfer and drop Android Auto when frames are glued or cut. The accessory writer
