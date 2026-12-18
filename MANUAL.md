@@ -148,6 +148,9 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
 - **Back** goes to the app you touched last. An app that is playing (music, a podcast) stays on
   the car even when Back would close it, as on its first screen: it stays open and plays on. One
   that closes itself all the same opens again, and from then on Back only leaves its full screen.
+- **Navigation apps that also run in Android Auto**: while Android Auto runs one, some show only
+  their list of turns on the phone, and so on the car through Car Droid (Waze does). To have its
+  map in Car Droid, hide the app in Android Auto's settings (*Customize launcher*).
 - **Android Auto's map** (with *Android Auto's map in the launcher* on): alone it is Android Auto's
   full map, at its own size. Beside another app or floating, it is Android Auto's small card, as
   in Android Auto's own split: it does not drag, and a touch opens the full map. The split button

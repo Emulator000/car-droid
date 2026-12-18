@@ -2,6 +2,18 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.13
+
+- **After a reverse, full screen comes back with the picture.** Some radios showed a notice of
+  their own after the reverse camera, such as "stop the vehicle to use Android Auto", until you
+  went back to Android Auto and to Car Droid again. Car Droid's key now restarts the car's picture
+  after the camera as a phone does. Update the key with Car Droid Flasher 0.1.13 to get it.
+- **Swipe the rail inside Android Auto.** When the rail is too long for the screen, tap its arrow
+  once, then swipe the rail up and down, until you tap something else. (#15)
+- **Waze on the car.** While Android Auto runs Waze, Waze's phone app shows only its list of turns,
+  and so does Car Droid. To have Waze's map in Car Droid, hide Waze in Android Auto's settings
+  (*Customize launcher*). (#14)
+
 ## 0.1.12
 
 - **Apps made for an upright phone fill the car's screen.** An app that only knows an upright
