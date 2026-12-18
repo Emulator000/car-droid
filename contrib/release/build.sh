@@ -16,7 +16,8 @@
 #                           built from source without udev, so it runs on any x86_64 Linux
 #   profiles/<key>/         each supported key's key.toml and vendor.toml
 #   payload/<key>/          each key's release payload (contrib/key/build.sh <key> release) without
-#                           any key's own files: the flasher makes those per chip
+#                           any key's own files (the flasher makes those per chip), with the
+#                           profile's agent.toml
 #   udev/                   the rule that gives the logged-in user the key in FEL mode
 #   licences/, README.txt, SHA256SUMS
 #
@@ -260,6 +261,11 @@ stage_payloads() {
         fi
         cp -R "$from" "$work/payload/$id"
         rm -f "$work/payload/$id/pairing.token" "$work/payload/$id/hu_cert.pem" "$work/payload/$id/hu_key.pem"
+        # The settings everyone gets are the profile's: a key's own copy in local/key/ carries its
+        # owner's edits and notes.
+        if [ -f "$work/payload/$id/agent.toml" ] && [ -f "$key/agent.toml" ]; then
+            cp "$key/agent.toml" "$work/payload/$id/agent.toml"
+        fi
     done
     payloads_staged=1
 }
