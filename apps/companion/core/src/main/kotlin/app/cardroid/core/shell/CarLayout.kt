@@ -323,17 +323,32 @@ class TouchRouter {
 }
 
 /**
+ * The rail's arrow last tapped, while no other tap on the rail came after it ([arrow], where the
+ * arrow was), and the middle of the rail's part that scrolls ([spot]), in the car screen's pixels.
+ */
+data class RailDrag(val arrow: Box, val spot: Pair<Int, Int>)
+
+/**
  * Where a drag starts inside Android Auto, which tells how far a finger moved but never where it
  * went down ([app.cardroid.core.auto.SurfaceGestures]). At the last tap [tap] while that lies on
  * an app, the launcher, the split's grip or the floating window's bar: a driver taps an app, then
- * scrolls it. After a tap on the rail or on a split arrow, buttons a drag does nothing with (Home,
- * say, which brings the launcher), or before any tap: in the middle of the app in front [front].
- * With no app on show, on the launcher's own [spot] (the middle of its apps, which side by side
- * are one half of it), else in the middle of the app area.
+ * scrolls it. After a tap on the rail's arrow ([rail]), on the rail's part that scrolls: a driver
+ * taps the arrow, then swipes the rail on. After a tap elsewhere on the rail or on a split arrow,
+ * buttons a drag does nothing with (Home, say, which brings the launcher), or before any tap: in
+ * the middle of the app in front [front]. With no app on show, on the launcher's own [spot] (the
+ * middle of its apps, which side by side are one half of it), else in the middle of the app area.
  */
-fun dragStart(g: Geometry, layers: List<Layer>, front: Int?, tap: Pair<Int, Int>?, spot: Pair<Int, Int>? = null): Pair<Int, Int> {
+fun dragStart(
+    g: Geometry,
+    layers: List<Layer>,
+    front: Int?,
+    tap: Pair<Int, Int>?,
+    spot: Pair<Int, Int>? = null,
+    rail: RailDrag? = null,
+): Pair<Int, Int> {
     if (tap != null) {
         val (x, y) = tap
+        if (rail != null && rail.arrow.contains(x, y)) return rail.spot
         when (layers.lastOrNull { it.box.contains(x, y) }?.target) {
             is Target.App, Target.Handle, Target.Divider -> return tap
             Target.Shell -> if (g.appArea.contains(x, y)) return tap

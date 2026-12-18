@@ -948,7 +948,7 @@ class CarShell(
      * the rail's buttons: see [app.cardroid.core.shell.dragStart]. Called on Android Auto's thread.
      */
     fun dragStart(tap: Pair<Int, Int>?): Pair<Int, Int> =
-        dragScene.let { app.cardroid.core.shell.dragStart(it.geometry, it.layers, it.front, tap, ShellBus.launcherDragSpot) }
+        dragScene.let { app.cardroid.core.shell.dragStart(it.geometry, it.layers, it.front, tap, ShellBus.launcherDragSpot, ShellBus.railDrag) }
 
     /**
      * Android Auto's view before the launcher changed it (true: its own split, false: the map

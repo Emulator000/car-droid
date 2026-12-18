@@ -281,6 +281,21 @@ class CarLayoutTest {
     }
 
     @Test
+    fun after_a_tap_on_the_rails_arrow_a_drag_scrolls_the_rail() {
+        // The arrow at the bottom of the rail's scrolling part, and that part's middle.
+        val rail = RailDrag(arrow = Box(0, 600, 96, 650), spot = 48 to 380)
+        val launcher = layers(left, Area.Launcher)
+        assertEquals(48 to 380, dragStart(left, launcher, null, 40 to 620, rail = rail))
+        // Over an app in front too: the swipe after the arrow is the rail's.
+        val single = layers(left, Area.Single(app = 1))
+        assertEquals(48 to 380, dragStart(left, single, 1, 40 to 620, rail = rail))
+        // A tap elsewhere since (Home) leaves the rail alone.
+        assertEquals(684 to 360, dragStart(left, launcher, null, 40 to 40, rail = rail))
+        // With no arrow tapped (the shell forgets it at the next tap on the rail), as before.
+        assertEquals(684 to 360, dragStart(left, launcher, null, 40 to 620))
+    }
+
+    @Test
     fun on_the_launcher_a_drag_with_no_place_of_its_own_goes_to_the_launchers_apps() {
         // Side by side the app area's middle is the line between the halves: the launcher says
         // where its apps are (the right half, or the left one in a right-to-left language).

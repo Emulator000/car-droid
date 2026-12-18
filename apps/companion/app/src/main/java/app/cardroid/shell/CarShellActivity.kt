@@ -4,6 +4,11 @@ package app.cardroid.shell
 import app.cardroid.debug.AppLog
 import app.cardroid.core.shell.COMPACT_RAIL_DP
 import app.cardroid.core.shell.RAIL_DP
+import app.cardroid.core.shell.RailDrag
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.input.pointer.PointerEventPass
 import android.content.Context
 import android.content.Intent
 import android.telecom.TelecomManager
@@ -298,8 +303,10 @@ private fun Sidebar(ui: ShellUi, icons: Map<String, ImageBitmap>) {
  * The rail's part that scrolls where the car screen is too short (or narrow) for all of it:
  * Android Auto gives Car Droid 400 dp of height, and every app opened adds a button. [start] sits
  * at the start (the top, or the left), [end] at the end, the free space between them. An arrow at
- * either end, there only while there is more that way, scrolls it by a tap: inside Android Auto a
- * drag starts at the last tap, not on the rail. Where the car's touches come whole a drag does too.
+ * either end, there only while there is more that way, scrolls it by a tap. Where the car's
+ * touches come whole a drag scrolls it too. Inside Android Auto a drag comes without the place it
+ * started from and starts at the last tap: after a tap on an arrow it scrolls this part
+ * ([ShellBus.railDrag]), until the next tap anywhere else on it.
  */
 @Composable
 private fun ScrollingRail(modifier: Modifier, vertical: Boolean, start: @Composable () -> Unit, end: @Composable () -> Unit) {
@@ -307,7 +314,39 @@ private fun ScrollingRail(modifier: Modifier, vertical: Boolean, start: @Composa
     val scope = rememberCoroutineScope()
     // A horizontal rail scrolls toward its start and end: left and right, mirrored right to left.
     val turn = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
-    BoxWithConstraints(modifier) {
+    // In the window's pixels, which are the car screen's: this part, and its two arrows.
+    var part by remember { mutableStateOf(Rect.Zero) }
+    val back = remember { mutableStateOf(Rect.Zero) }
+    val forward = remember { mutableStateOf(Rect.Zero) }
+    DisposableEffect(Unit) { onDispose { ShellBus.railDrag = null } }
+    fun arm(arrow: Rect) {
+        val p = part.center
+        ShellBus.railDrag = RailDrag(
+            app.cardroid.core.shell.Box(arrow.left.toInt(), arrow.top.toInt(), arrow.right.toInt(), arrow.bottom.toInt()),
+            p.x.toInt() to p.y.toInt(),
+        )
+    }
+    BoxWithConstraints(
+        modifier
+            .onGloballyPositioned { part = it.boundsInWindow() }
+            // A tap here that is not on an arrow on show ends the arrow's hold on the drags; a
+            // drag (the rail scrolled after an arrow) keeps it.
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    var moved = false
+                    while (true) {
+                        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                        if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                        if (!change.pressed) break
+                    }
+                    if (moved || ShellBus.railDrag == null) return@awaitEachGesture
+                    val at = part.topLeft + down.position
+                    val onArrow = (state.canScrollBackward && back.value.contains(at)) || (state.canScrollForward && forward.value.contains(at))
+                    if (!onArrow) ShellBus.railDrag = null
+                }
+            },
+    ) {
         val step = (if (vertical) constraints.maxHeight else constraints.maxWidth) * RAIL_SCROLL_SHARE
         if (vertical) {
             Column(
@@ -329,12 +368,14 @@ private fun ScrollingRail(modifier: Modifier, vertical: Boolean, start: @Composa
             }
         }
         if (state.canScrollBackward) {
-            RailArrow(R.drawable.ic_rail_up, if (vertical) 0f else turn, vertical, Modifier.align(if (vertical) Alignment.TopCenter else Alignment.CenterStart)) {
+            RailArrow(R.drawable.ic_rail_up, if (vertical) 0f else turn, vertical, Modifier.align(if (vertical) Alignment.TopCenter else Alignment.CenterStart).onGloballyPositioned { back.value = it.boundsInWindow() }) {
+                arm(back.value)
                 scope.launch { state.animateScrollBy(-step) }
             }
         }
         if (state.canScrollForward) {
-            RailArrow(R.drawable.ic_rail_down, if (vertical) 0f else turn, vertical, Modifier.align(if (vertical) Alignment.BottomCenter else Alignment.CenterEnd)) {
+            RailArrow(R.drawable.ic_rail_down, if (vertical) 0f else turn, vertical, Modifier.align(if (vertical) Alignment.BottomCenter else Alignment.CenterEnd).onGloballyPositioned { forward.value = it.boundsInWindow() }) {
+                arm(forward.value)
                 scope.launch { state.animateScrollBy(step) }
             }
         }

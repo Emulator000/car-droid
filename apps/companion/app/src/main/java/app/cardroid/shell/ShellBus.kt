@@ -97,6 +97,12 @@ object ShellBus {
      */
     @Volatile var launcherDragSpot: Pair<Int, Int>? = null
 
+    /**
+     * The rail's arrow tapped last, while no other tap on the rail came after it: a drag inside
+     * Android Auto then scrolls the rail (see [app.cardroid.core.shell.dragStart]).
+     */
+    @Volatile var railDrag: app.cardroid.core.shell.RailDrag? = null
+
     fun publish(ui: ShellUi) {
         state.value = ui
     }

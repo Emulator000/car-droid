@@ -115,7 +115,9 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
   (tap to bring one back), **split screen** (two apps side by side), **floating window**, **full
   screen**, the phone's **recent calls**, and **Car Droid's settings** (the gear). Apps fill the rest of the
   screen. When they do not all fit (a short screen, many apps open), an arrow at the end of the
-  rail shows there is more: tap it to scroll.
+  rail shows there is more: tap it to scroll, or drag the rail. Inside Android Auto a swipe scrolls
+  the rail after a tap on its arrow, until you tap something else (Android Auto does not tell
+  where a swipe starts).
 - **Apps made for an upright phone** use the whole width of their place on the car, as on a tablet;
   many then show a wider layout of their own. If one looks wrong that way, turn off **Apps fill the
   screen** in Car Droid's settings on the car and open the app again: it stays upright and narrow.
