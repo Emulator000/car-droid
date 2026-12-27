@@ -2,6 +2,20 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.14
+
+- **No battery drain after a drive.** With a Car Droid key, the car's screen and the apps on it
+  stayed open on the phone after the drive, and could keep the phone busy and awake for hours,
+  draining the battery and warming it. They now stay through a short stop and close five minutes
+  after the key leaves, and nothing works away in the background while the car shows something
+  else. Apps opened on the car, Chrome among them, no longer stay on a car screen nobody sees.
+- **The choice between Android Auto and Car Droid shows in full.** Apps still open from an
+  earlier drive could cover it and take its taps.
+- **Steering wheel buttons in full screen.** Next, previous, play and pause control what plays on
+  the phone while the car shows Car Droid.
+- **No taps while paused inside Android Auto.** While the picture is paused for driving, taps no
+  longer reach the apps hidden under the paused card.
+
 ## 0.1.13
 
 - **After a reverse, full screen comes back with the picture.** Some radios showed a notice of

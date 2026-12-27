@@ -702,8 +702,19 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
     }.onFailure { Log.w(TAG, "car screen of $pkg", it) }.getOrDefault(IntArray(0))
 
     /** A display's pictures drawn into a surface of the app's, on a thread of its own. */
-    private inner class Capture(val sourceId: Int, @Volatile var surface: Surface?, val width: Int, val height: Int, val intervalMs: Long) : Thread("cardroid-capture-$sourceId") {
+    private inner class Capture(val sourceId: Int, first: Surface?, val width: Int, val height: Int, val intervalMs: Long) : Thread("cardroid-capture-$sourceId") {
+        /** Where the pictures go; null while the car does not show them, and the loop then waits. */
+        @Volatile var surface: Surface? = first
+            set(value) {
+                field = value
+                java.util.concurrent.locks.LockSupport.unpark(this)
+            }
+
         @Volatile var running = true
+            set(value) {
+                field = value
+                java.util.concurrent.locks.LockSupport.unpark(this)
+            }
 
         /** Until then (uptime) pictures come as fast as the phone can: someone touches the map. */
         @Volatile var hurryUntilMs = 0L
@@ -754,6 +765,14 @@ class PrivilegedService(context: Context) : ICarDisplay.Stub() {
                     if (wanted !== drawing) {
                         drawing?.let { old -> runCatching { old.release() } }
                         drawing = wanted
+                    }
+                    if (drawing == null) {
+                        // Nobody shows the pictures (the car shows something else, or the key
+                        // left): no screenshots and no keyboard lookups until a surface comes
+                        // back or the capture ends. Looping on here kept a core busy for as long
+                        // as the display lived, at full speed in performance mode (no interval).
+                        while (running && surface == null) java.util.concurrent.locks.LockSupport.park(this)
+                        continue
                     }
                     if (started - keyboardLookedAt >= KEYBOARD_LOOK_MS) {
                         keyboardLookedAt = started

@@ -44,6 +44,7 @@ import app.cardroid.core.shell.isFullscreen
 import app.cardroid.core.shell.SavedLayout
 import app.cardroid.core.sites.shippedSites
 import app.cardroid.core.shell.layers
+import app.cardroid.core.shell.touchable
 import app.cardroid.core.shell.splitShareAt
 import app.cardroid.core.shell.SPLIT_ARROW_DP
 import app.cardroid.core.brand.BrandTokens
@@ -622,7 +623,8 @@ class CarShell(
             chooser = true
             handler.removeCallbacks(chooserTimeout)
             handler.postDelayed(chooserTimeout, app.cardroid.core.stream.CHOOSER_TIMEOUT_MS)
-            publish()
+            // The apps still open step aside for the choice (layers), and come back after it.
+            layout()
         }
     }
 
@@ -630,7 +632,7 @@ class CarShell(
         if (!chooser) return
         chooser = false
         handler.removeCallbacks(chooserTimeout)
-        publish()
+        layout()
     }
 
     /** The picture goes to [surface] ([w]x[h]) from now on, or nowhere (null): the apps stay. */
@@ -682,7 +684,7 @@ class CarShell(
 
     /** A car touch: to the display under its first finger, or a drag of the floating window. */
     fun touch(t: SideMsg.Touch) {
-        val routed = router.route(t, current) ?: return
+        val routed = router.route(t, touchable(current, paused)) ?: return
         // A touch anywhere else puts the split's arrows away, and goes on as usual.
         if (splitArrows && t.kind == TouchKind.Down && routed.target != Target.Divider && routed.target !is Target.SplitArrow) {
             showSplitArrows(false)
@@ -1617,7 +1619,7 @@ class CarShell(
     }
 
     /** The layers on show: the split's arrows among them while they are out. */
-    private fun layersNow(): List<Layer> = layers(geometry, policy.area, splitArrows && policy.area is Area.Split && !paused)
+    private fun layersNow(): List<Layer> = layers(geometry, policy.area, splitArrows && policy.area is Area.Split && !paused, chooser)
 
     /** Shows the split's arrows beside its grip, for [SPLIT_ARROWS_MS] after the last tap on one, or puts them away. */
     private fun showSplitArrows(on: Boolean) {

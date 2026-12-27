@@ -210,6 +210,49 @@ class StreamControllerTest {
     }
 
     @Test
+    fun the_cars_media_buttons_reach_the_phones_player() {
+        // Steering-wheel buttons while the car shows the phone apps: the key hands each one to the
+        // app, and the media ones go to whatever plays on the phone, as from a headset.
+        val c = mirroring()
+        for (code in listOf(79, 85, 86, 87, 88, 89, 90, 126, 127)) {
+            assertEquals(listOf(Command.MediaKey(code, down = true)), c.onSession(SessionEvent.KeyIn(SideMsg.Key(code, down = true, longpress = false))))
+            assertEquals(listOf(Command.MediaKey(code, down = false)), c.onSession(SessionEvent.KeyIn(SideMsg.Key(code, down = false, longpress = false))))
+        }
+        // While Android Auto shows they are its own: the key does not hand them over then.
+        assertTrue(withDisplay().onSession(SessionEvent.KeyIn(SideMsg.Key(87, down = true, longpress = false))).isEmpty())
+    }
+
+    @Test
+    fun a_key_gone_for_long_ends_the_car_display() {
+        // The car switched off or the key unplugged: the car's display and the apps on it end
+        // once the key has stayed away a while, as when the user turns Car Droid off. Kept, they
+        // kept the phone awake, and apps moved to the car stayed on a display nobody sees.
+        val c = mirroring()
+        c.onSession(SessionEvent.Lost, nowMs = 1_000)
+        assertTrue(c.onTick(nowMs = 1_000 + KEEP_DISPLAY_WITHOUT_KEY_MS - 1).isEmpty())
+        assertEquals(listOf(Command.ReleaseDisplay), c.onTick(nowMs = 1_000 + KEEP_DISPLAY_WITHOUT_KEY_MS))
+        // Once, and nothing builds it again for the key that left (a helper restart, for one).
+        assertTrue(c.onTick(nowMs = 1_000 + 2 * KEEP_DISPLAY_WITHOUT_KEY_MS).isEmpty())
+        c.onPrivileged(false)
+        assertTrue(create !in c.onPrivileged(true))
+        // The key back: a new display, as at the first welcome.
+        assertEquals(listOf(create, Command.StartLauncher), c.onSession(SessionEvent.Welcomed(offer), nowMs = 3 * KEEP_DISPLAY_WITHOUT_KEY_MS))
+    }
+
+    @Test
+    fun a_key_back_in_time_keeps_the_car_display() {
+        val c = withDisplay()
+        c.onSession(SessionEvent.Lost, nowMs = 1_000)
+        assertTrue(Command.ReleaseDisplay !in c.onSession(SessionEvent.Welcomed(offer), nowMs = 2_000))
+        assertTrue(c.onTick(nowMs = 1_000 + 2 * KEEP_DISPLAY_WITHOUT_KEY_MS).isEmpty())
+        // Without a car display (the helper down) there is nothing to end.
+        val bare = StreamController()
+        bare.onSession(SessionEvent.Welcomed(offer), nowMs = 1_000)
+        bare.onSession(SessionEvent.Lost, nowMs = 2_000)
+        assertTrue(bare.onTick(nowMs = 2_000 + KEEP_DISPLAY_WITHOUT_KEY_MS).isEmpty())
+    }
+
+    @Test
     fun a_short_drop_during_the_mirror_resumes_it() {
         // An update, a helper restart or a Wi-Fi blip: the key went back to Android Auto
         // meanwhile, so the app asks for the phone apps again when it is welcomed back.

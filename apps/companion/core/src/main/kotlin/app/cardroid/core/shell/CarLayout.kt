@@ -152,10 +152,13 @@ data class Layer(val target: Target, val box: Box)
 
 /**
  * The car picture's layers, bottom first: the shell over the whole screen, then the apps; with
- * [splitArrows] a split's arrows on top, each where the divider can still go its way.
+ * [splitArrows] a split's arrows on top, each where the divider can still go its way. While the
+ * shell asks the driver to choose between Android Auto and Car Droid ([chooser]) it shows alone:
+ * the apps of an earlier drive would cover the choice and take its taps.
  */
-fun layers(g: Geometry, area: Area, splitArrows: Boolean = false): List<Layer> {
+fun layers(g: Geometry, area: Area, splitArrows: Boolean = false, chooser: Boolean = false): List<Layer> {
     val out = mutableListOf(Layer(Target.Shell, Box(0, 0, g.width, g.height)))
+    if (chooser) return out
     val a = g.appArea
     when (area) {
         Area.Launcher -> Unit
@@ -294,6 +297,13 @@ fun clampFloating(g: Geometry, x: Int, y: Int): Pair<Int, Int> {
     val a = g.appArea
     return x.coerceIn(a.left, a.right - g.floatingWidth) to y.coerceIn(a.top + g.handlePx, a.bottom - g.floatingHeight)
 }
+
+/**
+ * The layers a car touch may reach: all of them, or while the picture is paused for driving only
+ * the shell, which draws the paused card over everything (the apps under it get no taps).
+ */
+fun touchable(layers: List<Layer>, paused: Boolean): List<Layer> =
+    if (paused) layers.filter { it.target == Target.Shell } else layers
 
 /** A car touch on its way to a layer, in that layer's coordinates (the handle's in the car's). */
 data class Routed(val target: Target, val touch: SideMsg.Touch)

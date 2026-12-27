@@ -199,6 +199,10 @@ class CarDisplayService : Service() {
     private val tick: Runnable = object : Runnable {
         override fun run() {
             session?.let { s -> handle(s.onTick(SystemClock.elapsedRealtime())) }
+            controller.onTick(SystemClock.elapsedRealtime()).takeIf { it.isNotEmpty() }?.let {
+                AppLog.i(TAG) { "the key stayed away: the car display and its apps end" }
+                run(it)
+            }
             rememberMirror()
             handler.postDelayed(this, TICK_MS)
         }
@@ -423,6 +427,10 @@ class CarDisplayService : Service() {
             Command.RequestKeyframe -> encoder?.requestKeyframe()
             is Command.Touch -> shell?.touch(c.touch)
             is Command.InjectKey -> shell?.key(c.keycode, c.down)
+            // Android hands a media key to the player that has the media session, whichever
+            // display it is on.
+            is Command.MediaKey -> (p ?: error(getString(R.string.car_error_helper_not_running)))
+                .injectKey(android.view.Display.DEFAULT_DISPLAY, c.keycode, c.down)
             is Command.Panel -> panel(c.actions)
             Command.StartLauncher -> shell?.goHome()
             Command.ShowChooser -> shell?.showChooser()

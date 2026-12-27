@@ -157,6 +157,11 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
   puts it back beside the other app.
 - **Back to Android Auto** (full screen way): the Android Auto button on the rail, or hold the
   corner of the car's screen.
+- **The steering wheel** (full screen way): its media buttons (next, previous, play and pause)
+  control what plays on the phone, and its Back key goes back in the app in front.
+- **After a drive** (full screen way): the apps on the car stay through a short stop. Five minutes
+  after the key leaves (the car switched off, the key unplugged) they close, as when you turn Car
+  Droid off.
 - **Inside Android Auto:** the rail is slimmer (Android Auto shows the time, signal and battery).
   The small round arrow at the top right is **Back**. Android Auto's split layout works: Car Droid
   fits its half, and the apps on screen stay there and keep playing when you switch between

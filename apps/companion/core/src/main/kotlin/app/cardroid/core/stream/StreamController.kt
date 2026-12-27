@@ -35,6 +35,9 @@ sealed interface Command {
     /** Inject a key (Back) into the app in front on the car (the shell when none is). */
     data class InjectKey(val keycode: Int, val down: Boolean) : Command
 
+    /** A media button of the car's (its steering wheel) for whatever plays on the phone, as a headset's. */
+    data class MediaKey(val keycode: Int, val down: Boolean) : Command
+
     /** Carry out the phone's wake and panel actions, in order. */
     data class Panel(val actions: List<PanelAction>) : Command
 
@@ -66,8 +69,20 @@ sealed interface Command {
 
 private const val BACK = 4
 
+/**
+ * Android's media keys, as a car's steering wheel sends them: the headset button, play and pause,
+ * stop, next, previous, rewind and fast forward.
+ */
+private val MEDIA_KEYS = setOf(79, 85, 86, 87, 88, 89, 90, 126, 127)
+
 /** A mirror cut by a drop shorter than this resumes when the key welcomes the app back. */
 const val RESUME_WITHIN_MS = 60_000L
+
+/**
+ * The car display and its apps wait this long for a key that went away (the car switched off for
+ * a moment, the key restarting, a Wi-Fi drop), then end as when the user turns Car Droid off.
+ */
+const val KEEP_DISPLAY_WITHOUT_KEY_MS = 5 * 60_000L
 
 /**
  * The choice comes again only after this long: a Wi-Fi blip or a helper restart within a car
@@ -89,7 +104,8 @@ enum class CarControl { AndroidAuto, Home, Back }
  * Every decision of the car display service, without Android: the key's session events,
  * the helper's availability, the phone's display state and the user's buttons in, commands out.
  * The car display and its apps outlive the mirror and short Wi-Fi drops, so a film resumes
- * where it was; the encoder runs only while the car shows the mirror.
+ * where it was, and end once the key has been away for [KEEP_DISPLAY_WITHOUT_KEY_MS]; the encoder
+ * runs only while the car shows the mirror.
  */
 class StreamController {
     private var privileged = false
@@ -113,6 +129,9 @@ class StreamController {
 
     /** The key welcomed this app and the link is up. */
     private var welcomed = false
+
+    /** When the key's link went, while it stays away; null otherwise. */
+    private var keyLostAtMs: Long? = null
 
     /** Performance mode (opt-in): the car's full frame rate and bitrate. */
     private var performance = false
@@ -204,6 +223,7 @@ class StreamController {
             is SessionEvent.Welcomed -> {
                 if (androidAutoMap) out += Command.Send(SideMsg.Control(ControlCode.KeepAndroidAuto))
                 welcomed = true
+                keyLostAtMs = null
                 chooserDue = true
                 // A short drop (an update, the helper restarting, a Wi-Fi blip) sent the car
                 // back to Android Auto: the phone apps come back as they were, once the helper
@@ -235,7 +255,14 @@ class StreamController {
             }
             is SessionEvent.ControlIn -> if (event.code == ControlCode.RequestKeyframe && encoding) out += Command.RequestKeyframe
             is SessionEvent.TouchIn -> if (mirroring()) out += Command.Touch(event.touch)
-            is SessionEvent.KeyIn -> if (mirroring() && event.key.keycode == BACK) out += Command.InjectKey(BACK, event.key.down)
+            // During the mirror the key hands the app every key of the car's: Back goes to the app
+            // in front, the steering wheel's media buttons to the phone's player.
+            is SessionEvent.KeyIn -> if (mirroring()) {
+                when (event.key.keycode) {
+                    BACK -> out += Command.InjectKey(BACK, event.key.down)
+                    in MEDIA_KEYS -> out += Command.MediaKey(event.key.keycode, event.key.down)
+                }
+            }
             is SessionEvent.PairedWith -> out += Command.StoreToken(event.token)
             // For the debug page, which the service hands them to.
             is SessionEvent.KeyLogIn -> {}
@@ -245,10 +272,28 @@ class StreamController {
             }
             SessionEvent.Lost -> {
                 if (mode == Mode.Mirror) mirrorLostAtMs = nowMs
+                if (welcomed) keyLostAtMs = nowMs
                 mode = null
                 welcomed = false
             }
         }
+        sync(out)
+        return out
+    }
+
+    /**
+     * The service's clock, [nowMs] the same as [onSession]'s: a car display kept for a key that
+     * stayed away [KEEP_DISPLAY_WITHOUT_KEY_MS] ends with its apps, and only that key's next
+     * welcome builds one again. Kept, it held a display group awake (the phone never dozed), and
+     * apps moved to the car stayed on displays nobody sees.
+     */
+    fun onTick(nowMs: Long): List<Command> {
+        val lostAt = keyLostAtMs ?: return emptyList()
+        if (nowMs - lostAt < KEEP_DISPLAY_WITHOUT_KEY_MS) return emptyList()
+        keyLostAtMs = null
+        offer = null
+        val out = mutableListOf<Command>()
+        if (displayExists) release(out)
         sync(out)
         return out
     }

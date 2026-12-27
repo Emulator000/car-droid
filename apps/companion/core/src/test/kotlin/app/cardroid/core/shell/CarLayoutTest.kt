@@ -28,6 +28,16 @@ class CarLayoutTest {
     }
 
     @Test
+    fun the_choice_shows_over_open_apps() {
+        // The choice between Android Auto and Car Droid is the shell's: apps still open from the
+        // last drive covered it and took its taps. They come back once the driver chooses.
+        val split = Area.Split(driver = 1, other = 2, share = 0.4f)
+        assertEquals(listOf(Layer(Target.Shell, Box(0, 0, 1280, 720))), layers(left, split, splitArrows = true, chooser = true))
+        assertEquals(Layer(Target.Shell, Box(0, 0, 1280, 720)), layers(left, Area.Fullscreen(1), chooser = true).single())
+        assertEquals(layers(left, split), layers(left, split, chooser = false))
+    }
+
+    @Test
     fun inside_android_auto_the_rail_is_narrower() {
         // Android Auto's bar shows the clock and the phone's status: the rail keeps only buttons.
         val inside = left.copy(railDp = COMPACT_RAIL_DP)
@@ -125,6 +135,16 @@ class CarLayoutTest {
         // A tap on one reaches it, over the divider and the app under it.
         val tap = SideMsg.Touch(0, TouchKind.Down, 0, listOf(Pointer(0, 550, 360)))
         assertEquals(Routed(Target.SplitArrow(true), tap), TouchRouter().route(tap, l))
+    }
+
+    @Test
+    fun a_paused_picture_keeps_taps_off_the_apps_under_it() {
+        // Driving inside Android Auto: the car shows only the paused card, so the apps it hides
+        // get no taps either; the card itself is the shell's.
+        val l = layers(left, Area.Single(1))
+        val tap = SideMsg.Touch(0, TouchKind.Down, 0, listOf(Pointer(0, 600, 300)))
+        assertEquals(Target.App(1), TouchRouter().route(tap, touchable(l, paused = false))?.target)
+        assertEquals(Routed(Target.Shell, tap), TouchRouter().route(tap, touchable(l, paused = true)))
     }
 
     @Test
