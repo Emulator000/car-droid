@@ -190,7 +190,7 @@ class CarDemoActivity : ComponentActivity() {
     private fun shortSideDp() = if (insideAndroidAuto) INSIDE_SHORT_SIDE_DP else 600
 
     /** Android Auto's gestures on an area [width] wide; a drag starts where the shell says. */
-    private fun gesturesOn(width: Int) = SurfaceGestures(Bounds(0, 0, width, carH)) { tap -> shell?.dragStart(tap) }
+    private fun gesturesOn(width: Int) = SurfaceGestures(Bounds(0, 0, width, carH), SurfaceGestures.holdPx(dpi)) { tap -> shell?.dragStart(tap) }
 
     /** Replays [ts] on the shell, spaced as their timestamps say, as the car app does. */
     private fun replay(ts: List<SideMsg.Touch>?) {

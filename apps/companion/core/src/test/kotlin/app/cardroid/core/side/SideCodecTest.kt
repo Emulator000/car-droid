@@ -22,7 +22,7 @@ class SideCodecTest {
 
     @Test
     fun every_vector_decodes_and_encodes_back() {
-        assertEquals(32, messageVectors.size)
+        assertEquals(34, messageVectors.size)
         for ((name, bytes) in messageVectors) {
             assertArrayEquals(bytes, SideCodec.encode(decode(bytes)), name)
         }
@@ -71,6 +71,8 @@ class SideCodecTest {
             SideMsg.KeyLog("[   12.345] INFO key_agent::run: agent event=Mode(Mirror)\n"),
             decode(Vectors["key_log"]),
         )
+        assertEquals(SideMsg.AreaRequest, decode(Vectors["area_request"]))
+        assertEquals(SideMsg.VideoArea(0, 180, 1920, 0x0384), decode(Vectors["video_area"]))
     }
 
     @Test
@@ -86,14 +88,23 @@ class SideCodecTest {
     }
 
     @Test
-    fun oversized_unknown_and_truncated_frames_are_refused() {
+    fun a_message_of_a_newer_key_is_skipped() {
+        // A type this app does not know (a newer key's): skipped, the link goes on.
+        val d = SideDecoder()
+        d.push(byteArrayOf(0, 0, 0, 3, 0x99.toByte(), 1, 2))
+        d.push(Vectors["bye"])
+        assertEquals(SideMsg.Bye, d.next())
+        assertNull(d.next())
+    }
+
+    @Test
+    fun oversized_malformed_and_truncated_frames_are_refused() {
         fun refuses(bytes: ByteArray) {
             val d = SideDecoder()
             d.push(bytes)
             assertThrows<SideException> { d.next() }
         }
         refuses(byteArrayOf(0x00, 0x40, 0x00, 0x01, 6)) // 4 MiB + 1
-        refuses(byteArrayOf(0, 0, 0, 1, 0x99.toByte())) // unknown type
         refuses(byteArrayOf(0, 0, 0, 2, 4, 0)) // welcome cut short
         refuses(byteArrayOf(0, 0, 0, 0)) // empty frame
         refuses(byteArrayOf(0, 0, 0, 2, 15, 0)) // bye with a trailing byte

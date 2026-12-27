@@ -9,7 +9,7 @@ use std::time::Duration;
 use cardroid_headunit::channels::service_discovery_response;
 use cardroid_headunit::profile::CarProfile;
 use cardroid_keyagent::agent::{Action, AgentEvent};
-use cardroid_keyagent::car::{ChannelRole, VideoParams, classify};
+use cardroid_keyagent::car::{ChannelRole, VideoParams, classify, visible_area};
 use cardroid_keyagent::config::AgentConfig;
 use cardroid_keyagent::relay::Relay;
 use cardroid_protocol::aap;
@@ -217,7 +217,13 @@ fn phone_messages_wait_for_the_car_and_keep_their_order() {
 
 /// A relayed session up to the phone's video: discovery, opens, video setup and start.
 fn session(r: &mut Relay) -> (aap::ServiceDiscoveryResponse, Vec<Action>) {
-    let sdr = radio_sdr();
+    session_with(r, radio_sdr())
+}
+
+fn session_with(
+    r: &mut Relay,
+    sdr: aap::ServiceDiscoveryResponse,
+) -> (aap::ServiceDiscoveryResponse, Vec<Action>) {
     let video = channel_of(&sdr, ChannelRole::Video);
     let mut out = r.on_phone_authenticated(ms(0));
     out.extend(r.on_phone_message(phone_discovery(), ms(1)));
@@ -490,8 +496,12 @@ struct Rig {
 
 impl Rig {
     fn new(config: AgentConfig) -> Rig {
+        Rig::with_car(config, radio_sdr())
+    }
+
+    fn with_car(config: AgentConfig, car: aap::ServiceDiscoveryResponse) -> Rig {
         let mut r = Relay::new(config);
-        let (sdr, out) = session(&mut r);
+        let (sdr, out) = session_with(&mut r, car);
         let mut rig = Rig {
             video: channel_of(&sdr, ChannelRole::Video),
             input: channel_of(&sdr, ChannelRole::Input),
@@ -1057,6 +1067,187 @@ fn android_auto_kept_behind_full_screen_keeps_its_focus() {
         focus_to_phone(&rig.out[from..], rig.video),
         vec![NATIVE, PROJECTED]
     );
+}
+
+fn key_press(input: u8, keycode: u32, down: bool) -> Message {
+    let report = aap::InputReport {
+        timestamp: 7,
+        key_event: Some(aap::KeyEvent {
+            keys: vec![aap::key_event::Key {
+                keycode,
+                down,
+                metastate: 0,
+                longpress: Some(false),
+            }],
+        }),
+        ..Default::default()
+    };
+    Message::proto(input, INPUT_REPORT, &report)
+}
+
+#[test]
+fn in_full_screen_the_voice_and_phone_buttons_reach_android_auto() {
+    // The steering wheel's voice and phone buttons start the assistant and answer or end calls
+    // as without Car Droid: Android Auto gets them as the car's own, the companion does not.
+    let mut rig = Rig::new(AgentConfig::default());
+    rig.full_screen(1_000, 2);
+    for (t, code) in [
+        (1_500, 84),
+        (1_550, 5),
+        (1_600, 6),
+        (1_650, 219),
+        (1_700, 231),
+        (1_750, 65540),
+    ] {
+        for down in [true, false] {
+            let press = key_press(rig.input, code, down);
+            let out = rig.car(press.clone(), t + u64::from(!down));
+            assert_eq!(
+                touch_reports_to_phone(&out, rig.input),
+                vec![aap::InputReport::decode_from(&press)],
+                "{code} to Android Auto"
+            );
+            assert!(
+                to_side(&out)
+                    .iter()
+                    .all(|m| !matches!(m, SideMsg::Key { .. })),
+                "{code} not to the companion"
+            );
+        }
+    }
+    // Next track is the companion's (the phone's player), not Android Auto's.
+    let out = rig.car(key_press(rig.input, 87, true), 2_000);
+    assert!(touch_reports_to_phone(&out, rig.input).is_empty());
+    assert!(to_side(&out).iter().any(|m| matches!(
+        m,
+        SideMsg::Key {
+            keycode: 87,
+            down: true,
+            ..
+        }
+    )));
+}
+
+/// The desk radio showing only part of its 800x480 video: 80 lines of margins (40 above, 40
+/// below) and a touchscreen the size of the part it shows, 800x400.
+fn radio_with_margins() -> aap::ServiceDiscoveryResponse {
+    let mut sdr = radio_sdr();
+    let video = channel_of(&sdr, ChannelRole::Video);
+    for s in &mut sdr.services {
+        if let Some(sink) = s
+            .media_sink_service
+            .as_mut()
+            .filter(|_| s.id == i32::from(video))
+        {
+            for c in &mut sink.video_configs {
+                c.height_margin = Some(80);
+            }
+        }
+        if let Some(screen) = s
+            .input_source_service
+            .as_mut()
+            .and_then(|i| i.touchscreen.first_mut())
+        {
+            screen.height = 400;
+        }
+    }
+    sdr
+}
+
+fn areas(actions: &[Action]) -> Vec<[u16; 4]> {
+    to_side(actions)
+        .into_iter()
+        .filter_map(|m| match m {
+            SideMsg::VideoArea {
+                left,
+                top,
+                right,
+                bottom,
+            } => Some([left, top, right, bottom]),
+            _ => None,
+        })
+        .collect()
+}
+
+fn side_touch_points(actions: &[Action]) -> Vec<(u32, u32)> {
+    to_side(actions)
+        .into_iter()
+        .filter_map(|m| match m {
+            SideMsg::Touch { pointers, .. } => pointers.first().map(|p| (p.x, p.y)),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_car_with_margins_gets_its_touches_in_the_part_it_shows() {
+    // The car shows only the middle of the video, and its touchscreen covers that: a companion
+    // that asks learns the part, and the car's touches land in it, as Android Auto takes them.
+    let mut rig = Rig::with_car(AgentConfig::default(), radio_with_margins());
+    let out = rig.welcome(900);
+    assert!(areas(&out).is_empty(), "only to a companion that asks");
+    assert_eq!(
+        areas(&rig.side(SideMsg::AreaRequest, 950)),
+        vec![[0, 40, 800, 440]]
+    );
+    rig.full_screen(1_000, 2);
+    let out = rig.car(touch_down(rig.input, 400, 0), 1_500);
+    assert_eq!(side_touch_points(&out), vec![(400, 40)]);
+    let out = rig.car(touch_down(rig.input, 0, 399), 1_600);
+    assert_eq!(side_touch_points(&out), vec![(0, 439)]);
+}
+
+#[test]
+fn a_cars_own_margins_per_side_come_before_its_width_and_height_margins() {
+    let mut sdr = radio_with_margins();
+    let video = channel_of(&sdr, ChannelRole::Video);
+    let params = VideoParams {
+        width: 800,
+        height: 480,
+        fps: 30,
+        density: 160,
+        config_index: 0,
+    };
+    assert_eq!(visible_area(&sdr, video, &params), [0, 40, 800, 440]);
+    for s in &mut sdr.services {
+        if let Some(sink) = s.media_sink_service.as_mut() {
+            for c in &mut sink.video_configs {
+                c.ui_config = Some(aap::UiConfig {
+                    margins: Some(aap::Insets {
+                        left: Some(10),
+                        right: Some(30),
+                        top: None,
+                        bottom: None,
+                    }),
+                    ..Default::default()
+                });
+            }
+        }
+    }
+    assert_eq!(visible_area(&sdr, video, &params), [10, 0, 770, 480]);
+    // Margins that would leave nothing count as none.
+    for s in &mut sdr.services {
+        if let Some(sink) = s.media_sink_service.as_mut() {
+            for c in &mut sink.video_configs {
+                c.ui_config = None;
+                c.width_margin = Some(900);
+            }
+        }
+    }
+    assert_eq!(visible_area(&sdr, video, &params), [0, 0, 800, 480]);
+}
+
+#[test]
+fn a_car_without_margins_shows_the_whole_video() {
+    let mut rig = Rig::new(AgentConfig::default());
+    rig.welcome(900);
+    assert_eq!(
+        areas(&rig.side(SideMsg::AreaRequest, 950)),
+        vec![[0, 0, 800, 480]]
+    );
+    rig.full_screen(1_000, 2);
+    let out = rig.car(touch_down(rig.input, 400, 240), 1_500);
+    assert_eq!(side_touch_points(&out), vec![(400, 240)]);
 }
 
 fn touch_reports_to_phone(actions: &[Action], input: u8) -> Vec<aap::InputReport> {

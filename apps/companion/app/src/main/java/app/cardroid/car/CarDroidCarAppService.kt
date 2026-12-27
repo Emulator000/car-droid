@@ -396,7 +396,7 @@ private class AutoShellScreen(car: CarContext) : Screen(car), SurfaceCallback, D
     // Gestures.
 
     /** Android Auto's gestures on [s]'s area; a drag starts where the shell says (not on its rail's buttons). */
-    private fun gesturesFor(s: AutoSurface) = SurfaceGestures(contentOf(s)) { tap -> shell?.dragStart(tap) }
+    private fun gesturesFor(s: AutoSurface) = SurfaceGestures(contentOf(s), SurfaceGestures.holdPx(s.dpi)) { tap -> shell?.dragStart(tap) }
 
     override fun onClick(x: Float, y: Float) = touches(gestures?.click(x, y, now()))
     override fun onScroll(distanceX: Float, distanceY: Float) = touches(gestures?.scroll(distanceX, distanceY, now()))

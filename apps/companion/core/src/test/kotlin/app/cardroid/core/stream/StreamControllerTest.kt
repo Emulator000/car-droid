@@ -9,6 +9,7 @@ import app.cardroid.core.side.ControlCode
 import app.cardroid.core.side.Mode
 import app.cardroid.core.side.Pointer
 import app.cardroid.core.side.SessionEvent
+import app.cardroid.core.side.ShownArea
 import app.cardroid.core.side.SideMsg
 import app.cardroid.core.side.StreamOffer
 import app.cardroid.core.side.TouchKind
@@ -207,6 +208,29 @@ class StreamControllerTest {
         val c = withDisplay()
         assertEquals(listOf(Command.Send(SideMsg.Control(ControlCode.StartMirror))), c.onUserStart())
         assertEquals(listOf(Command.Send(SideMsg.Control(ControlCode.StopMirror))), c.onUserStop())
+    }
+
+    @Test
+    fun a_car_with_margins_gets_the_display_in_the_part_it_shows() {
+        // The car shows the middle 1280x640 of its 1280x720 video: the shell lays out there, the
+        // encoder still makes the whole video, and the car's touches (in the video's pixels)
+        // reach the shell in its own.
+        val area = ShownArea(0, 40, 1280, 680)
+        val c = StreamController()
+        c.onPrivileged(true)
+        val out = c.onSession(SessionEvent.Welcomed(offer.copy(area = area)))
+        assertEquals(
+            Command.CreateDisplay(DisplaySpec.tablet(1280, 640, offer.density), EncoderSpec.from(offer), area),
+            out[0],
+        )
+        c.onSession(status(Mode.Mirror))
+        val touch = SideMsg.Touch(5, TouchKind.Down, 0, listOf(Pointer(0, 100, 40), Pointer(1, 1279, 679)))
+        assertEquals(
+            listOf(Command.Touch(touch.copy(pointers = listOf(Pointer(0, 100, 0), Pointer(1, 1279, 639))))),
+            c.onSession(SessionEvent.TouchIn(touch)),
+        )
+        // Another part (the key told it again): another display.
+        assertEquals(Command.ReleaseDisplay, c.onSession(SessionEvent.Welcomed(offer))[0])
     }
 
     @Test

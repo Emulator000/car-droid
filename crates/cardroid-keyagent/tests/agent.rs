@@ -318,6 +318,37 @@ fn normal_with_side(agent: &mut Agent) -> Vec<Action> {
     out
 }
 
+#[test]
+fn a_companion_that_asks_learns_the_part_of_the_video_the_car_shows() {
+    let mut agent = new_agent();
+    let out = normal_with_side(&mut agent);
+    let area = |out: &[Action]| {
+        out.iter()
+            .filter_map(|a| match a {
+                Action::ToSide(SideMsg::VideoArea {
+                    left,
+                    top,
+                    right,
+                    bottom,
+                }) => Some([*left, *top, *right, *bottom]),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert!(area(&out).is_empty(), "only to a companion that asks");
+    let out = agent.on_side_message(SideMsg::AreaRequest, T0);
+    let video = agent.offer().expect("welcomed");
+    let (w, h) = (
+        u16::try_from(video.width).unwrap(),
+        u16::try_from(video.height).unwrap(),
+    );
+    assert_eq!(
+        area(&out),
+        vec![[0, 0, w, h]],
+        "the whole video: the car has no margins"
+    );
+}
+
 /// Then the side mirrors: StartMirror, its codec configuration and a keyframe.
 fn mirroring(agent: &mut Agent) -> Vec<Action> {
     let mut out = normal_with_side(agent);

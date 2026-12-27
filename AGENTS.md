@@ -162,7 +162,14 @@ drifts). Accepting Android SDK licences is the user's decision, never an agent's
   webpki there (`tls.rs`). `cargo run -p cardroid-usb --example tls_bridge` puts any TLS client in
   front of a device's handshake.
 - The side channel has a keep-alive: the app sends something at least every 2 s and the agent drops
-  a silent one after 5 s; limits live in `driver::Timing`, which tests shorten.
+  a silent one after 5 s; limits live in `driver::Timing`, which tests shorten. Both ends skip a
+  message type they do not know, so a new message must not break the other side's older version:
+  the key sends one only to an app that asked (`AreaRequest` → `VideoArea`, the part of the video
+  the car shows, its margins left out).
+- **Input in full screen.** The car's touches go to the app in the video's pixels, inside the part
+  the car shows (`car::visible_area`, `touch_to_area`); its keys go to the app too (Back to the app
+  in front, the media keys to the phone's player), except the voice and phone buttons, which
+  Android Auto keeps as the car's own (`relay::ANDROID_AUTO_KEYS`).
 - Wireless keys enumerate as a phone and wait for a car to start the accessory handshake; many
   re-enumerate in a loop when nobody does. Plugging a key into a PC that plays a head unit can make it
   overwrite what it cached from the last car: back it up first (rule 6).

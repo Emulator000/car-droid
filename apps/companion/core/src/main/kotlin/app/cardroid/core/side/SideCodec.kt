@@ -28,7 +28,12 @@ private const val T_PAIR_REQUEST = 16
 private const val T_PAIRED = 17
 private const val T_ANDROID_AUTO_VIEW = 18
 private const val T_KEY_LOG = 19
+private const val T_AREA_REQUEST = 20
+private const val T_VIDEO_AREA = 21
 private const val POINTER_LEN = 12
+
+/** Every message type this app speaks: others (a newer key's) are skipped. */
+private val KNOWN_TYPES = T_HELLO..T_VIDEO_AREA
 
 /** Encodes side-channel messages into frames. */
 object SideCodec {
@@ -62,6 +67,8 @@ object SideCodec {
             SideMsg.PairRequest -> w.u8(T_PAIR_REQUEST)
             is SideMsg.Paired -> w.u8(T_PAIRED).blob(msg.token)
             is SideMsg.KeyLog -> w.u8(T_KEY_LOG).string(msg.text)
+            SideMsg.AreaRequest -> w.u8(T_AREA_REQUEST)
+            is SideMsg.VideoArea -> w.u8(T_VIDEO_AREA).u16(msg.left).u16(msg.top).u16(msg.right).u16(msg.bottom)
         }
         return w.frame()
     }
@@ -105,18 +112,25 @@ class SideDecoder {
         len += count
     }
 
-    /** The next whole message, or null while one is still arriving. */
+    /**
+     * The next whole message, or null while one is still arriving. A message of a type this app
+     * does not know (a newer key's) is skipped, as the key skips the app's: the link goes on.
+     */
     fun next(): SideMsg? {
-        if (len < 4) return null
-        val frameLen = ByteBuffer.wrap(buf, 0, 4).int.toLong() and 0xffff_ffffL
-        if (frameLen > MAX_SIDE_FRAME) throw SideException("frame of $frameLen bytes exceeds the limit")
-        val total = 4 + frameLen.toInt()
-        if (len < total) return null
-        val frame = buf.copyOfRange(4, total)
-        System.arraycopy(buf, total, buf, 0, len - total)
-        len -= total
-        if (frame.isEmpty()) throw SideException("empty frame")
-        return decodeFrame(frame[0].toInt() and 0xff, Reader(frame, 1))
+        while (true) {
+            if (len < 4) return null
+            val frameLen = ByteBuffer.wrap(buf, 0, 4).int.toLong() and 0xffff_ffffL
+            if (frameLen > MAX_SIDE_FRAME) throw SideException("frame of $frameLen bytes exceeds the limit")
+            val total = 4 + frameLen.toInt()
+            if (len < total) return null
+            val frame = buf.copyOfRange(4, total)
+            System.arraycopy(buf, total, buf, 0, len - total)
+            len -= total
+            if (frame.isEmpty()) throw SideException("empty frame")
+            val type = frame[0].toInt() and 0xff
+            if (type !in KNOWN_TYPES) continue
+            return decodeFrame(type, Reader(frame, 1))
+        }
     }
 
     private class Reader(private val b: ByteArray, private var pos: Int) {
@@ -188,6 +202,8 @@ class SideDecoder {
             T_PAIRED -> SideMsg.Paired(r.blob())
             T_ANDROID_AUTO_VIEW -> SideMsg.AndroidAutoView(r.u16(), r.u16(), r.u16(), r.u16())
             T_KEY_LOG -> SideMsg.KeyLog(r.string())
+            T_AREA_REQUEST -> SideMsg.AreaRequest
+            T_VIDEO_AREA -> SideMsg.VideoArea(r.u16(), r.u16(), r.u16(), r.u16())
             else -> throw SideException("unknown message type $type")
         }
         if (r.remaining != 0) throw SideException("trailing bytes")

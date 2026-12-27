@@ -160,21 +160,79 @@ pub fn touch_size_of(sdr: &aap::ServiceDiscoveryResponse) -> Option<(u32, u32)> 
 /// `report` with its touch points moved from the car's touchscreen (`touch`) into the video's
 /// pixels (`video`); unchanged when the two match.
 pub fn touch_to_video(
-    mut report: aap::InputReport,
+    report: aap::InputReport,
     touch: (u32, u32),
     video: (u32, u32),
 ) -> aap::InputReport {
-    let ((width, height), (vw, vh)) = (touch, video);
-    if (width, height) == (vw, vh) || width == 0 || height == 0 {
+    touch_to_area(report, touch, video, [0, 0, video.0, video.1])
+}
+
+/// `report` with its touch points moved from the car's touchscreen (`touch`) into the part of a
+/// `video`-sized picture the car shows (`area`, `[left, top, right, bottom]` in the video's
+/// pixels, see [`visible_area`]): the touchscreen covers what the driver sees, as Android Auto
+/// takes it. Unchanged when the touchscreen is the size of the whole video.
+pub fn touch_to_area(
+    mut report: aap::InputReport,
+    touch: (u32, u32),
+    video: (u32, u32),
+    area: [u32; 4],
+) -> aap::InputReport {
+    let (width, height) = touch;
+    let [left, top, right, bottom] = area;
+    if touch == video || width == 0 || height == 0 || right <= left || bottom <= top {
         return report;
     }
     if let Some(t) = report.touch_event.as_mut() {
         for p in &mut t.pointer_data {
-            p.x = rescale(p.x, width, vw);
-            p.y = rescale(p.y, height, vh);
+            p.x = left + rescale(p.x, width, right - left);
+            p.y = top + rescale(p.y, height, bottom - top);
         }
     }
     report
+}
+
+/// The part of the car's started video it shows, `[left, top, right, bottom]` in the video's
+/// pixels: the video less the margins of its configuration on `channel`, per side from its UI
+/// configuration when the car gives them, else its width and height margins split evenly. The
+/// whole video without margins, or with margins that would leave nothing.
+pub fn visible_area(
+    sdr: &aap::ServiceDiscoveryResponse,
+    channel: u8,
+    video: &VideoParams,
+) -> [u32; 4] {
+    let (width, height) = (video.width, video.height);
+    let whole = [0, 0, width, height];
+    let Some(config) = sdr
+        .services
+        .iter()
+        .find(|s| s.id == i32::from(channel))
+        .and_then(|s| s.media_sink_service.as_ref())
+        .and_then(|sink| {
+            sink.video_configs
+                .get(usize::try_from(video.config_index).ok()?)
+        })
+    else {
+        return whole;
+    };
+    let (left, top, right, bottom) = match config.ui_config.as_ref().and_then(|u| u.margins) {
+        Some(m) => (
+            m.left.unwrap_or(0),
+            m.top.unwrap_or(0),
+            m.right.unwrap_or(0),
+            m.bottom.unwrap_or(0),
+        ),
+        None => {
+            let (w, h) = (
+                config.width_margin.unwrap_or(0),
+                config.height_margin.unwrap_or(0),
+            );
+            (w / 2, h / 2, w - w / 2, h - h / 2)
+        }
+    };
+    if left.saturating_add(right) >= width || top.saturating_add(bottom) >= height {
+        return whole;
+    }
+    [left, top, width - right, height - bottom]
 }
 
 /// The car's own UI configuration of its video configuration `index` on `channel`, its content
@@ -562,13 +620,25 @@ impl CarSide {
     }
 
     /// `report` with its touch points moved from the car's touchscreen into the pixels of the
-    /// started video, the space the phone and the side work in. Unchanged when the two sizes
-    /// match, and before the video starts.
+    /// started video, the space the phone and the side work in, inside the part the car shows
+    /// ([`visible_area`]). Unchanged when the two sizes match, and before the video starts.
     pub fn touch_for_video(&self, report: aap::InputReport) -> aap::InputReport {
-        let (Some(touch), Some(video)) = (self.touch_size(), self.video) else {
+        let (Some(touch), Some(video), Some(area)) =
+            (self.touch_size(), self.video, self.visible_area())
+        else {
             return report;
         };
-        touch_to_video(report, touch, (video.width, video.height))
+        touch_to_area(report, touch, (video.width, video.height), area)
+    }
+
+    /// The part of the started video the car shows ([`visible_area`]); none before it starts.
+    pub fn visible_area(&self) -> Option<[u32; 4]> {
+        let (sdr, channel, video) = (
+            self.sdr.as_ref()?,
+            self.video_channel?,
+            self.video.as_ref()?,
+        );
+        Some(visible_area(sdr, channel, video))
     }
 
     fn audio_stream(&mut self, channel: u8) -> Option<&mut Stream> {

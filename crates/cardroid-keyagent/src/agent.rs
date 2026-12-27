@@ -130,6 +130,8 @@ enum SideLink {
 #[derive(Debug)]
 struct SideState {
     link: SideLink,
+    /// It asked which part of the video the car shows (`AreaRequest`).
+    wants_area: bool,
     /// The companion's latest codec configuration.
     config: Option<Vec<u8>>,
     /// The last `Status` sent.
@@ -490,6 +492,20 @@ impl Agent {
         })
     }
 
+    /// `VideoArea` to the companion, which asked for it: the part of the video the car shows.
+    fn send_area(&mut self, out: &mut Vec<Action>) {
+        let Some([left, top, right, bottom]) = self.car.visible_area() else {
+            return;
+        };
+        let px = |v: u32| u16::try_from(v).unwrap_or(u16::MAX);
+        out.push(Action::ToSide(SideMsg::VideoArea {
+            left: px(left),
+            top: px(top),
+            right: px(right),
+            bottom: px(bottom),
+        }));
+    }
+
     /// The car ended the session (`BYEBYE`): the driver should finish.
     pub fn car_ended(&self) -> bool {
         self.car_ended
@@ -559,6 +575,7 @@ impl Agent {
         self.drop_side(now, &mut out);
         self.side = Some(SideState {
             link: SideLink::Waiting,
+            wants_area: false,
             config: None,
             status: None,
         });
@@ -1249,6 +1266,16 @@ impl Agent {
             // Answered for any authenticated side that is not rejected, Welcome or not.
             SideMsg::Ping(value) => out.push(Action::ToSide(SideMsg::Pong(value))),
             SideMsg::Bye => self.drop_side(now, out),
+            SideMsg::AreaRequest => {
+                let welcomed = self.side.as_mut().is_some_and(|side| {
+                    side.wants_area = true;
+                    side.link == SideLink::Welcomed
+                });
+                // Otherwise right after the welcome.
+                if welcomed {
+                    self.send_area(out);
+                }
+            }
             _ => tracing::debug!("unexpected side-channel message ignored"),
         }
     }
@@ -1360,7 +1387,11 @@ impl Agent {
             return;
         };
         side.link = SideLink::Welcomed;
+        let wants_area = side.wants_area;
         out.push(Action::ToSide(SideMsg::Welcome { offer }));
+        if wants_area {
+            self.send_area(out);
+        }
         self.sync_gestures();
         self.mirror_input(MirrorInput::SideReady(true), now, out);
         if !self.home_offered {

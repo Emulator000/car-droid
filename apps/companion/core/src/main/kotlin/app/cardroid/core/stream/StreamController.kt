@@ -13,13 +13,17 @@ import app.cardroid.core.display.shouldEncode
 import app.cardroid.core.side.ControlCode
 import app.cardroid.core.side.Mode
 import app.cardroid.core.side.SessionEvent
+import app.cardroid.core.side.ShownArea
 import app.cardroid.core.side.SideMsg
 import app.cardroid.core.side.StreamOffer
 
 /** What the Android side of the app carries out, in order. */
 sealed interface Command {
-    /** Create the encoder for [encoder] and the car shell (its displays combined into the encoder's input). */
-    data class CreateDisplay(val display: DisplaySpec, val encoder: EncoderSpec) : Command
+    /**
+     * Create the encoder for [encoder] and the car shell (its displays combined into the
+     * encoder's input), the shell in the part of the video the car shows ([area], null: all of it).
+     */
+    data class CreateDisplay(val display: DisplaySpec, val encoder: EncoderSpec, val area: ShownArea? = null) : Command
 
     /** Release the car display and its encoder. */
     data object ReleaseDisplay : Command
@@ -254,7 +258,7 @@ class StreamController {
                 offerChoice(event.status, nowMs, out)
             }
             is SessionEvent.ControlIn -> if (event.code == ControlCode.RequestKeyframe && encoding) out += Command.RequestKeyframe
-            is SessionEvent.TouchIn -> if (mirroring()) out += Command.Touch(event.touch)
+            is SessionEvent.TouchIn -> if (mirroring()) out += Command.Touch(inShell(event.touch))
             // During the mirror the key hands the app every key of the car's: Back goes to the app
             // in front, the steering wheel's media buttons to the phone's player.
             is SessionEvent.KeyIn -> if (mirroring()) {
@@ -412,10 +416,20 @@ class StreamController {
 
     private fun mirroring() = displayExists && mode == Mode.Mirror
 
+    /** A car touch, in the video's pixels, in the shell's: moved by the part the car shows. */
+    private fun inShell(t: SideMsg.Touch): SideMsg.Touch {
+        val a = displayOffer?.area ?: return t
+        return t.copy(
+            pointers = t.pointers.map {
+                it.copy(x = (it.x - a.left).coerceIn(0, a.width - 1), y = (it.y - a.top).coerceIn(0, a.height - 1))
+            },
+        )
+    }
+
     private fun build(out: MutableList<Command>) {
         val o = offer ?: return
         if (!privileged || displayExists || insideAndroidAuto || autoShell) return
-        out += Command.CreateDisplay(DisplaySpec.from(o), EncoderSpec.from(o, performance))
+        out += Command.CreateDisplay(DisplaySpec.from(o), EncoderSpec.from(o, performance), o.area)
         out += Command.StartLauncher
         displayOffer = o
         encoding = false

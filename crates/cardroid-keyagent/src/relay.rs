@@ -31,8 +31,8 @@ use crate::agent::{
     VideoSeen, covered_by, level_idc, media_sink, pointer_action, side_input,
 };
 use crate::car::{
-    ChannelRole, VideoParams, classify, resolution, touch_size_of, touch_to_video, ui_config_of,
-    video_params_of,
+    ChannelRole, VideoParams, classify, resolution, touch_size_of, touch_to_area, touch_to_video,
+    ui_config_of, video_params_of, visible_area,
 };
 use crate::config::AgentConfig;
 use crate::gesture::{Gesture, GestureDetector};
@@ -56,11 +56,18 @@ const UI_RESEND_AFTER: Duration = Duration::from_secs(1);
 /// manoeuvre (a reverse into a space) restores it, the end of a drive does not.
 const RESUME_WITHIN: Duration = Duration::from_secs(180);
 
+/// The steering wheel's voice and phone buttons (call, end call, search, assist, voice assist
+/// and the phone key): Android Auto keeps them during full screen, everything else goes to the
+/// companion.
+const ANDROID_AUTO_KEYS: [u32; 6] = [5, 6, 84, 219, 231, 65540];
+
 /// The companion's side of the key.
 #[derive(Debug, Default)]
 struct Side {
     welcomed: bool,
     rejected: bool,
+    /// It asked which part of the video the car shows (`AreaRequest`).
+    wants_area: bool,
     /// The companion's latest codec configuration.
     config: Option<Vec<u8>>,
     /// The status it got last.
@@ -464,19 +471,41 @@ impl Relay {
         Some(msg)
     }
 
-    /// A car touch or key while full screen: gestures first, the rest to the companion in the
-    /// video's pixels.
+    /// A car touch or key while full screen: the voice and phone buttons to Android Auto
+    /// ([`ANDROID_AUTO_KEYS`]), gestures next, the rest to the companion in the video's pixels.
     fn full_screen_input(
         &mut self,
-        report: aap::InputReport,
+        mut report: aap::InputReport,
         now: Duration,
         out: &mut Vec<Action>,
     ) {
+        if let Some(event) = report.key_event.as_mut() {
+            let (android_auto, rest): (Vec<_>, Vec<_>) = event
+                .keys
+                .drain(..)
+                .partition(|k| ANDROID_AUTO_KEYS.contains(&k.keycode));
+            event.keys = rest;
+            if event.keys.is_empty() {
+                report.key_event = None;
+            }
+            if !android_auto.is_empty() {
+                self.keys_for_android_auto(report.timestamp, android_auto, out);
+            }
+            let nothing_else = aap::InputReport {
+                timestamp: report.timestamp,
+                ..Default::default()
+            };
+            if report == nothing_else {
+                return;
+            }
+        }
         let (reports, gesture) = self.gestures.on_input(report, now);
         let touch = self.sdr.as_ref().and_then(touch_size_of);
         for report in reports {
-            let report = match (touch, self.video) {
-                (Some(t), Some(v)) => touch_to_video(report, t, (v.width, v.height)),
+            let report = match (touch, self.video, self.area()) {
+                (Some(t), Some(v), Some(area)) => {
+                    touch_to_area(report, t, (v.width, v.height), area)
+                }
                 _ => report,
             };
             for msg in side_input(&report) {
@@ -486,6 +515,29 @@ impl Relay {
         if let Some(gesture) = gesture {
             self.gesture(gesture, now, out);
         }
+    }
+
+    /// Car keys Android Auto keeps during full screen, as the car's own: it starts the
+    /// assistant and answers or ends calls as without full screen.
+    fn keys_for_android_auto(
+        &mut self,
+        timestamp: u64,
+        keys: Vec<aap::key_event::Key>,
+        out: &mut Vec<Action>,
+    ) {
+        let (true, Some(channel)) = (self.phone, self.channel(ChannelRole::Input)) else {
+            return;
+        };
+        let report = aap::InputReport {
+            timestamp,
+            key_event: Some(aap::KeyEvent { keys }),
+            ..Default::default()
+        };
+        out.push(Action::ToPhone(Message::proto(
+            channel,
+            INPUT_REPORT,
+            &report,
+        )));
     }
 
     fn gesture(&mut self, gesture: Gesture, now: Duration, out: &mut Vec<Action>) {
@@ -765,6 +817,16 @@ impl Relay {
             // Answered for any companion that is not rejected, welcomed or not.
             SideMsg::Ping(value) => out.push(Action::ToSide(SideMsg::Pong(value))),
             SideMsg::Bye => self.drop_side(now, out),
+            SideMsg::AreaRequest => {
+                let welcomed = self.side.as_mut().is_some_and(|side| {
+                    side.wants_area = true;
+                    side.welcomed
+                });
+                // Otherwise right after the welcome.
+                if welcomed {
+                    self.send_area(out);
+                }
+            }
             SideMsg::Audio { .. } => {
                 tracing::debug!("companion sound ignored: Android Auto plays the phone's");
             }
@@ -892,8 +954,36 @@ impl Relay {
             return;
         }
         side.welcomed = true;
+        let wants_area = side.wants_area;
         out.push(Action::ToSide(SideMsg::Welcome { offer }));
+        if wants_area {
+            self.send_area(out);
+        }
         self.mirror_on(MirrorInput::SideReady(true), now, out);
+    }
+
+    /// The part of the started video the car shows ([`visible_area`]).
+    fn area(&self) -> Option<[u32; 4]> {
+        let (sdr, video, channel) = (
+            self.sdr.as_ref()?,
+            self.video?,
+            self.channel(ChannelRole::Video)?,
+        );
+        Some(visible_area(sdr, channel, &video))
+    }
+
+    /// `VideoArea` to the companion, which asked for it.
+    fn send_area(&mut self, out: &mut Vec<Action>) {
+        let Some([left, top, right, bottom]) = self.area() else {
+            return;
+        };
+        let px = |v: u32| u16::try_from(v).unwrap_or(u16::MAX);
+        out.push(Action::ToSide(SideMsg::VideoArea {
+            left: px(left),
+            top: px(top),
+            right: px(right),
+            bottom: px(bottom),
+        }));
     }
 
     fn offer(&self) -> Option<StreamOffer> {

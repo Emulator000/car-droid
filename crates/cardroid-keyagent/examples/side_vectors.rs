@@ -165,6 +165,16 @@ fn messages() -> Vec<(&'static str, SideMsg)> {
                 token: (0u8..32).collect(),
             },
         ),
+        ("area_request", SideMsg::AreaRequest),
+        (
+            "video_area",
+            SideMsg::VideoArea {
+                left: 0,
+                top: 180,
+                right: 1920,
+                bottom: 0x0384,
+            },
+        ),
     ]
 }
 

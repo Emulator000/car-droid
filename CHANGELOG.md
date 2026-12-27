@@ -2,6 +2,18 @@
 
 What changed in each version of Car Droid, as the app shows it the first time a new version opens.
 
+## 0.1.15
+
+- **Voice and phone buttons in full screen.** The steering wheel's voice button starts the
+  assistant and its phone buttons answer and end calls while the car shows Car Droid, as in
+  Android Auto. Update the key with Car Droid Flasher 0.1.15 to get it.
+- **Taps in the right place on more cars.** Some cars show only part of the picture they receive.
+  Car Droid now lays itself out in that part, and taps land where you touch. Update the key with
+  Car Droid Flasher 0.1.15 to get it.
+- **No wrong letters inside Android Auto.** A tap that moved a little could reach Car Droid as a
+  short drag starting on the key typed before, and typed that key again. Such a tap now does
+  nothing, so you tap again; drags and scrolls work as before.
+
 ## 0.1.14
 
 - **No battery drain after a drive.** With a Car Droid key, the car's screen and the apps on it

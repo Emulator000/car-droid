@@ -41,6 +41,35 @@ class SurfaceGesturesTest {
     }
 
     @Test
+    fun a_shaky_tap_android_auto_reads_as_a_scroll_presses_nothing() {
+        // Android Auto never says where a finger went down, so a drag starts at the last tap. A
+        // tap that moved a little and came as a scroll pressed there: on a keyboard, the key
+        // typed before. A drag shorter than holdPx is dropped; a longer one starts with all its moves.
+        val g = SurfaceGestures(content, holdPx = 40)
+        g.click(110f, 60f, 0)
+        assertTrue(g.scroll(-10f, 0f, 1_000).isEmpty())
+        assertTrue(g.scroll(-10f, -10f, 1_016).isEmpty())
+        assertTrue(g.tick(1_200).isEmpty(), "dropped: nothing went down, nothing lifts")
+        // A real scroll: past holdPx it goes down where the tap was and moves by all of it.
+        assertTrue(g.scroll(0f, -20f, 2_000).isEmpty())
+        val b = g.scroll(0f, -30f, 2_016)
+        assertEquals(listOf(TouchKind.Down, TouchKind.Move), kinds(b))
+        assertEquals(100 to 50, first(b[0]))
+        assertEquals(100 to 100, first(b[1]))
+        assertEquals(listOf(TouchKind.Up), kinds(g.tick(2_200)))
+        // A fling after a held scroll keeps the moves so far.
+        g.scroll(0f, -10f, 3_000)
+        val f = g.fling(0f, 1_000f, 3_016)
+        assertEquals(TouchKind.Down, f[0].kind)
+        assertEquals(100 to 50, first(f[0]))
+        assertEquals(100 to 60, first(f[1]))
+        // A click in between starts afresh.
+        g.scroll(0f, -10f, 4_000)
+        assertEquals(listOf(TouchKind.Down, TouchKind.Up), kinds(g.click(210f, 60f, 4_016)))
+        assertTrue(g.tick(4_500).isEmpty())
+    }
+
+    @Test
     fun a_scroll_with_no_click_before_starts_in_the_middle() {
         val a = SurfaceGestures(content).scroll(0f, 30f, 0)
         assertEquals(400 to 200, first(a[0]))

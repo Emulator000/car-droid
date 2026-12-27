@@ -10,12 +10,13 @@ class SideSessionTest {
     private val nonce = ByteArray(16) { (0xa0 + it).toByte() }
     private val offer = StreamOffer(1280, 720, 30, 160, 66, 31, 4000, 48000, 2)
 
-    /** A session that has answered the challenge and got the offer at [t] ms. */
+    /** A session that has answered the challenge and got the offer and the car's whole video at [t] ms. */
     private fun welcomed(t: Long = 0): SideSession {
         val s = SideSession(token, "test")
         s.start(t)
         s.onMessage(SideMsg.Challenge(nonce), t)
         s.onMessage(SideMsg.Welcome(offer), t)
+        s.onMessage(SideMsg.VideoArea(0, 0, 1280, 720), t)
         return s
     }
 
@@ -24,10 +25,37 @@ class SideSessionTest {
         val s = SideSession(token, "companion")
         assertEquals(listOf(SideMsg.Hello(SIDE_VERSION, "companion")), s.start(0))
         val out = s.onMessage(SideMsg.Challenge(nonce), 10)
-        assertEquals(listOf(SideMsg.Auth(authMac(token, nonce))), out.send)
+        // With the answer, the question which part of the video the car shows.
+        assertEquals(listOf(SideMsg.Auth(authMac(token, nonce)), SideMsg.AreaRequest), out.send)
         assertTrue(out.events.isEmpty())
-        val welcome = s.onMessage(SideMsg.Welcome(offer), 20)
-        assertEquals(listOf(SessionEvent.Welcomed(offer)), welcome.events)
+        // The offer waits for the key's answer, and comes with it.
+        assertTrue(s.onMessage(SideMsg.Welcome(offer), 20).events.isEmpty())
+        val area = ShownArea(0, 40, 1280, 680)
+        val welcome = s.onMessage(SideMsg.VideoArea(0, 40, 1280, 680), 21)
+        assertEquals(listOf(SessionEvent.Welcomed(offer.copy(area = area))), welcome.events)
+    }
+
+    @Test
+    fun an_older_key_that_never_answers_shows_the_whole_video() {
+        val s = SideSession(token, "companion")
+        s.start(0)
+        s.onMessage(SideMsg.Challenge(nonce), 10)
+        assertTrue(s.onMessage(SideMsg.Welcome(offer), 20).events.isEmpty())
+        // What the key sends meanwhile waits behind the offer, in its order.
+        val status = SideMsg.Status(Mode.Normal, mirrorAllowed = true, driving = false, night = false)
+        assertTrue(s.onMessage(status, 30).events.isEmpty())
+        assertTrue(s.onTick(20 + AREA_WAIT_MS - 1).events.isEmpty())
+        assertEquals(
+            listOf(SessionEvent.Welcomed(offer), SessionEvent.StatusIn(status)),
+            s.onTick(20 + AREA_WAIT_MS).events,
+        )
+        // Another car's offer later waits the same way.
+        val other = offer.copy(width = 800, height = 480)
+        assertTrue(s.onMessage(SideMsg.Welcome(other), 1_000).events.isEmpty())
+        assertEquals(
+            listOf(SessionEvent.Welcomed(other.copy(area = ShownArea(0, 0, 800, 480)))),
+            s.onMessage(SideMsg.VideoArea(0, 0, 800, 480), 1_001).events,
+        )
     }
 
     @Test
@@ -51,6 +79,7 @@ class SideSessionTest {
         assertEquals(listOf(SideMsg.Ping(1)), s.onTick(3_000).send)
         assertTrue(s.onTick(3_500).send.isEmpty())
         s.onMessage(SideMsg.Welcome(offer), 3_600)
+        s.onMessage(SideMsg.VideoArea(0, 0, 1280, 720), 3_600)
         assertEquals(listOf(SideMsg.Ping(2)), s.onTick(4_000).send)
     }
 
@@ -78,8 +107,12 @@ class SideSessionTest {
             listOf(SessionEvent.ControlIn(ControlCode.RequestKeyframe)),
             s.onMessage(SideMsg.Control(ControlCode.RequestKeyframe), 40).events,
         )
-        assertEquals(listOf(SessionEvent.Welcomed(offer.copy(width = 1920, height = 1080))),
-            s.onMessage(SideMsg.Welcome(offer.copy(width = 1920, height = 1080)), 50).events)
+        val big = offer.copy(width = 1920, height = 1080)
+        assertTrue(s.onMessage(SideMsg.Welcome(big), 50).events.isEmpty())
+        assertEquals(
+            listOf(SessionEvent.Welcomed(big.copy(area = ShownArea(0, 0, 1920, 1080)))),
+            s.onMessage(SideMsg.VideoArea(0, 0, 1920, 1080), 51).events,
+        )
         assertEquals(listOf(SessionEvent.Lost), s.onMessage(SideMsg.Bye, 60).events)
     }
 
@@ -144,8 +177,9 @@ class SideSessionTest {
         assertEquals(listOf(SideMsg.PairRequest), asked.send)
         val got = s.onMessage(SideMsg.Paired(token), 20)
         assertEquals(listOf(SessionEvent.PairedWith(token)), got.events)
-        assertEquals(listOf(SideMsg.Auth(authMac(token, nonce))), got.send)
-        assertEquals(listOf(SessionEvent.Welcomed(offer)), s.onMessage(SideMsg.Welcome(offer), 30).events)
+        assertEquals(listOf(SideMsg.Auth(authMac(token, nonce)), SideMsg.AreaRequest), got.send)
+        assertTrue(s.onMessage(SideMsg.Welcome(offer), 30).events.isEmpty())
+        assertEquals(listOf(SessionEvent.Welcomed(offer)), s.onTick(30 + AREA_WAIT_MS).events)
     }
 
     @Test

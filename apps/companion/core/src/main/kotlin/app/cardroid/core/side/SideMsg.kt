@@ -21,7 +21,18 @@ data class StreamOffer(
     val maxBitrateKbps: Int,
     val audioSampleRate: Int,
     val audioChannels: Int,
+    /**
+     * The part of the video the car shows ([SideMsg.VideoArea]); null: all of it (a key that
+     * does not tell). Not part of `Welcome` on the wire.
+     */
+    val area: ShownArea? = null,
 )
+
+/** The part of the offer's video the car shows, in its pixels: the video less the car's margins. */
+data class ShownArea(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    val width get() = right - left
+    val height get() = bottom - top
+}
 
 /** One touch point, in the pixels of the video the car shows (the offer's size). */
 data class Pointer(val id: Int, val x: Int, val y: Int)
@@ -115,6 +126,18 @@ sealed interface SideMsg {
 
     /** Key → app, after [ControlCode.KeyLogOn]: lines of the key's log, each ending in a newline. */
     data class KeyLog(val text: String) : SideMsg
+
+    /**
+     * App → key, once authenticated: which part of the video does the car show? A key that knows
+     * answers with [VideoArea] after [Welcome]; an older one skips the question.
+     */
+    data object AreaRequest : SideMsg
+
+    /**
+     * Key → app, answering [AreaRequest]: the part of the offer's video the car shows, in its
+     * pixels (the car's margins left out). The car's touches land in it.
+     */
+    data class VideoArea(val left: Int, val top: Int, val right: Int, val bottom: Int) : SideMsg
 
     /** The key's token, answering [PairRequest]; the app stores it and sends [Auth]. */
     class Paired(val token: ByteArray) : SideMsg {

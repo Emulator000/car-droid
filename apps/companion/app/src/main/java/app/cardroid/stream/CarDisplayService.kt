@@ -393,11 +393,19 @@ class CarDisplayService : Service() {
                 val helper = p ?: error(getString(R.string.car_error_helper_not_running))
                 val e = Encoder(c.encoder) { video -> if (transport?.send(video) == false) encoder?.requestKeyframe() }
                 encoder = e
+                // The shell in the part of the video the car shows; the encoder makes all of it.
+                val area = c.area
                 val sh = runCatching {
                     CarShell(
                         this, helper, c.display, e.surface, handler, c.encoder.fps, PerformanceSetting.on(this),
                         onAndroidAuto = { run(controller.onCarControl(CarControl.AndroidAuto)) },
                         toKey = { msg -> transport?.send(msg) },
+                        outputSize = c.encoder.width to c.encoder.height,
+                        content = if (area != null) {
+                            app.cardroid.core.shell.Box(area.left, area.top, area.right, area.bottom)
+                        } else {
+                            app.cardroid.core.shell.Box(0, 0, c.encoder.width, c.encoder.height)
+                        },
                     )
                 }.getOrElse {
                     e.release()

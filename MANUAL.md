@@ -158,7 +158,9 @@ You do **not** need Android Auto's "Unknown sources" developer setting.
 - **Back to Android Auto** (full screen way): the Android Auto button on the rail, or hold the
   corner of the car's screen.
 - **The steering wheel** (full screen way): its media buttons (next, previous, play and pause)
-  control what plays on the phone, and its Back key goes back in the app in front.
+  control what plays on the phone, its Back key goes back in the app in front, and its voice and
+  phone buttons start the assistant and answer or end calls as in Android Auto (with the key
+  flashed by Car Droid Flasher 0.1.15 or newer).
 - **After a drive** (full screen way): the apps on the car stay through a short stop. Five minutes
   after the key leaves (the car switched off, the key unplugged) they close, as when you turn Car
   Droid off.

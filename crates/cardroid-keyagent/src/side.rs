@@ -163,6 +163,18 @@ pub enum SideMsg {
     KeyLog {
         text: String,
     },
+    /// Companion → key, once authenticated: which part of the video does the car show? A key
+    /// that knows answers with `VideoArea` (after `Welcome`); an older one skips the question.
+    AreaRequest,
+    /// Key → companion, only to one that sent `AreaRequest`: the part of the offer's video the
+    /// car shows, in its pixels (the car's margins left out; the whole video without margins).
+    /// The car's touches land in it.
+    VideoArea {
+        left: u16,
+        top: u16,
+        right: u16,
+        bottom: u16,
+    },
 }
 
 /// Why a frame could not be decoded.
@@ -195,6 +207,8 @@ const T_PAIR_REQUEST: u8 = 16;
 const T_PAIRED: u8 = 17;
 const T_ANDROID_AUTO_VIEW: u8 = 18;
 const T_KEY_LOG: u8 = 19;
+const T_AREA_REQUEST: u8 = 20;
+const T_VIDEO_AREA: u8 = 21;
 
 const POINTER_LEN: usize = 12;
 
@@ -359,6 +373,18 @@ pub fn encode(msg: &SideMsg, out: &mut Vec<u8>) {
         SideMsg::Speed { mm_per_s } => {
             out.push(T_SPEED);
             put_u32(out, *mm_per_s);
+        }
+        SideMsg::AreaRequest => out.push(T_AREA_REQUEST),
+        SideMsg::VideoArea {
+            left,
+            top,
+            right,
+            bottom,
+        } => {
+            out.push(T_VIDEO_AREA);
+            for v in [left, top, right, bottom] {
+                put_u16(out, *v);
+            }
         }
         SideMsg::KeyLog { text } => {
             out.push(T_KEY_LOG);
@@ -537,6 +563,13 @@ fn decode_frame(ty: u8, payload: &[u8]) -> Result<SideMsg, SideError> {
             bottom: r.u16()?,
         },
         T_KEY_LOG => SideMsg::KeyLog { text: r.string()? },
+        T_AREA_REQUEST => SideMsg::AreaRequest,
+        T_VIDEO_AREA => SideMsg::VideoArea {
+            left: r.u16()?,
+            top: r.u16()?,
+            right: r.u16()?,
+            bottom: r.u16()?,
+        },
         other => return Err(SideError::UnknownType(other)),
     };
     if !r.0.is_empty() {

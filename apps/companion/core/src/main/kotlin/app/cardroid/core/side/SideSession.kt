@@ -10,6 +10,12 @@ const val SILENCE_LIMIT_MS = 5_000L
 /** A key that has not welcomed the app this long after it connected is left and retried. */
 const val WELCOME_LIMIT_MS = 10_000L
 
+/**
+ * A `Welcome` waits this long for the key's [SideMsg.VideoArea]: a key that does not answer
+ * [SideMsg.AreaRequest] (an older one) has the car show the whole video.
+ */
+const val AREA_WAIT_MS = 400L
+
 /** What the session tells the app. */
 sealed interface SessionEvent {
     data class Welcomed(val offer: StreamOffer) : SessionEvent
@@ -38,7 +44,9 @@ sealed interface SessionEvent {
  * and the time, and writes what it returns. Hello, the HMAC answer to the challenge, the
  * offer, then the car's input and the key's status and controls; a ping every second once
  * authenticated. Without a [token] it asks the key for one (`PairRequest`), which a key with
- * `auto_pair` hands to a phone on its own Wi-Fi.
+ * `auto_pair` hands to a phone on its own Wi-Fi. With its answer it asks which part of the video
+ * the car shows (`AreaRequest`): each offer waits for the key's `VideoArea`, at most
+ * [AREA_WAIT_MS], and what the key sends meanwhile follows it in its order.
  */
 class SideSession(private var token: ByteArray?, private val clientName: String) {
     data class Output(val send: List<SideMsg> = emptyList(), val events: List<SessionEvent> = emptyList())
@@ -51,6 +59,11 @@ class SideSession(private var token: ByteArray?, private val clientName: String)
     private var lastPingMs = 0L
     private var pings = 0L
     private var nonce = ByteArray(0)
+
+    /** An offer waiting for the key's [SideMsg.VideoArea], since [heldAtMs]; what came meanwhile. */
+    private var held: StreamOffer? = null
+    private var heldAtMs = 0L
+    private val heldEvents = mutableListOf<SessionEvent>()
 
     fun start(nowMs: Long): List<SideMsg> {
         state = State.AwaitChallenge
@@ -77,7 +90,7 @@ class SideSession(private var token: ByteArray?, private val clientName: String)
                         Output(send = listOf(SideMsg.PairRequest))
                     } else {
                         state = State.AwaitWelcome
-                        Output(send = listOf(SideMsg.Auth(authMac(t, msg.nonce))))
+                        Output(send = listOf(SideMsg.Auth(authMac(t, msg.nonce)), SideMsg.AreaRequest))
                     }
                 }
                 else -> close(SessionEvent.Rejected("unexpected ${msg::class.simpleName} before the challenge"))
@@ -87,7 +100,7 @@ class SideSession(private var token: ByteArray?, private val clientName: String)
                     token = msg.token
                     state = State.AwaitWelcome
                     Output(
-                        send = listOf(SideMsg.Auth(authMac(msg.token, nonce))),
+                        send = listOf(SideMsg.Auth(authMac(msg.token, nonce)), SideMsg.AreaRequest),
                         events = listOf(SessionEvent.PairedWith(msg.token)),
                     )
                 }
@@ -96,27 +109,52 @@ class SideSession(private var token: ByteArray?, private val clientName: String)
             State.AwaitWelcome -> when (msg) {
                 is SideMsg.Welcome -> {
                     state = State.Ready
-                    Output(events = listOf(SessionEvent.Welcomed(msg.offer)))
+                    hold(msg.offer, nowMs)
                 }
                 else -> close(SessionEvent.Rejected("unexpected ${msg::class.simpleName} before the offer"))
             }
             else -> when (msg) {
                 // The car changed (another size): the app rebuilds its display.
-                is SideMsg.Welcome -> Output(events = listOf(SessionEvent.Welcomed(msg.offer)))
-                is SideMsg.Touch -> Output(events = listOf(SessionEvent.TouchIn(msg)))
-                is SideMsg.Key -> Output(events = listOf(SessionEvent.KeyIn(msg)))
-                is SideMsg.Status -> Output(events = listOf(SessionEvent.StatusIn(msg)))
-                is SideMsg.Control -> Output(events = listOf(SessionEvent.ControlIn(msg.code)))
-                is SideMsg.KeyLog -> Output(events = listOf(SessionEvent.KeyLogIn(msg.text)))
+                is SideMsg.Welcome -> hold(msg.offer, nowMs)
+                is SideMsg.VideoArea -> held?.let { release(it.copy(area = ShownArea(msg.left, msg.top, msg.right, msg.bottom))) } ?: Output()
+                is SideMsg.Touch -> event(SessionEvent.TouchIn(msg))
+                is SideMsg.Key -> event(SessionEvent.KeyIn(msg))
+                is SideMsg.Status -> event(SessionEvent.StatusIn(msg))
+                is SideMsg.Control -> event(SessionEvent.ControlIn(msg.code))
+                is SideMsg.KeyLog -> event(SessionEvent.KeyLogIn(msg.text))
                 // Messages only a companion sends are ignored.
                 else -> Output()
             }
         }
     }
 
+    /** An offer: told once the key says which part of the video the car shows, or soon without. */
+    private fun hold(offer: StreamOffer, nowMs: Long): Output {
+        val before = held?.let { release(it).events }.orEmpty()
+        held = offer
+        heldAtMs = nowMs
+        return Output(events = before)
+    }
+
+    /** The offer told, then what waited behind it. */
+    private fun release(offer: StreamOffer): Output {
+        val events = listOf(SessionEvent.Welcomed(offer)) + heldEvents
+        held = null
+        heldEvents.clear()
+        return Output(events = events)
+    }
+
+    /** [e] now, or behind an offer still waiting. */
+    private fun event(e: SessionEvent): Output {
+        if (held == null) return Output(events = listOf(e))
+        heldEvents += e
+        return Output()
+    }
+
     fun onTick(nowMs: Long): Output {
         if (state == State.Idle || state == State.Closed) return Output()
         if (nowMs - lastHeardMs >= SILENCE_LIMIT_MS) return close(SessionEvent.Lost)
+        held?.takeIf { nowMs - heldAtMs >= AREA_WAIT_MS }?.let { return release(it) }
         if (state != State.Ready && nowMs - startedMs >= WELCOME_LIMIT_MS) return close(SessionEvent.Lost)
         if (state != State.AwaitChallenge && nowMs - lastPingMs >= PING_EVERY_MS) {
             lastPingMs = nowMs
@@ -134,6 +172,8 @@ class SideSession(private var token: ByteArray?, private val clientName: String)
 
     private fun close(event: SessionEvent): Output {
         state = State.Closed
+        held = null
+        heldEvents.clear()
         return Output(events = listOf(event))
     }
 }
